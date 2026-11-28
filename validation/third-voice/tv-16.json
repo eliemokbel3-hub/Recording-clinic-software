@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-16",
+  "appointment_type": "follow_up",
+  "axes": ["laterality", "noise"],
+  "lines": [
+    {"role": "clinician", "text": "Hello again, and thanks for interpreting. Could you ask how her left knee has been since the last visit two weeks ago?"},
+    {"role": "interpreter", "text": "She says the left knee is a little better. The swelling is less, but climbing the stairs to her apartment is still very hard for her."},
+    {"role": "patient", "text": "The stairs, yes. Three floors, no lift. I stop on every floor to rest, and I hold the rail with both hands going down."},
+    {"role": "clinician", "text": "Ask her whether she has been able to do the exercises, and whether any of them made the knee worse."},
+    {"role": "interpreter", "text": "She says she does the leg lifts every day, but the squats hurt the front of the knee, so she stopped those after two days."},
+    {"role": "patient", "text": "The squats are too much. The other ones are fine. I do them on the bed in the morning before I make breakfast for my grandchildren."},
+    {"role": "clinician", "text": "That's fine, we'll swap the squats. On examination the swelling of the left knee is less, and she bends it a little further than last time."},
+    {"role": "patient", "text": "It feels better when I bend it now. Before, it was like there was a stone inside the knee, now the stone is smaller."},
+    {"role": "interpreter", "text": "She asks whether she should use the walking stick from her late husband. It is quite old and a bit too short for her."},
+    {"role": "clinician", "text": "A stick of the right height would help with the stairs. We can measure and adjust one for her here today."},
+    {"role": "patient", "text": "Thank you, that would be very kind. With the old stick my back hurts because I must bend down to hold it."},
+    {"role": "interpreter", "text": "She also wants to know about the pool. Her neighbour goes to the aqua class at the community centre on Wednesday mornings."},
+    {"role": "clinician", "text": "The pool is excellent for knee arthritis. The water takes the weight off, so she can move more freely."},
+    {"role": "patient", "text": "I like the water. When I was young I swam in the sea every summer. I can go with my neighbour on the bus."},
+    {"role": "interpreter", "text": "She asks if the class is safe because she cannot swim well now. The neighbour says the water is only to the waist."},
+    {"role": "clinician", "text": "Waist deep is perfect, and the instructor will keep it gentle. She can hold the edge for the exercises."},
+    {"role": "patient", "text": "Good, then I will try it next Wednesday. If it is too hard I will just walk in the water and not do the class."},
+    {"role": "interpreter", "text": "She says thank you, and she will come back in three weeks to tell you how the pool and the new stick are going."},
+    {"role": "clinician", "text": "Wonderful. We'll check the left knee again then, and see how the stairs are with the new stick."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 1, "patient": 0, "interpreter": 2}, "snr_db": 15}
+}

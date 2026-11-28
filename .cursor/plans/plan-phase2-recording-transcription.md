@@ -66,6 +66,7 @@ Local recording and transcription (`PLAN.md` Phase 2): the desktop app records t
   - Revisit by: Phase 3 validation set construction (same trigger as diarization tuning — do them together)
   - [2026-09-05 reconciliation] Needs re-evaluation — `plan-practitioner-profile.md` (voice enrolment) classifies practitioner-vs-other before clustering, removing the merged-practitioner failure; estimated k for the remaining voices stays deferred (D-S1 in the Phase 3A plan) pending the shared recording set.
   - [2026-10-09 reconciliation] The shared recording set is retired; D-S1 is decided from the clinic 1 smoke's measured kept recordings (`plan-clinic-smoke.md` P.6 — about ten consented consultations, a three-voice one if the clinic yields it), and estimated k is built, if at all, under its own plan.
+  - [2026-11-28 — `plan-third-voice.md` Task 0.1] That own plan is `plan-third-voice.md`: D-S1 is now decided by its Task 0.9, from synthetic sets and the practitioner's stitched script recordings (at most one extra label for a second non-practitioner voice). The practitioner's decisions of 2026-11-28: 0.A, the evidence, "Synthetic + your recordings (Recommended)"; 0.B, voice vectors, "Measure both, prefer none held (Recommended)"; 0.C, kept recordings, "Optional sanity only"; 0.D, the third-voice evidence, "New synthetic set (Recommended)". `plan-clinic-smoke.md` P.6 still measures a real three-voice recording if one exists.
 
 ### Excluded — Revisit Only If Needed
 - GPU-specific acceleration work (CUDA/DirectML tuning)

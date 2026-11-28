@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-09",
+  "appointment_type": "chronic",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Come on in. We're going to look at your left shoulder today. How long has the stiffness been there?"},
+    {"role": "patient", "text": "About four months. It started as a dull ache, and now I can't reach behind my back or up to the top shelf in the pantry."},
+    {"role": "partner", "text": "She can't do up her bra or put her hair in a ponytail any more. I've been helping her get dressed most mornings."},
+    {"role": "clinician", "text": "That's a big change. Is the pain worse at any particular time of day or night?"},
+    {"role": "patient", "text": "Nights are the worst. If I roll onto the left side I wake straight away, and then it throbs for an hour before I settle."},
+    {"role": "partner", "text": "She's been going to bed on the couch some nights so she doesn't wake me. I'd rather she came back to bed, honestly."},
+    {"role": "clinician", "text": "On examination, the left shoulder has lost movement in every direction, especially turning outwards. The right one is full."},
+    {"role": "patient", "text": "That outward turn is the one that stops me. Even reaching to open the car door on the left side is a stretch."},
+    {"role": "partner", "text": "Her sister had something similar a few years ago and it took more than a year to go away. Is that what this is?"},
+    {"role": "clinician", "text": "It may be a frozen shoulder. These do settle, usually over a year or two, and treatment helps keep the movement going meanwhile."},
+    {"role": "patient", "text": "A year or two sounds like a long time. I'm a hairdresser, so I need my arms up for most of the day at work."},
+    {"role": "partner", "text": "Could she cut back her hours for a while? She's been doing long shifts on Saturdays and comes home exhausted."},
+    {"role": "clinician", "text": "Shorter shifts would help the pain. Alternate the tasks so the left arm isn't held up for long stretches at a time."},
+    {"role": "patient", "text": "I can ask the salon owner about that. She's been understanding, and the junior can do more of the blow drying for me."},
+    {"role": "partner", "text": "And what can I do at home to help? I feel useless watching her struggle with the simplest things in the morning."},
+    {"role": "clinician", "text": "You can help with the stretches, holding the arm gently at the end of range. Never force it, just support it."},
+    {"role": "patient", "text": "I'd like that. Doing them together would make me actually do them, instead of putting them off until the evening."},
+    {"role": "partner", "text": "We'll do them after dinner every night, then. I'll set an alarm so we don't get distracted by the television."},
+    {"role": "clinician", "text": "Great. I'll see you in two weeks, and we'll measure the left shoulder again so we can track the change."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 2, "patient": 1, "partner": 0}}
+}

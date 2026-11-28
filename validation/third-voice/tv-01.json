@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-01",
+  "appointment_type": "initial",
+  "axes": ["laterality", "noise"],
+  "lines": [
+    {"role": "clinician", "text": "Good morning, come on in and take a seat, both of you. What has been happening with your knee?"},
+    {"role": "patient", "text": "It's my right knee. It started aching about three weeks ago after a long walk on the coast, and now it swells up most evenings."},
+    {"role": "partner", "text": "I've noticed she's been limping on the stairs at home, especially first thing in the morning before she has warmed up."},
+    {"role": "clinician", "text": "Thank you, that's helpful. Does the knee ever lock, catch or give way under you?"},
+    {"role": "patient", "text": "It hasn't locked, but it did give way once when I turned quickly in the kitchen. I grabbed the bench and didn't fall."},
+    {"role": "partner", "text": "That was last Tuesday. She was quite shaken by it, and since then she's been avoiding the hill on our street."},
+    {"role": "clinician", "text": "Have you taken anything for the pain, or tried ice or heat?"},
+    {"role": "patient", "text": "I've been taking paracetamol twice a day and putting a bag of frozen peas on it at night, which helps a little."},
+    {"role": "partner", "text": "She also tried a knee brace from the chemist, but it rubbed the back of her leg, so she stopped wearing it after two days."},
+    {"role": "clinician", "text": "Let's have a look. On examination there is mild swelling over the right knee and some tenderness along the inner joint line."},
+    {"role": "patient", "text": "That's exactly where it hurts most, right on the inside, and it's sore when I kneel down to garden."},
+    {"role": "clinician", "text": "Your range of movement is a little reduced when you bend fully. The ligaments feel stable."},
+    {"role": "partner", "text": "Is it safe for her to keep doing her water aerobics class? She goes twice a week with her sister and really enjoys it."},
+    {"role": "clinician", "text": "Yes, the pool is a good choice. Keep the kicks gentle and avoid twisting for the next couple of weeks."},
+    {"role": "patient", "text": "That's a relief. I was worried I'd have to give it up, because it's the only exercise I really look forward to."},
+    {"role": "partner", "text": "I'll make sure she does the exercises at home too. Could you write them down so we don't forget the order?"},
+    {"role": "clinician", "text": "Of course. I'll give you a sheet with three strengthening exercises, and we'll review the right knee in two weeks."},
+    {"role": "patient", "text": "Thank you. I'll book the next appointment at the front desk on the way out and bring the sheet with me."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 2, "partner": 1}, "snr_db": 15}
+}

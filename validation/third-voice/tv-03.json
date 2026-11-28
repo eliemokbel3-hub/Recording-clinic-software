@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-03",
+  "appointment_type": "chronic",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Good afternoon. Please sit wherever is comfortable. Tell me how your right hip has been over the last month."},
+    {"role": "patient", "text": "It's been grumbling most days. The worst part is getting out of the armchair in the evening, and the first few steps after that."},
+    {"role": "carer", "text": "I visit her three mornings a week to help with the shopping, and I've noticed she's using the walking stick far more than before."},
+    {"role": "clinician", "text": "That's useful to know. Is the stick in the left hand, opposite the sore hip, the way we practised?"},
+    {"role": "patient", "text": "Mostly, yes, although I forget sometimes when I'm carrying a cup of tea from the kitchen to the lounge room."},
+    {"role": "carer", "text": "She's also stopped going to the Wednesday craft group because the walk from the bus stop is up a slope and it tires her out."},
+    {"role": "clinician", "text": "Let's look at the hip. Bending the right hip towards your chest is a bit stiff, and turning it inwards is painful at the end."},
+    {"role": "patient", "text": "Yes, that twisting one is the one that catches. It eases if I keep moving, but sitting for a long time makes it seize up."},
+    {"role": "carer", "text": "Her daughter wondered whether a raised seat cushion would help, and whether the bed is too low for her at night."},
+    {"role": "clinician", "text": "Both good ideas. A firm cushion on the armchair and a slightly higher bed will make standing up much easier on the hip."},
+    {"role": "patient", "text": "I'd like that. Getting off the bed is a struggle, and I worry about falling when I get up during the night for the toilet."},
+    {"role": "carer", "text": "I can put a night light in the hallway this week. Would a rail beside the bed be worth asking the council about?"},
+    {"role": "clinician", "text": "Yes, an occupational therapist can assess the home for a rail. I'll write a referral today and send it through."},
+    {"role": "patient", "text": "Thank you. I'd also like to get back to the craft group, even if I only manage it every second week to start with."},
+    {"role": "carer", "text": "If it helps, I can drive her there and pick her up afterwards until the hip settles, so she doesn't have to tackle the slope."},
+    {"role": "clinician", "text": "That's a kind offer. Keep up the sit to stand practice, ten times twice a day, holding the arms of a sturdy chair."},
+    {"role": "patient", "text": "I'll do it after breakfast and again before dinner. Should I keep taking the anti-inflammatory tablets the doctor gave me?"},
+    {"role": "carer", "text": "She's been taking them with food, as the label says, but she sometimes has a sore stomach in the afternoon afterwards."},
+    {"role": "clinician", "text": "Please check that with your doctor, since a sore stomach matters. I'll see you in three weeks to review the hip and the referral."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 2, "carer": 1}}
+}

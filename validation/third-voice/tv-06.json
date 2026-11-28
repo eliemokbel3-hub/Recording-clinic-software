@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-06",
+  "appointment_type": "initial",
+  "axes": ["laterality", "noise"],
+  "lines": [
+    {"role": "clinician", "text": "Hello, come in, both of you. I understand it's your right heel that's been bothering you. Tell me about it."},
+    {"role": "patient", "text": "It hurts at the back of my heel when I run at soccer. Sometimes I have to stop and sit on the bench for a while."},
+    {"role": "parent", "text": "It's been going on for about six weeks now. He's grown a lot this year, nearly five centimetres since the start of term."},
+    {"role": "clinician", "text": "Is it only during sport, or does it hurt when you're walking around at school too?"},
+    {"role": "patient", "text": "Mostly at sport, but after a big game it hurts when I walk the next morning, like when I go down the stairs to breakfast."},
+    {"role": "parent", "text": "He's playing a lot at the moment, two trainings a week plus a game on Saturday, and then running at lunch time as well."},
+    {"role": "clinician", "text": "Let's have a look. Squeezing the right heel from both sides is tender here, and the left one isn't. The calf is quite tight."},
+    {"role": "patient", "text": "Ow, yes, that's the spot. It feels like a bruise there. The left one is fine, I don't feel anything on that side."},
+    {"role": "parent", "text": "Is this something serious? His cousin had the same problem and they said it was to do with growing, but I wasn't sure."},
+    {"role": "clinician", "text": "It sounds like irritation of the growth plate at the heel, which is common at this age. It settles with time and the right load."},
+    {"role": "patient", "text": "So I don't have to stop soccer? I really don't want to miss the rest of the season, because we might make the finals."},
+    {"role": "parent", "text": "What should we do about his boots? They're from last year and I think they might be getting a bit small for him."},
+    {"role": "clinician", "text": "New boots with a cushioned heel would help, and a small heel raise inside. He can keep playing if the pain stays mild."},
+    {"role": "patient", "text": "I can tell my coach to give me breaks. If it starts hurting a lot I'll come off for a bit and stretch my calf on the sideline."},
+    {"role": "parent", "text": "Can he use ice on it after games, or is heat better? He usually just goes straight to the couch and forgets about it."},
+    {"role": "clinician", "text": "Ice for ten minutes after games is fine. Add the calf stretches twice a day, holding each one for thirty seconds."},
+    {"role": "patient", "text": "Thirty seconds each leg, twice a day. I'll do them while I brush my teeth so I don't forget, like you said."},
+    {"role": "parent", "text": "I'll pick up new boots on the weekend and bring them in next time, so you can check that they fit properly."},
+    {"role": "clinician", "text": "Perfect. We'll check the right heel again in three weeks and see how the season is going."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 1, "parent": 2}, "snr_db": 15}
+}

@@ -62,6 +62,7 @@ Make the app label who is speaking correctly in a real consultation. Two levers 
   - When to revisit: only by its own dated decision.
   - Relevant files / subsystems: as named.
   - Recommended next action (if any): none.
+  - [2026-11-28 — `plan-third-voice.md` Task 0.1] The third voice (D-S1) now has its own dated decision: it is decided by `plan-third-voice.md` Task 0.9, from synthetic sets and the practitioner's stitched script recordings from this plan's Task 0.3; that plan never edits this plan's matching rule (C5, C6) or its frozen scratch files. The practitioner's decisions of 2026-11-28: 0.A, the evidence, "Synthetic + your recordings (Recommended)"; 0.B, voice vectors, "Measure both, prefer none held (Recommended)"; 0.C, kept recordings, "Optional sanity only"; 0.D, the third-voice evidence, "New synthetic set (Recommended)". `plan-clinic-smoke.md` P.6 still measures a real three-voice recording if one exists.
 - A side-by-side comparison with another scribe product: not part of this plan. A content-free comparison sheet was offered in chat; nothing about it enters the repository.
 
 ### Accepted Assumptions — Revalidate Later

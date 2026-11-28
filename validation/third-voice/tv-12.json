@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-12",
+  "appointment_type": "initial",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hello, please come in. Thank you for interpreting today. Could you ask him where the pain is and how long it has been there?"},
+    {"role": "interpreter", "text": "He says the pain is in the lower back on the left side, and it goes down the back of the left leg to the knee. It began three weeks ago."},
+    {"role": "patient", "text": "Yes, here and down the leg. When I sit in the taxi for many hours, the leg feels like it is burning, like hot water."},
+    {"role": "clinician", "text": "Ask him whether he has any numbness in the foot, any weakness, or any change with his bladder or bowels."},
+    {"role": "interpreter", "text": "He says no numbness in the foot and no problems with the toilet. Sometimes the leg feels heavy at the end of a long shift."},
+    {"role": "patient", "text": "Heavy, yes, but I can walk. I walk to the shop every day and it is not too bad, walking is better than sitting."},
+    {"role": "clinician", "text": "On examination, bending forward is painful in the left leg, and lifting the straight left leg brings on the leg pain. Strength and reflexes are normal."},
+    {"role": "patient", "text": "When you lift the leg, that is the same pain. It is the same as in the taxi when I press the pedal for a long time."},
+    {"role": "interpreter", "text": "He asks whether he must stop driving. He drives a taxi at night and he supports his family, so it is very important for him."},
+    {"role": "clinician", "text": "He doesn't have to stop. Shorter shifts and a break every hour to walk will help, and a cushion behind the low back."},
+    {"role": "patient", "text": "A break every hour, I can do that. I stop at the rank by the station and walk around the building, it is not far."},
+    {"role": "interpreter", "text": "He wants to know if he should have an X-ray or a scan. A friend told him that he needs a scan for this kind of pain."},
+    {"role": "clinician", "text": "A scan isn't needed now, because the nerves are working well. Most of these settle with movement in six to twelve weeks."},
+    {"role": "patient", "text": "Okay, no scan. I trust you. I want to know which exercises, because at home I do nothing, I only lie on the sofa."},
+    {"role": "interpreter", "text": "He asks if lying on the sofa is bad. He has been lying there most of the day because he thought resting was best."},
+    {"role": "clinician", "text": "Lots of rest can slow recovery. Short walks, and the two exercises I'll show him now, done three times a day."},
+    {"role": "patient", "text": "Three times a day, walks and the two exercises. I will do them in the morning, after lunch and before I start the taxi."},
+    {"role": "interpreter", "text": "He says thank you very much. He feels better knowing it is not serious, and he will come back in two weeks."},
+    {"role": "clinician", "text": "Good. We'll check the left leg again in two weeks, and he can call earlier if he notices any numbness."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 2, "patient": 1, "interpreter": 0}}
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-14",
+  "appointment_type": "chronic",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hello, both of you. Have a seat. Tell me about this back pain you've been having during the school term."},
+    {"role": "patient", "text": "It's in my lower back, more on the left side. It gets bad after sitting at my desk for a few hours studying for exams."},
+    {"role": "parent", "text": "She's in her final year, so she's studying most evenings and all weekend. She hardly moves from the desk, honestly."},
+    {"role": "clinician", "text": "That's a lot of sitting. Does the pain wake you at night, or travel down either leg at all?"},
+    {"role": "patient", "text": "It doesn't wake me, and it doesn't go down my legs. It's just a deep ache, and it's worse when I slouch over my laptop."},
+    {"role": "parent", "text": "She also stopped netball this year to concentrate on school. Before that she was playing three times a week and never had back pain."},
+    {"role": "clinician", "text": "That's an important clue. On examination her back moves freely, the leg tests are normal, and the left lower back muscles are a bit tight."},
+    {"role": "patient", "text": "That's where it hurts. Sometimes I put my hand there and push, and it feels a bit better for a little while."},
+    {"role": "parent", "text": "Is her desk set up badly? It's an old one, and the chair doesn't really adjust. I wondered if we need to buy a new one."},
+    {"role": "clinician", "text": "Raising the laptop to eye level and using a separate keyboard will help more than a new desk. Feet flat, and a cushion behind the back."},
+    {"role": "patient", "text": "I can use my old keyboard from my brother's room. I'll put the laptop on a pile of textbooks, there are plenty of those."},
+    {"role": "parent", "text": "And should she go back to netball, even just socially? I've been nagging her, but she says she doesn't have time for it."},
+    {"role": "clinician", "text": "Some activity would help her back and her study. Even a short walk or a social game once a week is worth it."},
+    {"role": "patient", "text": "Maybe a walk after dinner. I could listen to my revision notes while I walk, so it doesn't feel like wasted time."},
+    {"role": "parent", "text": "I can walk with her, I need the exercise as well. We could do the loop around the oval, it's about twenty minutes."},
+    {"role": "clinician", "text": "That's ideal. And set a timer to stand up every forty minutes while studying, and do the back stretches I'll show you."},
+    {"role": "patient", "text": "Every forty minutes, okay. I'll put it on my phone with the study timer I already use for my revision blocks."},
+    {"role": "parent", "text": "Thank you. It's good to know there's nothing serious. We'll come back in three weeks to see how she's going."},
+    {"role": "clinician", "text": "Sounds good. Bring a photo of the desk set-up next time, and we'll check the left side of the back again."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 1, "patient": 0, "parent": 2}}
+}

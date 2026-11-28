@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-10",
+  "appointment_type": "discharge",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hello, both of you. This is our last planned session for the left wrist. How has it been at school this week?"},
+    {"role": "patient", "text": "Really good. I did the whole art lesson without it hurting, and I can carry my school bag on that side again now."},
+    {"role": "parent", "text": "She went back to gymnastics last week, just the floor routines, and the coach said she looked strong on both arms."},
+    {"role": "clinician", "text": "That's great news. Is there anything that still feels different about the left wrist compared to the right?"},
+    {"role": "patient", "text": "Only when I do a handstand. It feels a little bit tight at the front, but it doesn't hurt, it just feels strange."},
+    {"role": "parent", "text": "She's been doing the putty exercises every evening while watching her show. She actually enjoys squeezing the putty, which helps."},
+    {"role": "clinician", "text": "Let's test it. The left wrist now bends back as far as the right, and the grip strength is nearly the same on both sides."},
+    {"role": "patient", "text": "That's because I've been squeezing the putty so much. Mum got me the hard one last week, the green one with sparkles."},
+    {"role": "parent", "text": "When can she go back to the beam and the bars? She's been asking every day, and her competition is in six weeks."},
+    {"role": "clinician", "text": "Start the bars and beam with the coach this week, building up over a fortnight. Handstands on the floor can carry on as they are."},
+    {"role": "patient", "text": "Yes! I really missed the bars. I'll tell my coach tonight at training, and I'll start slowly like you said."},
+    {"role": "parent", "text": "Should she keep wearing the wrist support for gymnastics, or does she not need it any more now?"},
+    {"role": "clinician", "text": "She doesn't need it for everyday things. For the first few weeks on the bars, a light tape is a sensible extra."},
+    {"role": "patient", "text": "The tape is fine. Lots of the girls on my team wear it anyway, so it won't look weird or anything at training."},
+    {"role": "parent", "text": "What should we watch for? If it starts aching again, should we bring her straight back here, or wait and see?"},
+    {"role": "clinician", "text": "If the ache lasts more than a day after training, or there's swelling, rest it for two days and give us a call."},
+    {"role": "patient", "text": "Okay. I'll tell Mum straight away if it hurts, even a little bit. I don't want to break it again before my competition in six weeks."},
+    {"role": "parent", "text": "Thank you for everything. We'll keep the exercise sheet on the fridge, and she can keep using the putty as a warm up."},
+    {"role": "clinician", "text": "You've both done a wonderful job. Good luck at the competition, and call us if you need anything."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 2, "patient": 1, "parent": 0}}
+}

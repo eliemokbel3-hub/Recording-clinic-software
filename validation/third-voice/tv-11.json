@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-11",
+  "appointment_type": "post_operative",
+  "axes": ["laterality", "noise"],
+  "lines": [
+    {"role": "clinician", "text": "Good afternoon. It's six weeks since the right knee replacement now. How are you finding things at home?"},
+    {"role": "patient", "text": "Better each week. I can walk around the house without the frame now, but I still use the stick when I go outside to the letterbox."},
+    {"role": "carer", "text": "I come in every morning to help him shower and dress, and in the last week he's been managing the socks on his own."},
+    {"role": "clinician", "text": "That's a real milestone. How is the pain, and are you still needing the stronger tablets at night?"},
+    {"role": "patient", "text": "I've dropped the strong ones. Just paracetamol now, morning and night. The knee aches after the exercises, but it settles quickly."},
+    {"role": "carer", "text": "He does the exercises in the lounge room twice a day. I count them out loud for him, otherwise he loses track halfway."},
+    {"role": "clinician", "text": "Let's measure it. The right knee bends to about one hundred degrees and straightens almost fully. The wound has healed nicely."},
+    {"role": "patient", "text": "One hundred, that's more than last time. It still feels tight when I sit in the car, getting my leg in is the hard part."},
+    {"role": "carer", "text": "His son wants to take him to the football next month. There are a lot of stairs at the ground, and I'm worried about that."},
+    {"role": "clinician", "text": "Stairs are fine if he takes them one at a time with the rail, good leg up first and the operated leg down first."},
+    {"role": "patient", "text": "Good leg up, bad leg down. I remember that from the hospital. I'd really love to go, I haven't been to a game all season."},
+    {"role": "carer", "text": "Could he try the exercise bike at the community centre? They have one with a low step and the staff are very helpful."},
+    {"role": "clinician", "text": "Yes, the bike is excellent at this stage. Start with no resistance, ten minutes, and build up over a few weeks."},
+    {"role": "patient", "text": "I used to ride a bike when I was young. Ten minutes sounds easy, but I'll start there like you said and see how the knee feels."},
+    {"role": "carer", "text": "I can drive him there on Tuesdays and Thursdays. Should he still wear the compression stockings, or can they come off now?"},
+    {"role": "clinician", "text": "Check with the surgeon at the review next week, but most people stop them about now. Keep elevating the leg in the evening."},
+    {"role": "patient", "text": "I'll ask him on Monday. I'll keep my leg up on the footstool while I'm reading the paper after dinner."},
+    {"role": "carer", "text": "I'll write the questions down for the surgeon so we don't forget them in the appointment. He always forgets something."},
+    {"role": "clinician", "text": "Good idea. We'll see you again in a fortnight and check the bend in the right knee once more."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 2, "patient": 1, "carer": 0}, "snr_db": 15}
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-04",
+  "appointment_type": "initial",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Welcome. Thank you for coming along to interpret today. Could you ask what brings him in and which shoulder is the problem?"},
+    {"role": "interpreter", "text": "He says it is the left shoulder. It began about two months ago at work, when he was lifting boxes onto a high shelf."},
+    {"role": "patient", "text": "Yes, the left one. When I lift my arm above my head there is a sharp pain at the front, and sometimes it goes down to the elbow."},
+    {"role": "clinician", "text": "Is it painful at night? Ask him whether he can lie on that side."},
+    {"role": "interpreter", "text": "He says he cannot sleep on the left side at all. He wakes two or three times each night and has to roll onto his back."},
+    {"role": "patient", "text": "At night it is the worst. I put a pillow under the arm and that helps a little, but in the morning it is very stiff."},
+    {"role": "clinician", "text": "Has he been able to keep working, and has he had any scans or treatment so far?"},
+    {"role": "patient", "text": "I work, but now only light jobs. My boss is good, he gives me the packing table instead of the shelves for these weeks."},
+    {"role": "interpreter", "text": "He also says the doctor sent him for an ultrasound last month. He has the report on his phone and can show it to you."},
+    {"role": "clinician", "text": "Thank you. On examination, raising the left arm out to the side is painful between shoulder height and above, and the strength is good."},
+    {"role": "patient", "text": "That is the movement, exactly. When I reach for the seat belt in the car it also hurts, behind and in front of the shoulder."},
+    {"role": "interpreter", "text": "He wants to know if he needs an injection. His brother had one for his knee and he is a little afraid of needles."},
+    {"role": "clinician", "text": "We'll start with exercises first. An injection is only an option if things don't improve over the next six to eight weeks."},
+    {"role": "patient", "text": "Good, I prefer exercises. I can do them at home in the evening and also at lunch time at work in the staff room."},
+    {"role": "interpreter", "text": "He asks whether he should stop going to the gym, because he used to do bench press and shoulder press three times a week."},
+    {"role": "clinician", "text": "Pause the overhead pressing for now. Leg work and walking are fine, and I'll show him a band exercise for the rotator cuff."},
+    {"role": "patient", "text": "Okay, I understand. No pressing above the head, only the band. I will try to do it every day and not miss any."},
+    {"role": "interpreter", "text": "He thanks you, and he would like the exercise sheet with pictures, so his daughter can help him read the instructions at home."},
+    {"role": "clinician", "text": "Of course. I'll print it with pictures and we'll see him again in a fortnight to check the left shoulder."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 2, "interpreter": 1}}
+}

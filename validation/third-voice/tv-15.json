@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-15",
+  "appointment_type": "acute",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Good morning. I hear you had a fall at home on the weekend. Can you tell me what happened and where it hurts?"},
+    {"role": "patient", "text": "I tripped on the edge of the rug in the hallway and landed on my right shoulder. It's very sore and I can't lift the arm up."},
+    {"role": "carer", "text": "I found her on the floor when I arrived on Sunday morning. She'd been there about an hour, but she wasn't confused and didn't hit her head."},
+    {"role": "clinician", "text": "Thank you. Has a doctor checked the shoulder, and did anyone arrange an X-ray after the fall?"},
+    {"role": "patient", "text": "The doctor sent me for an X-ray on Monday. Nothing is broken, she said, just badly bruised, but it doesn't feel like just a bruise."},
+    {"role": "carer", "text": "The bruise has spread right down her upper arm. She's on a blood thinner for her heart, so it came up very quickly."},
+    {"role": "clinician", "text": "That explains the bruising. On examination she can lift the right arm to about shoulder height, and the strength is fair given the pain."},
+    {"role": "patient", "text": "That's as high as it goes. Getting my cardigan on is the worst part, I have to put the right arm in first or I can't manage."},
+    {"role": "carer", "text": "We've taken the rug away now, and her son is putting a rail by the back steps this weekend. Is there anything else we should change?"},
+    {"role": "clinician", "text": "Good changes. A sensor light in the hallway and keeping the phone within reach would also help, and I'll refer her for a falls review."},
+    {"role": "patient", "text": "I'd like that review. I've had two near misses this year, and I don't want to end up in hospital with a broken hip like my neighbour."},
+    {"role": "carer", "text": "Should she be keeping the arm in the sling the hospital gave her, or is it better to start moving it?"},
+    {"role": "clinician", "text": "Use the sling for comfort only. Gentle pendulum swings and moving the elbow and hand several times a day will stop it stiffening."},
+    {"role": "patient", "text": "I can do the swinging ones while I'm waiting for the toast in the morning. I'll lean on the kitchen bench to do it."},
+    {"role": "carer", "text": "I'll check she's doing them on my visits. Is it all right for her to sleep on the left side, away from the sore shoulder?"},
+    {"role": "clinician", "text": "Yes, on the left side with a pillow hugged in front to support the right arm is usually the most comfortable."},
+    {"role": "patient", "text": "I'll try the pillow tonight. I haven't slept properly since the fall, I keep waking up whenever I turn over."},
+    {"role": "carer", "text": "I'll make the follow-up appointment on the way out and write it on the calendar in her kitchen."},
+    {"role": "clinician", "text": "Thank you. We'll see her next week, and we'll look at the right shoulder movement and the falls referral together."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 1, "patient": 0, "carer": 2}}
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-05",
+  "appointment_type": "acute",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hi there, come through. I hear your back went suddenly over the weekend. What happened?"},
+    {"role": "patient", "text": "I bent down to pick up the laundry basket on Saturday morning and felt a sharp catch in my lower back, on the right side."},
+    {"role": "partner", "text": "He couldn't straighten up for about ten minutes. I had to help him onto the couch, and he stayed there most of the day."},
+    {"role": "clinician", "text": "Does the pain travel anywhere, into the buttock or down the leg, and is there any numbness or tingling?"},
+    {"role": "patient", "text": "It goes into the right buttock a bit, but not past it. No tingling, and my feet feel normal when I walk."},
+    {"role": "partner", "text": "He's been sleeping on the floor because the mattress is too soft, and he says that's the only way he can get comfortable."},
+    {"role": "clinician", "text": "Any trouble with your bladder or bowels since it happened, or any numbness around the saddle area?"},
+    {"role": "patient", "text": "No, nothing like that. Everything is normal there. It's just the back, and it's worse when I cough or sneeze."},
+    {"role": "partner", "text": "He's meant to drive to a conference on Thursday, about four hours each way. I'm not sure he should, but he's stubborn."},
+    {"role": "clinician", "text": "On examination there is spasm in the right lower back muscles, and bending forward is limited to about halfway. The leg tests are normal."},
+    {"role": "patient", "text": "That matches how it feels. Bending forward is the hardest thing, like putting socks on or picking something up from the floor."},
+    {"role": "partner", "text": "Should he be resting completely, or moving around? He keeps trying to tidy the garage and then has to lie down again."},
+    {"role": "clinician", "text": "Gentle movement is best. Short walks every couple of hours, but no heavy lifting or garage work for the next week."},
+    {"role": "patient", "text": "I can do short walks. Our street is flat, so I'll walk to the corner and back a few times a day and see how it goes."},
+    {"role": "partner", "text": "And the drive on Thursday? If he goes, could he stop every hour, or would it be better if I drove him there instead?"},
+    {"role": "clinician", "text": "If you can share the driving, that's ideal. Stop every hour to walk around, and use a rolled towel behind the low back."},
+    {"role": "patient", "text": "We'll share it then. I'll put a towel in the car, and I'll keep doing the knee rolls you showed me on the floor."},
+    {"role": "partner", "text": "I'll remind him about the walks while he's working at home. He forgets the time once he's on the computer."},
+    {"role": "clinician", "text": "Good plan. I'll see you early next week, and call if the pain spreads down the leg or anything changes."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 1, "partner": 2}}
+}

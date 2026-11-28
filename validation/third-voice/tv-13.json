@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-13",
+  "appointment_type": "acute",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hi, come on in. I can see you're limping. Which ankle is it, and when did it happen?"},
+    {"role": "patient", "text": "The right one. I rolled it stepping off the kerb on Friday night. I heard a pop and it swelled up straight away, like a tennis ball."},
+    {"role": "partner", "text": "I had to drive him to the emergency department. They took an X-ray and said nothing was broken, then sent us home with crutches."},
+    {"role": "clinician", "text": "That's reassuring. Are you able to put any weight on it yet, or are you still using both crutches?"},
+    {"role": "patient", "text": "I can put a little weight on it now. I use one crutch around the house, but outside I still need both of them."},
+    {"role": "partner", "text": "The bruising has come out all down the outside of his foot. It's gone purple and yellow, and it looks much worse than it did."},
+    {"role": "clinician", "text": "That's normal after a sprain like this. On examination the outer ligaments of the right ankle are tender, and the swelling is moderate."},
+    {"role": "patient", "text": "It's sore right there on the outside. The inside is fine. The worst part is first thing in the morning when I stand up."},
+    {"role": "partner", "text": "He's a chef and he's meant to be back at work on Monday. He'll be on his feet for ten hours in a hot kitchen."},
+    {"role": "clinician", "text": "Ten hours on his feet is too much this week. A shorter shift with a brace, or a few more days off, would be best."},
+    {"role": "patient", "text": "I can ask for a few shorter shifts. My head chef is pretty good about injuries, he's had plenty of them himself."},
+    {"role": "partner", "text": "Should he keep the foot up and keep icing it? He's been doing ice every few hours, but he keeps falling asleep with it on."},
+    {"role": "clinician", "text": "Ice for fifteen minutes at a time, never longer, with a cloth between the ice and the skin. And keep it up when you can."},
+    {"role": "patient", "text": "Fifteen minutes, with a cloth. I'll set a timer this time. I don't want frostbite on top of everything else."},
+    {"role": "partner", "text": "And what about the gym? He usually goes four mornings a week, and he's already getting restless sitting at home."},
+    {"role": "clinician", "text": "Upper body work and the bike with the left leg are fine. The right ankle needs the balance exercises I'll show you now."},
+    {"role": "patient", "text": "Balance exercises, okay. I'll do them while I'm waiting for the kettle, standing at the bench so I can hold on."},
+    {"role": "partner", "text": "I'll pick up the brace from the chemist today, so he's got it before he goes back to the kitchen on Monday."},
+    {"role": "clinician", "text": "Perfect. Come back in a week and we'll test the right ankle's balance and strength again."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 1, "patient": 0, "partner": 2}}
+}

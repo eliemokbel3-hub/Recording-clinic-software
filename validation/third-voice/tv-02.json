@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-02",
+  "appointment_type": "follow_up",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hello again, it's good to see you both. How has the left ankle been since the last session?"},
+    {"role": "patient", "text": "Better than before. I can walk to school without limping now, but it still aches after basketball training on Thursday nights."},
+    {"role": "parent", "text": "He's been doing the balance exercises most nights, although I have to remind him, especially when he has a lot of homework."},
+    {"role": "clinician", "text": "That's good to hear. Is the ache on the outside of the ankle, where it was sprained, or somewhere else?"},
+    {"role": "patient", "text": "It's on the outside, just below the bone. It feels tight in the morning and loosens up after I've walked around for a bit."},
+    {"role": "parent", "text": "The swelling has mostly gone. It was puffy for the first week but now it only looks a little bigger after a long game."},
+    {"role": "clinician", "text": "Let's check the movement. The left ankle has nearly full range now, and the ligament is only slightly tender when I press here."},
+    {"role": "patient", "text": "That spot is a bit sore, but nowhere near as bad as it was. I can hop on it now without it hurting much."},
+    {"role": "parent", "text": "His coach wants to know whether he can play in the tournament in three weeks. Should we tell him to sit it out?"},
+    {"role": "clinician", "text": "If he keeps progressing, three weeks is realistic. I'd like him to tape the ankle for games and do the hopping drills first."},
+    {"role": "patient", "text": "I'm fine with tape. The team physio at the club can do it, and I already know most of the drills from the sheet."},
+    {"role": "parent", "text": "What about running on the beach? We're going away for a few days over the long weekend and he'll want to be out there."},
+    {"role": "clinician", "text": "Soft sand is hard on a healing ankle. Short walks are fine, but save the running for firm ground for now."},
+    {"role": "patient", "text": "Okay, I'll stick to the path along the foreshore. Can I still go in the water and swim with my cousins?"},
+    {"role": "parent", "text": "And should he keep wearing the brace at school, or is it time to let the ankle do the work on its own?"},
+    {"role": "clinician", "text": "Swimming is great. The brace can come off for school, but keep it in the bag for sport until we review next time."},
+    {"role": "patient", "text": "Sounds good. I'll keep doing the exercises every night, even the boring calf raises, so I'm ready for the tournament."},
+    {"role": "parent", "text": "I'll book the appointment for ten days' time and write the tournament date on the calendar so we don't forget."},
+    {"role": "clinician", "text": "Excellent. We'll check your hopping and balance again in ten days and decide about the tournament then."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 2, "parent": 1}}
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-08",
+  "appointment_type": "post_operative",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Good morning, and thank you for interpreting. Could you ask her how the right wrist has been since the plate was put in?"},
+    {"role": "interpreter", "text": "She says the operation was five weeks ago. The pain is much less now, but the wrist is very stiff and the fingers swell in the evening."},
+    {"role": "patient", "text": "Yes, stiff, very stiff. In the morning I cannot make a fist, and after I cook dinner the fingers are fat like sausages."},
+    {"role": "clinician", "text": "Is she able to use the hand for light tasks at home, like holding a cup or brushing her hair?"},
+    {"role": "patient", "text": "A cup, yes, with two hands. Brushing the hair is hard, I use my left hand now, but it is slow and not very good."},
+    {"role": "interpreter", "text": "She asks whether she can take the splint off at night now. The surgeon's letter said six weeks, but she is not sure what it meant."},
+    {"role": "clinician", "text": "Let's check. The scar has healed well. Bending the right wrist back is about half of the other side, and the grip is weak."},
+    {"role": "patient", "text": "That is true, the grip is weak. I dropped a plate last week, it broke on the floor and I was very upset about it."},
+    {"role": "interpreter", "text": "She also has some tingling in the thumb and the first two fingers, mostly at night. She wants to know if that is normal."},
+    {"role": "clinician", "text": "Some tingling can happen after this operation. I'll check the sensation now, and let the surgeon know if it doesn't settle."},
+    {"role": "patient", "text": "Thank you. The tingling comes and goes. When I shake the hand it goes away, but then it comes back when I lie down."},
+    {"role": "interpreter", "text": "She is a cleaner and wants to know when she can go back to work. Her manager is asking her every week."},
+    {"role": "clinician", "text": "Not yet. Over the next month we'll build the movement and strength, and then plan light duties with her manager."},
+    {"role": "patient", "text": "I understand. I want to do the exercises properly, so the hand is strong for my work. I can do them many times a day."},
+    {"role": "interpreter", "text": "She asks how many times a day, and whether it is all right if the exercises hurt a little while she does them."},
+    {"role": "clinician", "text": "Five times a day, a little discomfort is fine, but not sharp pain. Warm water first helps the stiffness."},
+    {"role": "patient", "text": "Warm water, then exercises, five times. I will put a timer on my phone so I remember during the day."},
+    {"role": "interpreter", "text": "She says thank you, and she will bring her husband next time, because he can drive her and the bus is difficult."},
+    {"role": "clinician", "text": "That's fine. We'll see her again next week and measure the right wrist movement again."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 1, "interpreter": 2}}
+}

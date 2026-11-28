@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "encounter_id": "tv-07",
+  "appointment_type": "follow_up",
+  "axes": ["laterality"],
+  "lines": [
+    {"role": "clinician", "text": "Hello again. How has your neck been since last time, and are the headaches any better?"},
+    {"role": "patient", "text": "The headaches are less often, maybe twice a week now instead of every day. The left side of my neck is still stiff in the mornings."},
+    {"role": "carer", "text": "I help her with her medicines and meals, and she's been doing the chin tucks most mornings after breakfast at the table."},
+    {"role": "clinician", "text": "That's good progress. Is turning to the left still the harder direction, like when you check over your shoulder?"},
+    {"role": "patient", "text": "Yes, turning left is harder. I've stopped driving for now because I can't look properly when I'm reversing out of the driveway."},
+    {"role": "carer", "text": "She's also been reading in bed with her head propped on three pillows, and I think that might be making it worse."},
+    {"role": "clinician", "text": "Let's check the movement. Turning to the left is better than last time, though still stiffer than the right. The upper neck muscles are tight."},
+    {"role": "patient", "text": "It feels looser than it was. The heat pack helps in the evening, and I've been sitting up straighter when I watch television."},
+    {"role": "carer", "text": "Would a different pillow make a difference? The one she has now is very old and quite flat in the middle."},
+    {"role": "clinician", "text": "A medium height pillow that keeps the neck level is worth trying. And read sitting in a chair rather than propped up in bed."},
+    {"role": "patient", "text": "I can read in the armchair by the window, the light is better there anyway. Will I be able to drive again soon?"},
+    {"role": "carer", "text": "Her granddaughter's birthday is in a month and she'd love to drive herself there. It's about half an hour away."},
+    {"role": "clinician", "text": "If the turning keeps improving, a month is reasonable. Practise in a quiet car park first, with someone beside you."},
+    {"role": "patient", "text": "That would be wonderful. I've missed my independence, being able to go to the shops when I want and not having to ask."},
+    {"role": "carer", "text": "I can sit with her for the practice drives on my afternoons. Should she keep doing the same exercises, or add some more?"},
+    {"role": "clinician", "text": "Keep the chin tucks, and add the gentle rotations to each side, five times each, slowly and within comfort."},
+    {"role": "patient", "text": "Five each way, slowly. I'll add them after the chin tucks so I do everything together and don't skip any."},
+    {"role": "carer", "text": "I'll write them on the list on the fridge next to her tablets, so she sees it every morning."},
+    {"role": "clinician", "text": "Lovely. We'll review the neck in two weeks, and we can talk about the practice drives then."}
+  ],
+  "conditions": {"voice_slots": {"clinician": 0, "patient": 1, "carer": 2}}
+}
