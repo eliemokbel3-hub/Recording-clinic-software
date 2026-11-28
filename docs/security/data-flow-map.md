@@ -275,8 +275,9 @@ practitioner-run measurement tool over synthetic audio only (flow 28).
    longer VAD segment is its own oversized window) and reduced to one cosine
    against the enrolled vector before the window is dropped, labels become
    practitioner-vs-others (`speaker_1` is the practitioner, `speaker_2` is
-   everyone else — one label for the whole remainder until D-S1 estimates
-   the speaker count; D13 as amended 2026-09-16), and the
+   everyone else — one label for the whole remainder; D-S1, measured and
+   not built on 2026-11-29 (`plan-third-voice.md` Task 0.9), keeps it so;
+   D13 as amended 2026-09-16), and the
    transcript artefact carries three additional non-content fields (a
    cluster label, a cosine, a model id) under the same key — the recovery
    path (resume-processing) applies the profile identically. No profile, an

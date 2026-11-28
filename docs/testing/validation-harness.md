@@ -650,6 +650,119 @@ The stronger-voice plan (`.cursor/plans/plan-stronger-voice.md`) asked whether t
 - **The regression, after the build** (Phase 4, from the clean commit `4c29283` with `desktop/` unchanged since): the built product equals the measurement — 0 differences in labels, clinician and number on all 183 encounters (31 relabelled by B1-35) and on the ten stitched dialogues (the practitioner's Task 4.3, `STITCHED-PRODUCT PARITY: EQUAL`). With the suggestions off, every encounter's verdict equals the "before" report's except one improvement, `heldout-6` `h6-22` (FAIL to PASS); no encounter stops confirming its clinician; the clinician's speech labelled as someone else falls in every set (pooled 35.5 s to 6.2 s) and other speakers' speech labelled the clinician rises by 11.9 s pooled (+0.42 point). In rule v6's gate configuration the 50 PASS and the six held-out sets FAIL, as in run 9 (`heldout-3` and `heldout-5` on run 9's own failing encounters and set lines, `heldout-4` with run 9's verdict), and the paired trace found one new placement: on `heldout-4` `h4-06` the clinician's own "Great.", now labelled theirs, is added to Advice / home exercise by an accepted suggestion — accepted by the practitioner ("Accept (a)", 2026-11-23). The drift replay of the installed app's kept recordings: `complete`, `no check errors`.
 - **What it cannot show.** The other voice in every truth set is a computer voice, and the seen sets' are installed Windows voices: false matches against a real patient, carer or interpreter are not measured (the plan's accepted assumption). A patient's line labelled the practitioner's can enter a clinician-owned section with no warning and, in normal mode with learning on, teach a phrase or a shorthand rule (threat model, practitioner-profile surface 8, THE RECOVERY MARK; findings register F-174, controlled). Correct labels alone fill no line routing leaves out, so this build is not expected to fill an empty note on its own.
 
+## Third-voice measurement (third-voice plan, 2026-11)
+
+The third-voice plan (`.cursor/plans/plan-third-voice.md`) asked whether the app should split the one label it gives everyone other than the practitioner (`speaker_2`) when a third person speaks — a partner, parent, carer or interpreter — which decides D-S1, the speaker-count decision left open since Phase 3A. It measured one split rule in 32 fixed rows, in git-ignored scratch (`.cursor/loops/tv_lib.py`, `tv-measure.py`, `tv-stitched.py`, frozen by SHA-256 on the plan's Task 0.5). The split rule (D4), the rows and their order (D5), the bars (D7) and the set (D8) were frozen in commit `91edfc1` (its Task 0.2) before any number. These are measurements on synthetic sets, never a run of record: no rule file changes, and shadow mode stays on.
+
+- **The set** `validation/third-voice/`: 20 invented scripts with synthetic conditions, a measurement set that no rule file names and that is never run as a gate.
+  - `tv-01`…`tv-16` have three roles: the clinician, the patient and one of partner, parent, carer or interpreter (four scripts each). The third voice says at least 80 words over at least 5 lines spread through the encounter, and the scripts use four voice-slot patterns.
+  - `tv-17`…`tv-20` have two roles, at least 1,200 words each.
+  - It was measured beside the seven seen sets (183 encounters: 121 with two voices, 62 with a short third voice), 203 encounters in all.
+- **The split** (D4, in short):
+  - It runs only after today's rule has matched and confirmed the practitioner (D1). The remainder labelled `speaker_2` is then split in two by the existing two-way clustering, over the segments' spectral features (family S) or their voice-model vectors (family V).
+  - Segments of at least `L` seconds are eligible. A split is kept only when each group holds at least 3 eligible segments and `M` seconds, and the mean silhouette is at least `T`.
+  - A row is `<family>-T<T×100>-M<M>-L<L>`, with `T` 0.50, 0.40, 0.30 or 0.20; `M` 20 or 10 s; `L` 2 or 1 s.
+- **The bars** (D7):
+  - **A**, no false split: 0 of the 121 two-voice seen encounters and 0 of the 4 long two-voice scripts gain a third label.
+  - **B**, finds the third voice: at least 13 of the 16 three-voice scripts found, with at least 0.80 of the third voice's seconds and at most 0.05 of the patient's under the third label, pooled.
+  - **C**, real speech: the ten dialogues stitched from the practitioner's own script recordings and a computer-voice file. It is met only when all ten dialogues were built, the split's condition (a confirmed direct match, D1) held in all four mixed dialogues, and no dialogue gains a third label. A missing dialogue, or a mixed dialogue where the condition did not hold, makes the row `incomplete`, which does not meet C.
+  - **D**, note effect: a paired trace of the note with suggestions off, over the seven seen sets, before and after the row's labels. It is met only when every condition holds:
+    - no placement changes on any of the 121 two-voice encounters;
+    - no encounter is harmed;
+    - every traced encounter gives a note on both sides;
+    - an encounter whose clinician role is unresolved, which carries no fact metrics, keeps identical placements.
+    - It is traced only for rows that met A, B, C and E.
+  - **E**, time: one split call takes at most 2.0 s (the median of five), on the longest encounter and on a generated fixture.
+  - The first row in D5's order meeting all five would be the candidate; with no row, there is no change.
+- **The run** (the plan's Task 0.6, 2026-11-29, 01:37–04:01, from the agent shell at `91edfc1` with `desktop/` clean, whisper `medium`):
+  - All 8 sets were complete with 0 errors.
+  - The premise (the labels reassembled from the captured inputs against the app's own) showed 0 differences over 203 encounters.
+  - The tooling's provenance equalled its freeze record, and the System log showed no sleep.
+- **Bars A and B:**
+
+  | Row | A two-voice seen gaining | A long gaining | A short third voices gaining (reported) | A | B found | B third share | B patient share | B unsupported | B |
+  |---|---|---|---|---|---|---|---|---|---|
+  | S-T50-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T50-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T50-M10-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T50-M10-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T40-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T40-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T40-M10-L2 | 0 of 121 | 1 of 4 | 0 of 62 | not met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T40-M10-L1 | 0 of 121 | 1 of 4 | 0 of 62 | not met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | S-T30-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 5 of 16 | 0.318 | 0.028 | - | not met |
+  | S-T30-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 4 of 16 | 0.274 | 0.004 | - | not met |
+  | S-T30-M10-L2 | 0 of 121 | 1 of 4 | 0 of 62 | not met | 5 of 16 | 0.318 | 0.028 | - | not met |
+  | S-T30-M10-L1 | 0 of 121 | 1 of 4 | 1 of 62 | not met | 5 of 16 | 0.289 | 0.010 | - | not met |
+  | S-T20-M20-L2 | 0 of 121 | 2 of 4 | 0 of 62 | not met | 8 of 16 | 0.496 | 0.043 | - | not met |
+  | S-T20-M20-L1 | 0 of 121 | 3 of 4 | 0 of 62 | not met | 7 of 16 | 0.443 | 0.015 | - | not met |
+  | S-T20-M10-L2 | 0 of 121 | 4 of 4 | 0 of 62 | not met | 8 of 16 | 0.496 | 0.043 | - | not met |
+  | S-T20-M10-L1 | 0 of 121 | 4 of 4 | 2 of 62 | not met | 9 of 16 | 0.478 | 0.031 | - | not met |
+  | V-T50-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 3 of 16 | 0.194 | 0.000 | - | not met |
+  | V-T50-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | V-T50-M10-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 4 of 16 | 0.222 | 0.000 | - | not met |
+  | V-T50-M10-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 0 of 16 | 0.000 | 0.000 | - | not met |
+  | V-T40-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 6 of 16 | 0.391 | 0.000 | - | not met |
+  | V-T40-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 5 of 16 | 0.330 | 0.000 | - | not met |
+  | V-T40-M10-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 7 of 16 | 0.419 | 0.000 | - | not met |
+  | V-T40-M10-L1 | 0 of 121 | 0 of 4 | 1 of 62 | met | 8 of 16 | 0.395 | 0.000 | - | not met |
+  | V-T30-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 8 of 16 | 0.510 | 0.000 | - | not met |
+  | V-T30-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 7 of 16 | 0.452 | 0.000 | - | not met |
+  | V-T30-M10-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 9 of 16 | 0.538 | 0.000 | - | not met |
+  | V-T30-M10-L1 | 0 of 121 | 0 of 4 | 2 of 62 | met | 10 of 16 | 0.516 | 0.000 | - | not met |
+  | V-T20-M20-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 8 of 16 | 0.510 | 0.000 | - | not met |
+  | V-T20-M20-L1 | 0 of 121 | 0 of 4 | 0 of 62 | met | 8 of 16 | 0.510 | 0.000 | - | not met |
+  | V-T20-M10-L2 | 0 of 121 | 0 of 4 | 0 of 62 | met | 9 of 16 | 0.538 | 0.000 | - | not met |
+  | V-T20-M10-L1 | 0 of 121 | 0 of 4 | 2 of 62 | met | 11 of 16 | 0.575 | 0.000 | - | not met |
+
+- **Bar E.** The longest encounter was `third-voice` `tv-18` (15799868 frames; the condition held). The fixture reached D4's step 5 on every row.
+
+  | Row | Real inputs, median of 5 (s) | Fixture, median of 5 (s) | E |
+  |---|---|---|---|
+  | S-T50-M20-L2 | 0.0008 | 0.0437 | met |
+  | S-T50-M20-L1 | 0.0019 | 0.0707 | met |
+  | S-T50-M10-L2 | 0.0009 | 0.0718 | met |
+  | S-T50-M10-L1 | 0.0018 | 0.0568 | met |
+  | S-T40-M20-L2 | 0.0008 | 0.0770 | met |
+  | S-T40-M20-L1 | 0.0018 | 0.0476 | met |
+  | S-T40-M10-L2 | 0.0010 | 0.0768 | met |
+  | S-T40-M10-L1 | 0.0017 | 0.0495 | met |
+  | S-T30-M20-L2 | 0.0008 | 0.0671 | met |
+  | S-T30-M20-L1 | 0.0017 | 0.0767 | met |
+  | S-T30-M10-L2 | 0.0009 | 0.0486 | met |
+  | S-T30-M10-L1 | 0.0018 | 0.0757 | met |
+  | S-T20-M20-L2 | 0.0008 | 0.0768 | met |
+  | S-T20-M20-L1 | 0.0022 | 0.0771 | met |
+  | S-T20-M10-L2 | 0.0012 | 0.0569 | met |
+  | S-T20-M10-L1 | 0.0022 | 0.0494 | met |
+  | V-T50-M20-L2 | 0.0008 | 0.1889 | met |
+  | V-T50-M20-L1 | 0.0034 | 0.2125 | met |
+  | V-T50-M10-L2 | 0.0014 | 0.1884 | met |
+  | V-T50-M10-L1 | 0.0030 | 0.1873 | met |
+  | V-T40-M20-L2 | 0.0009 | 0.1892 | met |
+  | V-T40-M20-L1 | 0.0031 | 0.1640 | met |
+  | V-T40-M10-L2 | 0.0013 | 0.1704 | met |
+  | V-T40-M10-L1 | 0.0029 | 0.1950 | met |
+  | V-T30-M20-L2 | 0.0009 | 0.1635 | met |
+  | V-T30-M20-L1 | 0.0030 | 0.1874 | met |
+  | V-T30-M10-L2 | 0.0014 | 0.1832 | met |
+  | V-T30-M10-L1 | 0.0030 | 0.1852 | met |
+  | V-T20-M20-L2 | 0.0008 | 0.1885 | met |
+  | V-T20-M20-L1 | 0.0031 | 0.1831 | met |
+  | V-T20-M10-L2 | 0.0014 | 0.1876 | met |
+  | V-T20-M10-L1 | 0.0030 | 0.1855 | met |
+
+- **The counts:** A met by 24 of 32 rows; B by 0 of 32; C not run on any row (the practitioner's word, below); E by 32 of 32; D traced on 0 rows. D7 traces D only for rows that met A, B, C and E, and none did, so D is "not evaluated" on every row.
+- **No row is selected.** No row met bar B, so D5 names no row, whatever bar C would have given, and the plan's only outcome is no change. For the record only, never a selection:
+  - the first row in D5's order meeting A and E is `S-T50-M20-L2`, which found 0 of 16;
+  - the most scripts found by any row is 11 of 16, by `V-T20-M10-L1` (third share 0.575, patient share 0.000; it meets A and E), against the bar's 13 of 16 and 0.80.
+  - Every row with a third share above 0.3 has `T` 0.30 or 0.20 in family S, or `T` 0.40 or lower in family V; none reaches 0.80. On family S, every row at `T` 0.20 and every row at `M` 10 below `T` 0.50 falsely splits at least one long two-voice script.
+- **The stitched words: not run.** Bar C, and the optional kept-consultations word with it, was skipped on the practitioner's word "Skip it (Recommended)" (2026-11-29). With bar B met by no row, no result of it could change the selection.
+- **The decision** (the plan's Task 0.9, 2026-11-29): the practitioner's "No change (Recommended)". D-S1 is measured and not built. Today's labelling stays: the practitioner as `speaker_1` and everyone else as `speaker_2`, so a third person's lines still share the patient's label and the clinician fixes attribution at review. The set `validation/third-voice/` and the frozen scratch tooling are kept for a later decision. The rule, the rows and the bars were never adjusted after these numbers (the plan's Critical Constraint 2), so a later split rule is a new dated decision with its own measurement.
+- **What it cannot show.**
+  - Every third voice is an installed Windows voice, so real same-gender voices are unmeasured, and so is a real patient's voice split in two.
+  - No real three-voice consultation was measured. The clinic-smoke plan's P.6 still measures one if one exists, with the consent of everyone heard.
+
 ## Custody and privacy
 
 Each encounter is transcribed in a temporary encrypted session store under a fresh DPAPI-wrapped key — the same helpers `measure-speakers.py` uses (`speaker_eval.transcribe_in_temporary_store` and `destroy_temporary_store`). The store is torn down key-first and probed; one that cannot be shown gone stops the whole run and names its path. The harness writes no audit row and no Past-sessions entry and reads none. The offline environment is applied and asserted before any model loads. The report holds ids, numbers, flags and closed vocabularies only — never a transcript, note or script line; an unexpected failure is reported by its exception type name.

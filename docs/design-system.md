@@ -798,9 +798,9 @@ provenance tags, pre-filled marks or "[includes …]" lines reach the chart.
   diarizer clusters VAD segments into exactly two voices, so a third person in the room
   (parent, carer, interpreter, student) is silently merged into one of the two labels and
   the clinician fixes attribution at review. Decision D-S1 (estimate the speaker count
-  instead of assuming two) is UNRESOLVED — it is decided from the clinic 1 smoke's
-  measured kept recordings (`.cursor/plans/plan-clinic-smoke.md`, Task 2.3's numbers) —
-  so this stays two-speaker today; see the retained follow-up in `AGENTS.md`.
+  instead of assuming two) was decided on 2026-11-29 as measured and not built
+  (`.cursor/plans/plan-third-voice.md` Task 0.9; `docs/testing/validation-harness.md`,
+  "Third-voice measurement") — so this stays two-speaker today; see the retained follow-up in `AGENTS.md`.
 
 ## Tokens
 Ui-refresh plan D1–D3, since 0.4.0's Phase 1. **Values live in

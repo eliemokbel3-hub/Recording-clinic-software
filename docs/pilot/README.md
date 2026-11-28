@@ -80,8 +80,9 @@ result is recorded there as a dated RUN line.
      recordings, how many had a speaker whose accent differs from yours —
      never per recording, and never in the repository.
    - **At the end:** confirm and freeze the measured set, give the composer
-     the totals (the speaker numbers are written once, in the plans), decide
-     D-S1, then delete the enrolment WAV and empty the Recycle Bin.
+     the totals (the speaker numbers are written once, in the plans; D-S1
+     itself was decided on 2026-11-29 by `.cursor/plans/plan-third-voice.md`:
+     measured, not built), then delete the enrolment WAV and empty the Recycle Bin.
 3. **The validation run (P.3).** Under rule v1 (decision 3.5, recorded in
    `docs/testing/validation-harness.md` and never adjusted after a run; its
    accent call amended on 2026-10-09, and — from run 5, before it was run —
