@@ -696,6 +696,9 @@ class _AuditRecorder:
     def key_unreadable(self) -> bool:
         return False
 
+    def key_unopenable(self) -> bool:
+        return False
+
     def reset(self) -> None:
         pytest.fail("a draft-write test reset the audit record")
 
@@ -737,6 +740,21 @@ class _AuditRecorder:
         create: bool = True,
     ) -> bool:
         pytest.fail("a draft-write test destroyed a kept recording")
+
+    # Past-sessions-backup plan Task 1.2: never reached here (the tab is
+    # never opened by these tests).
+    def backup_snapshot(self) -> Any:
+        pytest.fail("a draft-write test backed up the audit record")
+
+    def row_state(self, session_id: str) -> str:
+        pytest.fail("a draft-write test read a row's state for a restore")
+
+    def restore_row(self, plaintext: bytes, session_id: str, month: str, *, now: datetime) -> str:
+        pytest.fail("a draft-write test restored an audit row")
+
+    # Task 3.1: Restore's planner — never reached here either.
+    def plan_row(self, plaintext: bytes, session_id: str, month: str, *, now: datetime) -> str:
+        pytest.fail("a draft-write test planned a restore")
 
 
 def test_the_audit_recorder_implements_the_past_sessions_surface() -> None:
