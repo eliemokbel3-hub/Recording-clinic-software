@@ -230,6 +230,7 @@ See `Planning Extraction Summary` (Deferred, Excluded, Accepted Assumptions); no
   1. The composer's run-close record for run `third-voice-20261128-192347-444e`. There is no push: under Critical Constraint 8 a push first needs the `origin/main` merge, on the practitioner's word.
   2. Then the practitioner deletes `C:\sv-sets\third-voice` (synthetic only; Retained Follow-Up Items).
   3. The next plan is the practitioner's choice (Plan Mode, with Fable).
+- Retro report: .cursor/loops/retro-third-voice-20261128-192347-444e-2026-11-29.md (2026-11-29)
 - Executor handoff (leg tvx2, 2026-11-28T19:53+11:00), shortened: Task 0.1 done, Task 0.2's set, `SPEC.md` and test authored and verified (102 passed; suite 11445 passed, 9 skipped; ruff and mypy clean); the record is on the two task lines.
 - Executor handoff (leg tvx3, 2026-11-28T20:08+11:00), shortened: every "0.4.4" naming this plan's build became "0.5.1", and Task 3.1 became "Merge `origin/main`, then version 0.5.1" (siblings swept; D4, D5, D7, D8 untouched). Open for the composer at Phase 3: `merge=off` in the `Loop config:` line read as the run-close setting, not a ban on Task 3.1's merge.
 - Executor handoff (leg tvx4, 2026-11-28T23:48+11:00), shortened: the `validation/README.md` entry for `third-voice/` (CRLF kept) and the 30-file freeze list; the freeze landed as `91edfc1`.
