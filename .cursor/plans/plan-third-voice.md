@@ -227,8 +227,8 @@ See `Planning Extraction Summary` (Deferred, Excluded, Accepted Assumptions); no
 - Last completed step: C.1, the no-change close (2026-11-29). The plan side was written by leg tvx17, and the composer ran `/document`. Tasks 0.10 and C.1 are marked 🟩 (leg tvx18), carried by the Phase 0 close commit on the practitioner's "Commit now (Recommended)". Progress is 10 of 26 (38%), with 16 skipped.
 - Current in-progress step: none.
 - Immediate next action:
-  1. The composer's run-close record for run `third-voice-20261128-192347-444e`. There is no push: under Critical Constraint 8 a push first needs the `origin/main` merge, on the practitioner's word.
-  2. Then the practitioner deletes `C:\sv-sets\third-voice` (synthetic only; Retained Follow-Up Items).
+  1. Done 2026-11-29: the composer's run-close record for run `third-voice-20261128-192347-444e` (verdict complete). On the practitioner's "Merge origin/main and push", `origin/main` was merged into `main` and pushed with this plan's commits (CI green).
+  2. Done 2026-11-29: the practitioner deleted `C:\sv-sets\third-voice` (synthetic only; Retained Follow-Up Items).
   3. The next plan is the practitioner's choice (Plan Mode, with Fable).
 - Retro report: .cursor/loops/retro-third-voice-20261128-192347-444e-2026-11-29.md (2026-11-29)
 - Executor handoff (leg tvx2, 2026-11-28T19:53+11:00), shortened: Task 0.1 done, Task 0.2's set, `SPEC.md` and test authored and verified (102 passed; suite 11445 passed, 9 skipped; ruff and mypy clean); the record is on the two task lines.
@@ -278,7 +278,7 @@ See `Planning Extraction Summary` (Deferred, Excluded, Accepted Assumptions); no
   - Progress is 10 of 26 (38%), with 16 skipped. The Completion Status says the close commit carries Tasks 0.10 and C.1, and nothing is owed.
   - Set this handoff note's next action: the run-close record, the deletion of `C:\sv-sets\third-voice`, and the next plan.
   - Changed this leg: this plan only (still LF). No Python was run, nothing was committed, no ref moved, and nothing is running.
-- Open blockers / open questions: none in this plan. The practitioner's deletion of `C:\sv-sets\third-voice` stays open (Retained Follow-Up Items). Several other plans are Active (`plan-pilot.md`, `plan-clinic-smoke.md`, `plan-stronger-voice.md`, `plan-ui-refresh.md`, `plan-past-sessions-backup.md`), so the loop wizard's plan choice is made by name.
+- Open blockers / open questions: none in this plan. The practitioner deleted `C:\sv-sets\third-voice` on 2026-11-29 (Retained Follow-Up Items). Several other plans are Active (`plan-pilot.md`, `plan-clinic-smoke.md`, `plan-stronger-voice.md`, `plan-ui-refresh.md`, `plan-past-sessions-backup.md`), so the loop wizard's plan choice is made by name.
 - Last plan sync: 2026-11-29
 - Loop config: executor=claude-p model="claude-opus-5-5" effort=high profile=default; peer=codex model="gpt-6-astra" effort=high; architect=off; cadence=every-phase; caps=review:3,peer:5; gates=executor; cap-raise=executor; high-auto=on; peer-max=12; notify=action-only; scope=all; autocommit=on; isolation=none; merge=off; perms=scoped; liveness=10; monitor-delivery=auto; verify=composer
 - COMPOSER RUN-STATE: `/execute-loop` run `third-voice-20261128-192347-444e` (isolation none, builds on `main`; read root `C:\sv-sets` read-only; logs `.cursor/loops/stage-<N>-*`; spawn helper `.cursor/loops/tv-spawn.sh`, peer runner `.cursor/loops/tv-peer-run.sh`). Preflight done 2026-11-28; Phase 0 = `stage-0`. STOPPED by the practitioner 2026-11-28 19:31 ("Stop"): executor leg tvx1 (Tasks 0.1–0.2) was stopped about 26 s after it started, before any edit (escape-check clean, refs unchanged). Nothing is running and nothing is committed. Resumed on the practitioner's "Resume" (2026-11-28): fresh leg `tvx2` from `.cursor/loops/stage-0-tvx2-prompt.txt` (tvx1's brief, leg name only changed).
@@ -984,6 +984,7 @@ Filled 2026-11-29 (leg tvx17) at the no-change exit, from the Planning Extractio
   Each has its own "When to revisit".
   - Risk if deferred: minor.
 - **The built set `C:\sv-sets\third-voice`** (`[operator]`, the practitioner). Task P.5 named its deletion, and that step is carried here because P.5 is skipped. The content is synthetic only. If a later decision needs it, it can be rebuilt from `validation/third-voice/` with `scripts\build-validation-set.py`. `C:\sv-sets\` itself and its seven other sets belong to the stronger-voice plan and are not this plan's to delete. A `rm -rf` of a top-level `C:\` folder is refused from the agent shell, so the deletion is the practitioner's.
+  - Done 2026-11-29: the practitioner deleted `C:\sv-sets\third-voice`.
   - Risk if deferred: minor (disk space).
   - Revisit by: the practitioner's choice. It is recorded as open until done.
 
