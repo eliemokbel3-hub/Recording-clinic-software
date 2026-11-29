@@ -853,6 +853,9 @@ _READER_REFERENCES: Counter[tuple[str, str]] = Counter(
         # practitioner-run replay tool reads each kept recording into memory
         # for its own entry only, into a memory-keyed temporary store.
         ("replay_kept.py", "_replay_entry"): 1,
+        # Rerender plan D7 (a deliberate pin change, decision 0.A): the in-app
+        # Re-run reads the kept recording into a memory-keyed temporary store.
+        ("rerender.py", "rerun_kept"): 1,
     }
 )
 _WRITER_REFERENCES: Counter[tuple[str, str]] = Counter(

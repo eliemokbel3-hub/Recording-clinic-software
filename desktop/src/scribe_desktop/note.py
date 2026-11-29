@@ -3409,6 +3409,47 @@ def finalise_note(
     return _assemble(warnings)
 
 
+def accept_all_as_shown(draft: NoteDraft, now: datetime) -> list[ProposalResolution]:
+    """The re-run's proposal policy (rerender plan D3), the product twin of
+    the validation harness's ``confirm_all``: every proposal the config did
+    not pre-fill is CONFIRMED by the clinician with the digest of its own
+    excerpt (the text the line chooser shows), and every pre-filled line
+    passes on the config decision the emitter minted — as when a review
+    confirms every row and removes nothing. The measurement code is never
+    imported by the app; ``tests/test_rerender_twins.py`` pins this equal to
+    ``validation.confirm_all`` on the synthetic scripts."""
+    minted = {decision.proposal_id: decision for decision in draft.config_decisions}
+    built: list[ProposalResolution] = []
+    for proposal in draft.note_proposals:
+        config_decision = minted.get(proposal.proposal_id)
+        if config_decision is not None:
+            built.append(config_decision)
+            continue
+        built.append(
+            ProposalResolution(
+                shown_text_digest=text_digest(proposal.note_excerpt),
+                confirmation=ConfirmationDecision(
+                    proposal_id=proposal.proposal_id,
+                    note_confirmation="confirmed",
+                    decided_at=now,
+                ),
+            )
+        )
+    return built
+
+
+def first_detected_prefill_id(document: TranscriptDocument, config: NoteConfig) -> str | None:
+    """The re-run's region policy (rerender plan D3), the product twin of the
+    validation harness's ``first_detected_prefill``: the EARLIEST detected
+    body-region prefill in ``note_fill.detect_prefill_candidates`` order, or
+    None when none is detected. Pinned equal to the harness's by
+    ``tests/test_rerender_twins.py``."""
+    from scribe_desktop.note_fill import detect_prefill_candidates
+
+    candidates = detect_prefill_candidates(document, config)
+    return candidates[0].prefill_id if candidates else None
+
+
 if TYPE_CHECKING:
     # Static conformance proof, checked by mypy and free at runtime: mypy is
     # configured over ``src`` only, so a test-side annotation would not
@@ -3473,6 +3514,7 @@ __all__ = [
     "SpeakerRolePreselection",
     "StyleRendering",
     "StyleVerdict",
+    "accept_all_as_shown",
     "admissible_sections",
     "any_cue_matches",
     "assertion_label",
@@ -3483,6 +3525,7 @@ __all__ = [
     "digest_bytes",
     "ends_mid_sentence",
     "finalise_note",
+    "first_detected_prefill_id",
     "first_matching_section",
     "is_interrogative",
     "is_prefilled",

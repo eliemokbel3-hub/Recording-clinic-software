@@ -146,6 +146,7 @@ from scribe_desktop.prose_style import (
     ProseStyle,
     ProseStyleProvider,
 )
+from scribe_desktop.rerender import AttributionCause, RerenderAborted, RerunInputs
 from scribe_desktop.secure_storage import SessionCrypto
 from scribe_desktop.session import (
     EnrolmentLease,
@@ -4362,12 +4363,23 @@ SAVE_WHILE_RENDERING_MESSAGE: Final = (
 )
 
 
+# Why a prose stage rendered NOTHING, as a closed code (rerender plan D1,
+# round 4 PR-MED-022): the ``reason`` line can quote a language-model error's
+# message, so a caller that must carry no reason text — the Past sessions
+# comparison — reads this instead. One code per ``nothing`` return of
+# ``build_prose_stage``'s stage, in its order.
+StyleUnavailableCode = Literal[
+    "model_absent", "load_failed", "profile_unusable", "profile_empty", "consent_stale"
+]
+
+
 @dataclass(frozen=True)
 class StyleStageResult:
     """One stage job's outcome: the renderings for the sections it was asked
     about (``passed`` with prose, ``failed`` without — Check 5's verdict),
     the counts for the tab's line, the model's wall seconds, and — when
-    NOTHING could be rendered — the C8 ``reason`` line. ``note_digest`` is
+    NOTHING could be rendered — the C8 ``reason`` line and its closed
+    ``reason_code`` (rerender plan D1). ``note_digest`` is
     ``note_input_digest`` of the note the job was started for, so the tab can
     tell a result for a note that has since changed."""
 
@@ -4382,6 +4394,8 @@ class StyleStageResult:
     # Of `errored`, the sections refused BEFORE any call because their lines
     # alone overflow the model's window (codex round 30 PR-MED-046).
     too_long: int = 0
+    # Set with ``reason``, never without it (rerender plan D1).
+    reason_code: StyleUnavailableCode | None = None
 
 
 class ProseStage(Protocol):
@@ -4474,8 +4488,10 @@ def build_prose_stage(
     ) -> StyleStageResult:
         digest = note_input_digest(note)
 
-        def nothing(reason: str) -> StyleStageResult:
-            return StyleStageResult(prose_style, digest, (), 0, 0, 0, 0.0, reason)
+        def nothing(reason: str, code: StyleUnavailableCode) -> StyleStageResult:
+            return StyleStageResult(
+                prose_style, digest, (), 0, 0, 0, 0.0, reason, reason_code=code
+            )
 
         # Round 20 MED-002: presence is a STAT, answered the same way the
         # Practitioner tab's poll answers it, and never remembered — the
@@ -4484,23 +4500,29 @@ def build_prose_stage(
         # the file present (a digest mismatch, a broken runtime) is
         # remembered for the process, because those need a fix and a restart.
         if not available():
-            return nothing(style_fallback_line(style) or "")
+            return nothing(style_fallback_line(style) or "", "model_absent")
         try:
             model = cache.get(model_factory) if cache is not None else model_factory()
         except LanguageModelError as exc:
-            return nothing(LANGUAGE_MODEL_LOAD_FAILED_LINE.format(label=label, reason=exc))
+            return nothing(
+                LANGUAGE_MODEL_LOAD_FAILED_LINE.format(label=label, reason=exc), "load_failed"
+            )
         profile: StyleProfile | None = None
         if prose_style == "own_voice":
             try:
                 profile = profile_loader(root=style_root)
             except ProfileUnusableError as exc:
                 reason = STYLE_UNUSABLE_LINE.format(reason=exc.reason)
-                return nothing(STYLE_PROFILE_MISSING_LINE.format(label=label, reason=reason))
+                return nothing(
+                    STYLE_PROFILE_MISSING_LINE.format(label=label, reason=reason),
+                    "profile_unusable",
+                )
             if profile is None:
                 return nothing(
                     STYLE_PROFILE_MISSING_LINE.format(
                         label=label, reason=STYLE_PROFILE_EMPTY_REASON
-                    )
+                    ),
+                    "profile_empty",
                 )
             # Phase H round 24 LOW-001: the style store's OWN consent record
             # (D9) gates USE as well as display — a profile learned under an
@@ -4511,7 +4533,8 @@ def build_prose_stage(
                 return nothing(
                     STYLE_PROFILE_MISSING_LINE.format(
                         label=label, reason=STYLE_CONSENT_STALE_REASON
-                    )
+                    ),
+                    "consent_stale",
                 )
         # Note-content-design D3: the register is wired ONCE, here — always on
         # for the two prose styles, so every stage caller (the Note tab, the
@@ -5083,6 +5106,72 @@ def build_transcriber(
     return transcriber
 
 
+def rerun_attribution_cause(
+    readiness: AttributionReadiness, attribution: AttributionInputs
+) -> AttributionCause | None:
+    """Why a re-run cannot attribute (rerender plan D2 step 0, round 4
+    PR-MED-024), from the Transcript screen's readiness probe — keeping its
+    ``profile_present`` distinction — or None when ``attribution`` holds both
+    the embedder and the profile. A clean probe with no inputs is a load that
+    failed in ``attribution_inputs``."""
+    embedder, profile = attribution
+    if embedder is not None and profile is not None:
+        return None
+    if not readiness.profile_present:
+        return "no_profile"
+    if readiness.reason == PROFILE_REENROL_REASON:
+        return "profile_reenrol"
+    if readiness.reason == speaker_model_missing_reason():
+        return "model_absent"
+    if readiness.reason is not None:
+        return "profile_unusable"
+    return "load_failed"
+
+
+def build_rerun_inputs(config_root: Path | None, *, abort: threading.Event) -> RerunInputs:
+    """WORKER-THREAD step (rerender plan D2): the inputs of ONE re-run, from
+    the loaders ``build_note_generator`` uses (``load_note_config``,
+    ``learned_rule_states``, ``extractive_provider_from_config``) and the
+    transcriber parts ``build_transcriber`` uses (``resolve_whisper_model``,
+    ``SileroVad()``, ``attribution_inputs()``). It holds the speech
+    provider's FACTORY, never a built provider. ``RerenderAborted`` when
+    ``abort`` is set before the config loads, before ``SileroVad()`` (which
+    loads its model), between it and the speaker embedder's build, and after
+    that returns — so once aborted no further model load begins (a load
+    already running finishes first)."""
+    if abort.is_set():
+        raise RerenderAborted("start")
+    config = load_note_config(config_root)
+    learned, _notes = learned_rule_states(config_root)
+    note_provider = extractive_provider_from_config(config)
+    model_name = resolve_whisper_model()
+    if abort.is_set():
+        raise RerenderAborted("start")
+    vad = SileroVad()
+    if abort.is_set():
+        raise RerenderAborted("start")
+    readiness = attribution_readiness()
+    attribution = attribution_inputs()
+    if abort.is_set():
+        raise RerenderAborted("start")
+    embedder, profile = attribution
+
+    def speech_provider() -> WhisperSpeechProvider:
+        return WhisperSpeechProvider(model_name=model_name)
+
+    return RerunInputs(
+        speech_provider_factory=speech_provider,
+        vad_owner=vad,
+        model_name=model_name,
+        speaker_embedder=embedder,
+        enrolled_profile=profile,
+        attribution_cause=rerun_attribution_cause(readiness, attribution),
+        config=config,
+        note_provider=note_provider,
+        learned_rules=learned,
+    )
+
+
 def build_recovery_runner(
     model_name: str | None = None,
     *,
@@ -5379,6 +5468,7 @@ __all__ = [
     "STYLE_PROFILE_MISSING_LINE",
     "ProseStage",
     "StyleStageResult",
+    "StyleUnavailableCode",
     "bind_stage_result",
     "build_prose_stage",
     "carry_renderings",
@@ -5581,6 +5671,7 @@ __all__ = [
     "build_note_generator",
     "build_live_transcriber",
     "build_recovery_runner",
+    "build_rerun_inputs",
     "build_transcriber",
     "check_typed_text",
     "complete_block_reason",
@@ -5617,6 +5708,7 @@ __all__ = [
     "provenance_label",
     "render_note_sections",
     "render_proposal",
+    "rerun_attribution_cause",
     "row_label",
     "save_button_label",
     "section_title",

@@ -3388,4 +3388,5 @@ class TestSuggestionStageBuilder:
             "seconds",
             "reason",
             "too_long",
+            "reason_code",  # rerender plan Task 1.2 (D1): a trailing default field
         ]

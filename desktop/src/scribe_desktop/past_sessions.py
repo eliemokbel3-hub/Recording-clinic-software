@@ -1134,7 +1134,7 @@ class PastSessionStore:
             return "none"
         return "none" if _is_link(entry) else _recording_state(entry)
 
-    def read_recording(self, session_id: str) -> Iterator[bytes]:
+    def read_recording(self, session_id: str) -> Generator[bytes, None, None]:
         """The COMMITTED entry's kept recording as PCM chunks (entry key ->
         audio key -> ``iter_chunks``, footer required). Refused BEFORE any
         unwrap — ``PastSessionError`` ``not_found`` / ``pending`` for the
@@ -1150,7 +1150,7 @@ class PastSessionStore:
             raise PastSessionError("recording_not_kept")
         return self._recording_chunks(entry)
 
-    def _recording_chunks(self, entry: Path) -> Iterator[bytes]:
+    def _recording_chunks(self, entry: Path) -> Generator[bytes, None, None]:
         try:
             crypto = self._unwrap_key(entry)
         except Exception as exc:

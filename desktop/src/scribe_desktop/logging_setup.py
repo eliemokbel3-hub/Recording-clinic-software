@@ -310,6 +310,12 @@ _PAYLOAD_SIGNATURES: Final[tuple[str, ...]] = (
     '"kept_at"',
     "'kept_at'",
     "kept_at=",
+    # Rerender plan D8: a re-rendered or re-run note travels outside the note
+    # models as ``rerender.RerenderResult.rerender_text`` (display text only);
+    # the name is distinctive so any rendering of a result is dropped.
+    '"rerender_text"',
+    "'rerender_text'",
+    "rerender_text=",
 )
 
 # THE production log format — one string, used to build every handler's
