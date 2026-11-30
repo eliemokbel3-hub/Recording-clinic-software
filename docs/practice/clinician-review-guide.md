@@ -347,7 +347,7 @@ note** (what you saved), with the transcript behind
   transcript and notes stay; **Export recording (WAV)** makes an unencrypted copy for
   labelling who is speaking, to delete when you have finished. See
   [Keeping a recording to help develop the program](development-recording-consent.md).
-- **From version 0.5.1** (added 2026-11-30, awaiting the practitioner's approval): **Try
+- **From version 0.5.1** (added 2026-11-30, approved by the practitioner 2026-12-01): **Try
   another style** shows an opened entry's saved note in another writing style
   (**Re-render**), and runs a kept recording again through the program as it is today —
   its current speech model, your current note settings and enrolled voice — then shows that

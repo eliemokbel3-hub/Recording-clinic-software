@@ -48,7 +48,7 @@ the program starts (it tries again at each start until it succeeds; until then n
 can open the copy). Running a
 kept recording again is the comparison the development-recording consent already
 describes, so that document is unchanged; the clinician review guide's matching line and
-these lines are **awaiting the practitioner's approval**). The patient
+these lines were approved by the practitioner on 2026-12-01). The patient
 documents are unchanged for 0.3.6, 0.3.7 and 0.5.1, and the patient
 information sheet (`patient-info-v3`) is unchanged for 0.4.2: the transcript is still processed only on
 the practitioner's computer, nothing is sent to any cloud or online AI service, and no
