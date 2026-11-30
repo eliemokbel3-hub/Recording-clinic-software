@@ -1,6 +1,7 @@
 """``app.main`` gives the recording's backend to the controller and the level
 meter's to the window (capture-overflow plan D1/D4; the review's MED finding
-that nothing pinned which backend goes where)."""
+that nothing pinned which backend goes where), and sweeps the orphaned re-run
+folders once, after the single-instance guard (rerender plan D9)."""
 
 from __future__ import annotations
 
@@ -118,6 +119,8 @@ class TestTheCaptureBackends:
                 app_module.InstanceExclusion("acquired")
             ),
             "SoundDeviceBackend": backend,
+            # (The D9 start-up sweep is inert here: conftest's
+            # ``_no_real_rerun_sweep``.)
             "ImportWarmup": InertWarmup,  # no warm-up thread
             "AuditLog": _InertAudit,
             "PastSessionStore": _InertPastSessions,
@@ -137,3 +140,93 @@ class TestTheCaptureBackends:
         window_args, _window_kwargs = received["window"]
         assert controller_args[0] is recording[0]
         assert window_args[1] is meter[0]
+
+
+class TestTheRerunSweep:
+    """Rerender plan D9 (Task 2.3): the re-run folders a crash left are swept
+    ONCE at start-up, after the single-instance guard and before the import
+    warm-up, in the temp folder ``rerun_kept`` uses (``tempfile``'s), through
+    the app's logger; a refused second instance never sweeps. The REAL sweep
+    runs, on a temp folder under ``tmp_path`` (``app``'s ``tempfile`` is
+    replaced, so this computer's temp folder is never read; leg rrx2b)."""
+
+    def _main(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        order: list[Any],
+        *,
+        state: str = "acquired",
+    ) -> int:
+        os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+        from types import SimpleNamespace
+
+        from PySide6.QtWidgets import QApplication
+
+        from scribe_desktop import app as app_module
+        from scribe_desktop import rerender
+
+        logger = logging.getLogger("test-app-rerun-sweep")
+        temp_root = tmp_path / "temp"
+        temp_root.mkdir()
+        (temp_root / f"{rerender.RERUN_DIR_PREFIX}orphan").mkdir()
+        (temp_root / "other").mkdir()
+        self.temp_root = temp_root
+
+        def guard(name: Any = None, lock_path: Any = None) -> Any:
+            order.append("guard")
+            return app_module.InstanceExclusion(state)
+
+        def sweep(root: Path, *, logger: Any = None) -> tuple[int, int]:
+            order.append(("sweep", root, logger))
+            return rerender.sweep_orphaned_rerun_folders(root, logger=logger)
+
+        class Warmup(InertWarmup):
+            def __init__(self, *args: Any, **kwargs: Any) -> None:
+                order.append("warmup")
+
+        def backend(**kwargs: Any) -> object:
+            raise _StopMain()  # nothing after the warm-up is under test
+
+        for name, value in {
+            "setup_logging": lambda name: logger,
+            "install_exception_hooks": lambda logger: lambda: None,
+            "apply_offline_env": lambda: None,
+            "assert_offline_env": lambda: None,
+            "QApplication": lambda argv: QApplication.instance() or QApplication(argv),
+            "acquire_instance_exclusion": guard,
+            "_show_already_running_warning": lambda: None,
+            "_show_cannot_start_warning": lambda: None,
+            "sweep_orphaned_rerun_folders": sweep,
+            "ImportWarmup": Warmup,
+            "SoundDeviceBackend": backend,
+            "default_sessions_root": lambda: tmp_path / "sessions",
+            "tempfile": SimpleNamespace(gettempdir=lambda: str(temp_root)),
+        }.items():
+            monkeypatch.setattr(app_module, name, value)
+        self.logger = logger
+        try:
+            return app_module.main()
+        except _StopMain:
+            return -1
+
+    def _left(self) -> list[str]:
+        return sorted(path.name for path in self.temp_root.iterdir())
+
+    def test_after_the_guard_and_before_the_warm_up(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        order: list[Any] = []
+        assert self._main(monkeypatch, tmp_path, order) == -1
+        assert order == ["guard", ("sweep", self.temp_root, self.logger), "warmup"]
+        assert self._left() == ["other"]  # the real sweep removed the orphan only
+
+    @pytest.mark.parametrize("state", ["already_running", "unavailable"])
+    def test_a_refused_instance_never_sweeps(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
+    ) -> None:
+        order: list[Any] = []
+        code = self._main(monkeypatch, tmp_path, order, state=state)
+        assert code in (0, 1)
+        assert order == ["guard"]
+        assert self._left() == ["other", "scribe-rerun-orphan"]

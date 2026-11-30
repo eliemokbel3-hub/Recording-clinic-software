@@ -518,6 +518,7 @@ class MainWindow(QMainWindow):
         past_sessions_logger: logging.Logger | None = None,
         past_sessions_backup_file: ChooseBackupFile | None = None,
         past_sessions_summary: ShowBackupSummary | None = None,
+        past_sessions_run_comparison: RunHop | None = None,
     ) -> None:
         super().__init__()
         self.setWindowTitle("Clinic Scribe")
@@ -798,7 +799,22 @@ class MainWindow(QMainWindow):
             choose_backup_file=past_sessions_backup_file,
             show_backup_summary=past_sessions_summary,
             sessions_root=self.recovery_screen.sessions_root,
+            # Rerender plan Task 2.3: "Try another style" — its worker (a
+            # seam like the backup's; None: a real thread), the re-run's
+            # inputs from the live config (built on the worker), the prose
+            # stage and the style options exactly as the Note tab and the
+            # Practitioner tab build them (the same model-presence seam).
+            run_comparison=past_sessions_run_comparison,
+            rerun_inputs=lambda abort: models.build_rerun_inputs(config_root, abort=abort),
+            prose_stage_provider=lambda style: models.build_prose_stage(
+                style, style_root=style_root, available=self._language_model_available
+            ),
+            style_options_provider=lambda: models.style_options(
+                style_root=style_root, model_available=self._language_model_available
+            ),
         )
+        # Rerender plan D5: a close that waits for a comparison to stop.
+        self._close_after_comparison = False
         # Past-sessions-backup plan D11: the one backup or restore run holding
         # the run gate (None: none).
         self._archive_run: ArchiveRun | None = None
@@ -822,6 +838,12 @@ class MainWindow(QMainWindow):
         # Past-sessions-backup plan D11: the page asks this window to admit a
         # run and to hold the gate.
         self.past_sessions_screen.set_archive_gate(self)
+        # Rerender plan D5: the page asks this window to admit a comparison;
+        # every Start stops one first; a close that waited on one is retried
+        # once the page is idle.
+        self.past_sessions_screen.set_comparison_gate(self.comparison_refusal)
+        self.past_sessions_screen.comparison_idle.connect(self._on_comparison_idle)
+        self.session_screen.set_comparison_abort(self.abort_comparison)
         # Smoke S1: opening the Recovery tab re-lists it (stat-only, nothing
         # decrypted), so the tab never opens on a list gone stale while hidden.
         self.tabs.currentChanged.connect(self._on_tab_changed)
@@ -1675,6 +1697,43 @@ class MainWindow(QMainWindow):
         for widget in (self.rail, self.settings_strip, self.tabs):
             widget.setEnabled(not disabled)
 
+    # --- the Past sessions comparison (rerender plan D5) ----------------------
+
+    def abort_comparison(self) -> None:
+        """THE stop every Start calls first (``SessionScreen._start``, which
+        the desktop Start and Chrome's ``start_linked`` both reach): the
+        page's comparison orphaned — its abort set in the same act — and its
+        panel and status line cleared. Never waits on the worker."""
+        self.past_sessions_screen.abort_comparison()
+
+    def comparison_refusal(self) -> str | None:
+        """Why a Re-render or Re-run cannot start now (a line), or None: a
+        backup or restore holds the run gate, or a recording is live or held
+        for review (any non-terminal session, a Discard under way included)."""
+        if self._archive_run is not None:
+            return past_sessions_view.ARCHIVE_RUNNING_LINE
+        if self._live_session_ids() or self.session_screen.is_discarding:
+            return past_sessions_view.ARCHIVE_LIVE_LINE
+        return None
+
+    @property
+    def sweeps_held(self) -> bool:
+        """The periodic sweep is held: a backup or restore holds the run gate
+        (past-sessions-backup D11), or a comparison — or an orphaned one whose
+        worker has not yet returned — runs on the Past sessions page
+        (rerender plan D5)."""
+        return self.archive_running or self.past_sessions_screen.comparison_busy
+
+    def _on_comparison_idle(self) -> None:
+        """D5 (round 1 PR-MED-008): a close that waited on a comparison is
+        made again — a fresh ``closeEvent`` that re-evaluates every guard (a
+        recording started meanwhile refuses as it always does). The flag is
+        cleared first, so that refusal is final."""
+        if not self._close_after_comparison:
+            return
+        self._close_after_comparison = False
+        self.close()
+
     def closeEvent(self, event: QCloseEvent) -> None:
         """Refuse to close while a worker thread runs (PR round 18, PR6):
         destroying a running QThread aborts the process. A force-kill is
@@ -1731,6 +1790,15 @@ class MainWindow(QMainWindow):
         # suggestion job is aborted and orphaned FIRST, and `is_busy` below
         # then holds the close only until its in-flight window returns.
         self.note_screen.prepare_close()
+        if self.past_sessions_screen.comparison_busy:
+            # Rerender plan D5 (round 1 PR-MED-008): the comparison is stopped
+            # (never waited on) and the close made again once the page is idle
+            # (``_on_comparison_idle``).
+            self.past_sessions_screen.abort_comparison()
+            self.statusBar().showMessage(past_sessions_view.COMPARISON_CLOSING_LINE)
+            self._close_after_comparison = True
+            event.ignore()
+            return
         if self.past_sessions_screen.is_busy:
             # Past-sessions-backup review round 27 MED-001: a backup hop's
             # worker can still be ending after its run released the gate —

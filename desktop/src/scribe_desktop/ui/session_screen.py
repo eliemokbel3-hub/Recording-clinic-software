@@ -148,6 +148,9 @@ class SessionScreen(QWidget):
         # H1 round 54 MED-052: the bridge's lock check, run first by every
         # Start from this screen (the desktop button and a Chrome Start).
         self._start_guard: Callable[[], str | None] | None = None
+        # Rerender plan D5: the Past sessions comparison's stop, called first
+        # by every Start (``_start``; None: nothing to stop).
+        self._comparison_abort: Callable[[], None] | None = None
         # Installation plan round 36 MED-001: the start-up warm-up's hold.
         self._start_hold: Callable[[], bool] | None = None
         # Task 5.2: the first Discard click's session ref and time.
@@ -462,6 +465,13 @@ class SessionScreen(QWidget):
         returns the refusal to show, or None to go ahead."""
         self._start_guard = guard
 
+    def set_comparison_abort(self, abort: Callable[[], None] | None) -> None:
+        """Rerender plan D5: ``MainWindow.abort_comparison`` — the first thing
+        ``_start`` does, so the desktop Start and Chrome's ``start_linked``
+        both stop a running comparison (and clear a finished one) without
+        waiting on it, whatever the Start then does."""
+        self._comparison_abort = abort
+
     def set_start_hold(self, hold: Callable[[], bool] | None) -> None:
         """Installation plan round 36 MED-001 (the practitioner's option
         (b)): True while the start-up import warm-up runs, within its bound
@@ -561,6 +571,11 @@ class SessionScreen(QWidget):
         *,
         keep: bool = False,
     ) -> bool:
+        # Rerender plan D5: before anything else — it sets the comparison's
+        # abort and returns; it never waits on the worker.
+        abort = self._comparison_abort
+        if abort is not None:
+            abort()
         guard = self._start_guard
         refusal = guard() if guard is not None else None
         if refusal is not None:

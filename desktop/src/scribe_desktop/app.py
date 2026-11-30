@@ -31,6 +31,7 @@ import importlib.util
 import logging
 import os
 import sys
+import tempfile
 import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -53,6 +54,7 @@ from scribe_desktop.logging_setup import exception_type_name, log_event, setup_l
 from scribe_desktop.ml_warmup import ImportWarmup
 from scribe_desktop.past_sessions import PastSessionStore
 from scribe_desktop.pipe_server import PipeServer, PipeUnavailable, current_user_sid
+from scribe_desktop.rerender import sweep_orphaned_rerun_folders
 from scribe_desktop.session import SessionController
 from scribe_desktop.session_store import SweepResult, default_sessions_root, sweep_sessions
 from scribe_desktop.taskbar import declare_taskbar_identity
@@ -808,6 +810,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         _show_cannot_start_warning()
         log_event(logger, "app_exit", state="no_single_instance")
         return 1
+    # Rerender plan D9: the re-run folders a crash left in the temp folder —
+    # ciphertext under a key that never touched the disk — removed once,
+    # after the guard (a refused second instance never touches them, nor a
+    # running instance's own re-run), through the app's logger (counts only).
+    sweep_orphaned_rerun_folders(Path(tempfile.gettempdir()), logger=logger)
     # Installation plan round 35 MED-001: the transcription stack's imports,
     # off the recording path — started once the guard is held, so a refused
     # second instance imports nothing. While it runs every Start is refused,
@@ -930,7 +937,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             run_sweep,
             last_prune=last_prune,
             last_retention_sweep=last_retention_sweep,
-            archive_running=lambda: window.archive_running,
+            # Rerender plan D5: held while a backup or restore runs AND while
+            # a Past sessions comparison (or its orphan) runs.
+            archive_running=lambda: window.sweeps_held,
         )
         sweep_timer.timeout.connect(periodic_sweep)
         sweep_timer.start()

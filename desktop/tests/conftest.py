@@ -4,10 +4,11 @@ consent-bearing Start (Cliniko workflow safeguards plan Task 3.3), the
 privacy-professional-controls C6 sentinel for the Windows layer and the
 exception hooks (Task 4.1), the installation plan's models-root pin
 (Task H.6) and inert ML warm-up importer (round 35 MED-001), the pilot
-plan's speech-engine sentinel for the validation-set builder, and the
+plan's speech-engine sentinel for the validation-set builder, the
 ui-refresh plan's theme on every test's ``QApplication`` (D2) and its
 taskbar-identity seam with the fail-closed guard below it (Task S.7;
-codex round 34 PR-MED-001)."""
+codex round 34 PR-MED-001), and the rerender plan's inert start-up sweep of
+re-run folders (D9)."""
 
 import io
 import itertools
@@ -620,6 +621,26 @@ def _no_real_ml_warmup_imports(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
     monkeypatch.setattr(ml_warmup, "_import_module", record)
     return imported
+
+
+@pytest.fixture(autouse=True)
+def _no_real_rerun_sweep(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
+    """Rerender plan D9 (leg rrx2b), for EVERY test (every ``app.main`` test
+    that passes a faked guard reaches it): the start-up sweep of orphaned
+    re-run folders records its root and removes nothing, so no test touches
+    this computer's real temp folder. Patched where ``app.main`` calls it
+    (the string target imports ``scribe_desktop.app``, so it holds whatever
+    a test imports later). The sweep's own tests call
+    ``rerender.sweep_orphaned_rerun_folders`` directly on a ``tmp_path``
+    root; a test of the start-up sweep sets its own. Returns the roots."""
+    roots: list[Path] = []
+
+    def record(root: Path, *, logger: Any = None) -> tuple[int, int]:
+        roots.append(root)
+        return (0, 0)
+
+    monkeypatch.setattr("scribe_desktop.app.sweep_orphaned_rerun_folders", record)
+    return roots
 
 
 NETWORK_IO_METHODS: tuple[str, ...] = (

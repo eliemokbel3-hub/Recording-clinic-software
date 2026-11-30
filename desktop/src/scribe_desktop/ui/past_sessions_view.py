@@ -1456,3 +1456,158 @@ def set_aside_failed_line(exc: BaseException) -> str:
     """A set-aside refused with nothing moved, by its closed reason."""
     reason = exc.reason if isinstance(exc, PastSessionError) else "unexpected"
     return _SET_ASIDE_FAILED.get(reason, f"Nothing was moved: {UNEXPECTED_REASON}.")
+
+
+# --- Try another style (rerender plan D4, D5) ---------------------------------
+# On screen only: a re-rendered or re-run note is never saved, copied, logged
+# or written to Cliniko (decision 0.B, D6). Every line below is chosen from a
+# result's closed values, a failure's stage and cause, or a style's label —
+# never from exception text or a stage's reason text (D1, round 4 PR-MED-022).
+
+COMPARISON_GROUP_TITLE: Final = "Try another style"
+RERENDER_LABEL: Final = "Re-render"
+RERUN_LABEL: Final = "Re-run recording"
+COMPARISON_CANCEL_LABEL: Final = "Cancel"
+# D5: every archive action the page refuses while a comparison runs.
+COMPARISON_STOP_FIRST: Final = "Stop the comparison first"
+COMPARISON_STOPPED: Final = "Stopped. Nothing was kept."
+COMPARISON_CLOSING_LINE: Final = "Stopping the comparison, then closing…"
+
+COMPARISON_PROGRESS: Final[dict[str, str]] = {
+    "copying": "Copying the recording…",
+    "finding_speech": "Finding speech…",
+    "composing": "Composing the note…",
+}
+
+# D4 (round 4 PR-MED-022): the reason a prose style rendered nothing, by the
+# stage's closed ``reason_code``.
+COMPARISON_UNAVAILABLE: Final[dict[str, str]] = {
+    "model_absent": "the language model is not installed.",
+    "load_failed": (
+        "the language model could not be loaded (the Review screen gives the details)."
+    ),
+    "profile_unusable": "your learned style cannot be read; see the Practitioner tab.",
+    "profile_empty": "no learned style yet; add sample notes on the Practitioner tab.",
+    "consent_stale": "your learned style needs your agreement again on the Practitioner tab.",
+}
+
+# D4 (rounds 3-4 PR-MED-018, PR-MED-023, PR-MED-024): attribution could not
+# run for a re-run, by the cause the request's own inputs carried.
+COMPARISON_NO_ATTRIBUTION: Final[dict[str, str]] = {
+    "no_profile": (
+        "Your voice is not enrolled, so no note was composed. Record your voice on the "
+        "Practitioner tab, then re-run."
+    ),
+    "profile_reenrol": (
+        "Your voice was enrolled with an older speaker model, so no note was composed. "
+        "Record your voice again on the Practitioner tab."
+    ),
+    "profile_unusable": (
+        "Your enrolled voice cannot be read, so no note was composed. See the Practitioner tab."
+    ),
+    "model_absent": "The speaker model is not installed, so no note was composed.",
+    "load_failed": "The speaker model could not be loaded, so no note was composed.",
+}
+# D4 as decided 2026-11-30 ("Keep app's rule (Recommended)"): attribution ran
+# and named no speaker — no segment with text could be embedded.
+COMPARISON_NO_CLINICIAN: Final = (
+    "No speech in this recording could be matched to a voice, so no note was composed."
+)
+
+
+def comparison_started_line(kind: str, label: str) -> str:
+    """The status line at admission: Re-render names its style; a Re-run
+    starts by copying the recording."""
+    if kind == "rerender":
+        return f"Re-rendering in '{label}'…"
+    return COMPARISON_PROGRESS["copying"]
+
+
+def comparison_progress_line(kind: str, stage: str, done: int, label: str) -> str | None:
+    """The status line for one progress step — counts or stage text, never
+    a percentage (round 3 PR-MED-021) — or None to leave the line as it is.
+    A Re-render keeps its own line ("Re-rendering in …") through its one
+    ``styling`` step; a Re-run names each stage."""
+    if stage == "styling":
+        return None if kind == "rerender" else f"Writing style '{label}'…"
+    if stage == "transcribing":
+        return f"Transcribing: {done} parts done"
+    return COMPARISON_PROGRESS.get(stage)
+
+
+def comparison_header(kind: str, label: str) -> str:
+    """The result panel's first line: what it holds, named from the RESULT's
+    style, never the selector's (round 3 PR-MED-020)."""
+    if kind == "rerender":
+        return (
+            f"Re-render in '{label}'. Not saved and cannot be copied. "
+            "The saved note above is unchanged."
+        )
+    return (
+        f"Re-run in '{label}'. Not saved and cannot be copied. Today's transcription and "
+        "note, with every proposed line accepted as first shown and no section suggestions, "
+        "so your own review may differ."
+    )
+
+
+def comparison_done_line(
+    *,
+    outcome: str,
+    seconds: float,
+    label: str,
+    sections: int,
+    clean_sections: int,
+    failed: int,
+    errored: int,
+    too_long: int,
+    unavailable_code: str | None,
+) -> str:
+    """The status line for a finished comparison, by its prose outcome (D4,
+    round 1 PR-MED-003). ``errored`` is the stage's inclusive count and
+    ``too_long`` a subset of it, so the three reasons are disjoint; a zero
+    count is left out (round 2 PR-MED-014)."""
+    done = f"Done in {seconds:.1f} s."
+    if outcome == "partial":
+        parts = [
+            text
+            for count, text in (
+                (failed, f"{failed} did not pass the check"),
+                (errored - too_long, f"{errored - too_long} could not be written"),
+                (too_long, f"{too_long} too long"),
+            )
+            if count > 0
+        ]
+        reasons = f" ({', '.join(parts)})" if parts else ""
+        return (
+            f"{done} {clean_sections} of {sections} sections are shown as Clean clinical"
+            f"{reasons}."
+        )
+    if outcome == "unavailable":
+        reason = COMPARISON_UNAVAILABLE.get(
+            unavailable_code or "load_failed", COMPARISON_UNAVAILABLE["load_failed"]
+        )
+        return f"'{label}' could not be written: {reason} The note is shown as Clean clinical."
+    return done
+
+
+def comparison_failed_line(
+    stage: str, cause: str | None, *, error_code: str = "", style_reason: str | None = None
+) -> str:
+    """The status line for a comparison that stopped (D4): the authored
+    line of its stage and cause — never exception text. ``style_reason`` is
+    the selected prose style's ``style_options`` reason, shown when the job
+    refused a prose style it could not run (Own voice unavailable)."""
+    if stage == "no_attribution" and cause in COMPARISON_NO_ATTRIBUTION:
+        return COMPARISON_NO_ATTRIBUTION[cause]
+    if stage == "no_clinician":
+        return COMPARISON_NO_CLINICIAN
+    if stage == "styling" and error_code == "refused" and style_reason is not None:
+        return style_reason
+    return f"The comparison stopped ({stage}). Nothing was kept."
+
+
+def comparison_panel_text(kind: str, label: str, text: str, *, shadow: bool) -> str:
+    """The result panel: its header, the comparison's text, and — for a
+    shadow recording's entry — the page's shadow mark."""
+    body = f"{comparison_header(kind, label)}\n\n{text}"
+    return f"{body}\n\n({SHADOW_MARK})" if shadow else body

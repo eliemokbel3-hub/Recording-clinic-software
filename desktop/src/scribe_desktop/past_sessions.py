@@ -71,11 +71,15 @@ own key), the source key, or an audit id. The patient's name lives only in
 
 Threading: every method runs on the GUI thread (the controller's custody
 calls under its lock, the sweep timer), like the stores it sits beside
-(C5) — with one exception: a Discard that waits for live transcription to
+(C5) — with two exceptions: a Discard that waits for live transcription to
 stop runs the controller's ``discard`` off the GUI thread (installation plan
 round 40 LOW-002), and so ``remove_pending_entry`` with it, under the
 controller's lock; such a session is still live, so it has no entry or
-staging copy to remove (hardening review round 41 LOW-004). Nothing here
+staging copy to remove (hardening review round 41 LOW-004). And the Past
+sessions page's comparison worker (rerender plan D2, D5; review round 6
+LOW-001): ``rerender.rerun_kept`` calls ``read_recording`` and steps its
+generator there, reading only, for one committed entry, while the page
+refuses every destroyer of the archive and holds both sweeps. Nothing here
 touches the network.
 """
 

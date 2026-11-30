@@ -16,7 +16,13 @@ retention sweep that could not finish, an unreadable audit key with D9's
 start-up exclusion warnings — fixed lines ``app.main`` computed once).
 
 Custody and content rules:
-- Everything runs on the GUI thread (C5), like the stores it reads.
+- Everything runs on the GUI thread (C5), like the stores it reads — except
+  the comparison's worker (rerender plan D2, D5; review round 6 LOW-001):
+  ``rerender.rerun_kept`` reads the opened entry's kept recording there
+  (``read_recording`` and its generator), and ``rerender.rerender_saved``
+  restyles the saved note there, both reading only, for one committed entry,
+  while the page refuses every destroyer of the archive and both sweeps are
+  held.
 - Opening the tab re-reads the settings file and lists the entries
   (``label.enc`` only, one key unwrap each); opening an entry decrypts that
   entry and its one audit row. Leaving the tab (``on_left``) drops the
@@ -87,23 +93,41 @@ list holds a session whose label cannot be read; one confirmation, the run
 gate's admission, then ``PastSessionStore.set_aside_refused`` as ONE call that
 never yields (it takes no gate), the page re-listed and the sweep's undated
 count lowered by the number moved.
+
+Try another style (rerender plan D4-D6; decision 0.B): for the opened entry,
+Re-render shows the SAVED note in any of the four styles, and Re-run
+recording (shown only for a kept recording) runs it through today's
+transcription and note composition, then the chosen style — on screen only,
+in one more display-only panel under a header saying it is not saved and
+cannot be copied. ONE comparison at a time, on a worker (``_ComparisonSlot``,
+after ``ui/note.py`` ``_JobSlot``): Cancel, Start (``abort_comparison``),
+leaving the page, closing or switching the entry and window close each ORPHAN
+it — the abort set and the job dropped as current in one act — and whatever an
+orphan later delivers is dropped unread; while it (or an orphan) runs, every
+archive action here is refused ("Stop the comparison first") and the sweeps
+are held. The worker body is ``rerender.run_job``: only closed values cross
+back, so no exception text is shown or logged. Nothing is kept, copied,
+logged as text or written to Cliniko.
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import threading
 import time
 from collections.abc import Callable, Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, tzinfo
 from functools import partial
 from pathlib import Path
-from typing import Protocol
+from typing import Literal, Protocol
 
-from PySide6.QtCore import QStandardPaths, Qt, QTimer
+from PySide6.QtCore import QStandardPaths, Qt, QTimer, Signal
+from PySide6.QtGui import QStandardItemModel
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QFileDialog,
     QGroupBox,
     QHBoxLayout,
@@ -117,6 +141,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from scribe_desktop import rerender
 from scribe_desktop.audit import AuditRow
 from scribe_desktop.exclusions import (
     WindowsLayer,
@@ -125,7 +150,8 @@ from scribe_desktop.exclusions import (
     check_export_location,
     proposed_backup_folder,
 )
-from scribe_desktop.logging_setup import log_event
+from scribe_desktop.logging_setup import exception_type_name, log_event
+from scribe_desktop.note import GeneratedNote, NoteStyle
 from scribe_desktop.note_config import (
     BackupSettings,
     NoteConfigError,
@@ -197,6 +223,13 @@ ShowBackupSummary = Callable[[Sequence[str], bool], bool]
 # worker that ends with neither result is ``unexpected``, D4).
 HopDone = Callable[[object], None]
 RunHop = Callable[[Callable[[], object], HopDone], None]
+# Rerender plan Task 2.3: the comparison's builders, injected like the page's
+# other services (None: Re-run is unavailable; no prose stage; the style
+# options read nothing from the host — prose styles disabled).
+BuildRerunInputs = Callable[[threading.Event], rerender.RerunInputs]
+ProseStageProvider = Callable[[NoteStyle], models.ProseStage | None]
+StyleOptionsProvider = Callable[[], Sequence[models.StyleOption]]
+ComparisonKind = Literal["rerender", "rerun"]
 
 
 class ArchiveRun:
@@ -404,11 +437,96 @@ def _plain_label(text: str = "") -> QLabel:
     return label
 
 
+def _no_style_options() -> tuple[models.StyleOption, ...]:
+    """The style options when none were injected: nothing is read from the
+    host (no language model, no learned style), so the prose styles are
+    disabled with their authored reasons."""
+    return models.style_options(model_available=lambda: False, style_present=lambda _root: False)
+
+
+def _no_prose_stage(_style: NoteStyle) -> models.ProseStage | None:
+    return None
+
+
+@dataclass(eq=False)
+class _ComparisonJob:
+    """One comparison the slot admitted (rerender plan D5): its kind, the
+    style it renders, its abort Event and the generation it was admitted
+    under. Compared by identity. It holds no text."""
+
+    kind: ComparisonKind
+    style: NoteStyle
+    abort: threading.Event
+    generation: int
+
+
+class _ComparisonSlot:
+    """The page's ONE comparison at a time (rerender plan D5), after
+    ``ui/note.py`` ``_JobSlot``: at most one CURRENT job. Aborting IS
+    orphaning (codex round 8 PR-MED-801): ``orphan`` — the only place a
+    comparison's abort Event is ever set — sets it and drops the job as
+    current in ONE act, and the job stays in ``orphaned`` (the page busy, no
+    second job admitted) until its worker returns; whatever it then delivers
+    is dropped unread. ``generation`` moves with every admission and every
+    orphaning, so a result or progress step queued before either is dropped
+    on delivery (round 2 PR-MED-013)."""
+
+    def __init__(self) -> None:
+        self.current: _ComparisonJob | None = None
+        self.orphaned: list[_ComparisonJob] = []
+        self.generation = 0
+
+    @property
+    def busy(self) -> bool:
+        return self.current is not None or bool(self.orphaned)
+
+    def admit(self, kind: ComparisonKind, style: NoteStyle) -> _ComparisonJob:
+        self.generation += 1
+        job = _ComparisonJob(kind, style, threading.Event(), self.generation)
+        self.current = job
+        return job
+
+    def live(self, job: _ComparisonJob) -> bool:
+        """Whether what ``job`` delivers may be shown: it is the current job
+        and nothing has moved the generation since it was admitted."""
+        return job is self.current and job.generation == self.generation
+
+    def release(self, job: _ComparisonJob) -> bool:
+        """The worker of ``job`` returned: it leaves the slot. True when its
+        delivery may be shown (``live``); False for an orphan, whose delivery
+        is dropped unread."""
+        shown = self.live(job)
+        if job is self.current:
+            self.current = None
+        if job in self.orphaned:
+            self.orphaned.remove(job)
+        return shown
+
+    def orphan(self) -> bool:
+        """Abort the current job and orphan it, in one act; the generation
+        moves whether or not one runs. True when a job was running."""
+        self.generation += 1
+        job = self.current
+        if job is None:
+            return False
+        job.abort.set()
+        self.current = None
+        self.orphaned.append(job)
+        return True
+
+
 class PastSessionsScreen(QWidget):
     """The tab. ``store`` None (a window built without the archive) shows the
     not-set-up line and touches no disk. ``audit`` is the
     ``past_sessions_view.PastSessionsAudit`` surface — ``AuditLog`` in the
     app; None records nothing and disables the export."""
+
+    # Rerender plan D5: the comparison slot and its worker have both ended
+    # (``MainWindow`` closes the window then when a close waited on it).
+    comparison_idle = Signal()
+    # One progress step of a comparison, emitted on its WORKER thread and
+    # delivered queued to this page's GUI thread: (the job, the step).
+    _comparison_step = Signal(object, object)
 
     def __init__(
         self,
@@ -432,10 +550,33 @@ class PastSessionsScreen(QWidget):
         choose_backup_file: ChooseBackupFile | None = None,
         show_backup_summary: ShowBackupSummary | None = None,
         sessions_root: Path | None = None,
+        run_comparison: RunHop | None = None,
+        rerun_inputs: BuildRerunInputs | None = None,
+        prose_stage_provider: ProseStageProvider | None = None,
+        style_options_provider: StyleOptionsProvider | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self._store = store
+        # Rerender plan D4-D6 (Task 2.3): the comparison's worker (a seam like
+        # ``run_hop``; None: a ``TaskThread`` whose result is delivered once
+        # the thread has ENDED), its builders, and the window's admission
+        # (``set_comparison_gate``; None admits — no window, no recording).
+        self._run_comparison: RunHop = (
+            run_comparison if run_comparison is not None else self._run_comparison_task
+        )
+        self._rerun_inputs = rerun_inputs
+        self._prose_stage_provider: ProseStageProvider = (
+            prose_stage_provider if prose_stage_provider is not None else _no_prose_stage
+        )
+        self._style_options: StyleOptionsProvider = (
+            style_options_provider if style_options_provider is not None else _no_style_options
+        )
+        self._comparison_gate: Callable[[], str | None] | None = None
+        self._comparison = _ComparisonSlot()
+        self._comparison_threads: list[TaskThread] = []
+        self._style_choices: tuple[models.StyleOption, ...] = ()
+        self._comparison_step.connect(self._on_comparison_step)
         # Task 3.3: Open a backup's open dialog and summary (seams; None: the
         # real ones), and the sessions folder Restore's planner checks for a
         # live recording (None: the default one).
@@ -631,6 +772,48 @@ class PastSessionsScreen(QWidget):
         self.recording_box.setLayout(recording_layout)
         self.recording_box.setVisible(False)
 
+        # Rerender plan D4: "Try another style" — the style selector (its
+        # disabled options' reasons on the line under it), Re-render, Re-run
+        # recording (only for a kept recording) and Cancel, the status line,
+        # and ONE more display-only panel for the result, shown only while it
+        # holds one. The selector is bounded (a combo box otherwise sizes
+        # itself to its longest entry).
+        self.style_combo = NoCopyComboBox()
+        self.style_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.style_combo.setMinimumContentsLength(16)
+        self.style_combo.currentIndexChanged.connect(self._on_style_changed)
+        self.style_reason_label = _plain_label()
+        self.style_reason_label.setVisible(False)
+        self.rerender_button = QPushButton(view.RERENDER_LABEL)
+        self.rerender_button.clicked.connect(self.on_rerender)
+        self.rerun_button = QPushButton(view.RERUN_LABEL)
+        self.rerun_button.clicked.connect(self.on_rerun)
+        self.comparison_cancel_button = QPushButton(view.COMPARISON_CANCEL_LABEL)
+        self.comparison_cancel_button.clicked.connect(self.on_cancel_comparison)
+        self.comparison_status_label = _plain_label()
+        self.comparison_view = _display_panel()
+        self.comparison_view.setVisible(False)
+        style_row = QHBoxLayout()
+        style_row.addWidget(self.style_combo)
+        style_row.addStretch(1)
+        comparison_buttons = QHBoxLayout()
+        comparison_buttons.addWidget(self.rerender_button)
+        comparison_buttons.addWidget(self.rerun_button)
+        comparison_buttons.addWidget(self.comparison_cancel_button)
+        comparison_buttons.addStretch(1)
+        self.comparison_box = QGroupBox(view.COMPARISON_GROUP_TITLE)
+        comparison_layout = QVBoxLayout()
+        comparison_layout.addLayout(style_row)
+        comparison_layout.addWidget(self.style_reason_label)
+        comparison_layout.addLayout(comparison_buttons)
+        comparison_layout.addWidget(self.comparison_status_label)
+        comparison_layout.addWidget(self.comparison_view, 1)
+        self.comparison_box.setLayout(comparison_layout)
+        self.comparison_box.setVisible(False)
+        self._render_style_options()
+
         notes = QSplitter(Qt.Orientation.Horizontal)
         for heading, panel in (
             (view.GENERATED_HEADING, self.generated_view),
@@ -657,6 +840,9 @@ class PastSessionsScreen(QWidget):
         right_layout.addWidget(notes, 2)
         right_layout.addLayout(buttons)
         right_layout.addWidget(self.copy_reason_label)
+        right_layout.addWidget(self.comparison_box)
+        # The group takes a share of the height only while its panel shows.
+        self._right_layout = right_layout
         right_layout.addWidget(_plain_label(view.TRANSCRIPT_HEADING))
         right_layout.addWidget(self.transcript_view, 1)
         right.setLayout(right_layout)
@@ -802,6 +988,7 @@ class PastSessionsScreen(QWidget):
         self._open_entry = entry
         self._render_entry()
         self.write_line_label.setText(self._write_line(session_id))
+        self._render_style_options()  # stats only: the model's and the style's presence
         self._render_controls()
 
     def _write_line(self, session_id: str) -> str:
@@ -849,7 +1036,9 @@ class PastSessionsScreen(QWidget):
 
     def close_entry(self) -> None:
         """Drop the opened entry's text from every panel (called when the tab
-        is left, re-listed, or the entry deleted)."""
+        is left, re-listed, or the entry deleted, and before another entry is
+        opened) — and stop its comparison (rerender plan D4, D5)."""
+        self._stop_comparison()
         self._open_id = None
         self._open_entry = None
         self.heading_label.setText("")
@@ -912,6 +1101,8 @@ class PastSessionsScreen(QWidget):
     def on_delete_clicked(self) -> None:
         """The first click asks; a second within ``DELETE_CONFIRM_SECONDS``
         for the same entry deletes it — the entry's key first (D3)."""
+        if self._refused_while_comparing():
+            return
         session_id = self._selected_id()
         if session_id is None or self._store is None:
             self._show_message(view.SELECT_FIRST)
@@ -1017,6 +1208,8 @@ class PastSessionsScreen(QWidget):
         """Delete recording (D8): the first click asks; a second within
         ``DELETE_CONFIRM_SECONDS`` for the same entry deletes the recording
         ALONE — the transcript and notes stay."""
+        if self._refused_while_comparing():
+            return
         listing = self._selected_listing()
         if self._store is None or listing is None or not listing.recording_kept:
             self._show_message(view.NO_KEPT_RECORDING)
@@ -1087,6 +1280,8 @@ class PastSessionsScreen(QWidget):
         check AGAIN on the resolved folder just before it creates the file
         (codex round 23 PR-HIGH-001). The audit's export count rises only
         once the file is in place."""
+        if self._refused_while_comparing():
+            return
         listing = self._selected_listing()
         store = self._store
         if store is None or listing is None or not listing.recording_kept:
@@ -1131,8 +1326,329 @@ class PastSessionsScreen(QWidget):
     @property
     def is_busy(self) -> bool:
         """A backup or restore hop's worker is running — "the Past sessions
-        page itself" in the run gate's admission (D11)."""
-        return bool(self._hops)
+        page itself" in the run gate's admission (D11) — or a comparison (or
+        an orphaned one whose worker has not yet returned; rerender plan
+        D5)."""
+        return bool(self._hops) or self.comparison_busy
+
+    # --- Try another style (rerender plan D4-D6) -----------------------------
+
+    @property
+    def comparison_busy(self) -> bool:
+        """A comparison is current or orphaned, or its worker thread has not
+        yet ended (rerender plan D5)."""
+        return self._comparison.busy or bool(self._comparison_threads)
+
+    def set_comparison_gate(self, refusal: Callable[[], str | None] | None) -> None:
+        """The main window's admission for a comparison (D5), set once the
+        window is built: a line while a recording is live or held for review
+        or a backup or restore runs, else None."""
+        self._comparison_gate = refusal
+
+    def abort_comparison(self) -> None:
+        """D5 (round 2 PR-MED-013), whether or not a job runs: the running job
+        orphaned (its abort set in the same act), the generation moved so
+        nothing queued for it shows, the result panel cleared, and the status
+        line "Stopped. Nothing was kept." when a job was running, else
+        cleared. The GUI never waits on the worker. Called by Start (every
+        start reaches ``SessionScreen._start``), Cancel and window close."""
+        self._stop_comparison()
+        self._render_controls()
+
+    def on_cancel_comparison(self) -> None:
+        self.abort_comparison()
+
+    def on_rerender(self) -> None:
+        """Re-render: the SAVED note in the selected style, on the worker."""
+        self._begin_comparison("rerender")
+
+    def on_rerun(self) -> None:
+        """Re-run recording: the kept recording through today's pipeline,
+        then the selected style, on the worker."""
+        self._begin_comparison("rerun")
+
+    def _stop_comparison(self) -> None:
+        running = self._comparison.orphan()
+        self._set_comparison_panel(None)
+        self.comparison_status_label.setText(view.COMPARISON_STOPPED if running else "")
+
+    def _set_comparison_panel(self, text: str | None) -> None:
+        """The result panel holds ``text`` (shown), or nothing (hidden)."""
+        self.comparison_view.setPlainText(text or "")
+        self.comparison_view.setVisible(text is not None)
+        self._right_layout.setStretchFactor(self.comparison_box, 1 if text is not None else 0)
+
+    def _refused_while_comparing(self) -> bool:
+        """D5: an archive action refused while a comparison (or an orphan)
+        runs — "Stop the comparison first"."""
+        if not self.comparison_busy:
+            return False
+        self._show_message(view.COMPARISON_STOP_FIRST)
+        return True
+
+    def _selected_style(self) -> models.StyleOption | None:
+        index = self.style_combo.currentIndex()
+        if 0 <= index < len(self._style_choices):
+            return self._style_choices[index]
+        return None
+
+    def _style_reason(self, style: NoteStyle) -> str | None:
+        """The ``style_options`` reason a style cannot be chosen now, or
+        None while it can."""
+        for option in self._style_choices:
+            if option.style == style and not option.enabled:
+                return option.reason
+        return None
+
+    def _render_style_options(self) -> None:
+        """The four styles from ``style_options`` (stats only, never a
+        decrypt): an unavailable one disabled, its authored reason as its
+        tooltip and on the line under the selector. The selection is kept
+        while it can still be chosen, else the first that can. Rebuilt with
+        the selector's signals blocked, so it clears no result."""
+        kept = self._selected_style()
+        options = tuple(self._style_options())
+        self._style_choices = options
+        combo = self.style_combo
+        combo.blockSignals(True)
+        try:
+            combo.clear()
+            model = combo.model()
+            for index, option in enumerate(options):
+                combo.addItem(option.label)
+                if option.enabled:
+                    continue
+                combo.setItemData(index, option.reason or "", Qt.ItemDataRole.ToolTipRole)
+                if isinstance(model, QStandardItemModel):
+                    item = model.item(index)
+                    if item is not None:
+                        item.setEnabled(False)
+            chosen = [
+                i
+                for i, option in enumerate(options)
+                if option.enabled and (kept is None or option.style == kept.style)
+            ]
+            first = next((i for i, option in enumerate(options) if option.enabled), -1)
+            combo.setCurrentIndex(chosen[0] if chosen else first)
+        finally:
+            combo.blockSignals(False)
+        reasons = [option.reason for option in options if not option.enabled and option.reason]
+        self.style_reason_label.setText("\n".join(reasons))
+        self.style_reason_label.setVisible(bool(reasons))
+
+    def _on_style_changed(self, _index: int) -> None:
+        """D4 (round 3 PR-MED-020): a finished result and its status line go
+        when the selector changes (it is disabled while a job runs)."""
+        if self.comparison_busy:
+            return
+        self._set_comparison_panel(None)
+        self.comparison_status_label.setText("")
+        self._render_controls()
+
+    def _begin_comparison(self, kind: ComparisonKind) -> None:
+        """Admit ONE comparison for the opened entry: refused while one (or
+        an orphan) runs, while this page's backup or restore runs, and by the
+        window's admission (a live or held recording, a backup or restore).
+        Admitting clears the previous result BEFORE the job starts (round 3
+        PR-MED-020), under a new generation."""
+        entry, store, option = self._open_entry, self._store, self._selected_style()
+        if self._comparison.busy or entry is None or store is None:
+            return
+        if option is None or not option.enabled:
+            return
+        build = self._rerun_inputs
+        listing = self._selected_listing()
+        if kind == "rerender" and entry.saved_note is None:
+            return
+        if kind == "rerun" and (build is None or listing is None or not listing.recording_kept):
+            return
+        gate = self._comparison_gate
+        # This page's backup or restore: its run, or a hop worker still ending
+        # after the run closed (review round 10 LOW-001).
+        running = self._run is not None or bool(self._hops)
+        refusal = view.ARCHIVE_RUNNING_LINE if running else None
+        if refusal is None and gate is not None:
+            refusal = gate()
+        if refusal is not None:
+            self.comparison_status_label.setText(refusal)
+            return
+        job = self._comparison.admit(kind, option.style)
+        self._set_comparison_panel(None)
+        self.comparison_status_label.setText(view.comparison_started_line(kind, option.label))
+        # Everything after the admission is inside the guard (review round 10
+        # LOW-002): a failure here releases the job, so the slot never stays
+        # busy with no worker.
+        try:
+            work = self._comparison_work(
+                job, store, entry.saved_note if kind == "rerender" else None, entry.label.session_id
+            )
+            self._render_controls()
+            self._run_comparison(work, partial(self._comparison_done, job))
+        except Exception as exc:  # noqa: BLE001 - a closed line, never exception text
+            self._comparison.release(job)
+            self._log_comparison(
+                "rerun_failed", detail_code="start", error_code=exception_type_name(type(exc))
+            )
+            self.comparison_status_label.setText(view.comparison_failed_line("start", None))
+            self._render_controls()
+
+    def _comparison_work(
+        self,
+        job: _ComparisonJob,
+        store: PastSessionStore,
+        note: GeneratedNote | None,
+        session_id: str,
+    ) -> Callable[[], object]:
+        """The worker body (D1): ``rerender.run_job`` over the job function,
+        the page's logger passed to both (review round 6 LOW-002: None logs
+        nothing). The note is handed over through a holder the job empties,
+        so the thread object keeps no text; the re-run's inputs are built on
+        the worker, under the job's abort. Progress is emitted to the GUI
+        thread, tagged with its job."""
+        logger, build, step = self._logger, self._rerun_inputs, self._comparison_step
+        stage = self._prose_stage_provider(job.style)
+        holder = [note] if note is not None else []
+        abort, style = job.abort, job.style
+
+        def forward(progress: rerender.RerenderProgress) -> None:
+            step.emit(job, progress)
+
+        def run(report: rerender.Report) -> rerender.RerenderResult:
+            if job.kind == "rerender":
+                return rerender.rerender_saved(
+                    holder.pop(),
+                    style,
+                    prose_stage=stage,
+                    abort=abort,
+                    progress=report,
+                    logger=logger,
+                )
+            if build is None:
+                raise rerender.RerenderFailed("start")
+            inputs = build(abort)
+            return rerender.rerun_kept(
+                store,
+                session_id,
+                style,
+                inputs=inputs,
+                prose_stage=stage,
+                abort=abort,
+                progress=report,
+                logger=logger,
+            )
+
+        return partial(rerender.run_job, run, forward, logger=logger)
+
+    def _on_comparison_step(self, job: object, progress: object) -> None:
+        """One progress step, on the GUI thread: shown only for the live job
+        (an orphan's, or one queued before an abort, is dropped)."""
+        if not isinstance(job, _ComparisonJob) or not self._comparison.live(job):
+            return
+        if not isinstance(progress, rerender.RerenderProgress):
+            return
+        line = view.comparison_progress_line(
+            job.kind, progress.stage, progress.done, models.STYLE_LABELS[job.style]
+        )
+        if line is not None:
+            self.comparison_status_label.setText(line)
+
+    def _comparison_done(self, job: _ComparisonJob, value: object) -> None:
+        """The worker of ``job`` returned (on the GUI thread): what it gave is
+        shown only when ``job`` is still the live one — an orphan's result,
+        failure or abort is dropped unread (D1, D5; codex round 8
+        PR-MED-801). Then, once nothing of a comparison remains, the page
+        says it is idle."""
+        if self._comparison.release(job):
+            self._show_comparison(job, value)
+        self._render_controls()
+        if not self.comparison_busy:
+            self.comparison_idle.emit()
+
+    def _show_comparison(self, job: _ComparisonJob, value: object) -> None:
+        if isinstance(value, rerender.RerenderResult):
+            entry = self._open_entry
+            label = models.STYLE_LABELS[value.style]
+            self._set_comparison_panel(
+                view.comparison_panel_text(
+                    job.kind,
+                    label,
+                    value.rerender_text,
+                    shadow=entry is not None and entry.label.shadow,
+                )
+            )
+            self.comparison_status_label.setText(
+                view.comparison_done_line(
+                    outcome=value.prose_outcome,
+                    seconds=value.seconds,
+                    label=label,
+                    sections=value.sections,
+                    clean_sections=value.clean_sections,
+                    failed=value.failed,
+                    errored=value.errored,
+                    too_long=value.too_long,
+                    unavailable_code=value.unavailable_code,
+                )
+            )
+            return
+        if isinstance(value, rerender.JobFailed):
+            line = view.comparison_failed_line(
+                value.stage,
+                value.cause,
+                error_code=value.error_code,
+                style_reason=self._style_reason(job.style),
+            )
+        elif isinstance(value, rerender.JobAborted):
+            line = view.COMPARISON_STOPPED
+        else:
+            # The worker's failure signal (its text dropped unread) or any
+            # other value: the fixed line (D1, round 3 PR-MED-017).
+            line = view.comparison_failed_line("unexpected", None)
+        self.comparison_status_label.setText(line)
+
+    def _log_comparison(self, event: str, **fields: str | int) -> None:
+        """A closed comparison line through ``log_event`` (D6); a logging
+        error never changes what the page does."""
+        if self._logger is None:
+            return
+        try:
+            log_event(self._logger, event, **fields)
+        except Exception:  # noqa: BLE001 - logging must never change the outcome
+            pass
+
+    def _run_comparison_task(self, work: Callable[[], object], done: HopDone) -> None:
+        """``work`` on a ``TaskThread`` child of this page; ``done`` is called
+        exactly once on the GUI thread, when the thread has ENDED (its
+        ``finished`` signal), with the result — or ``unexpected`` when the
+        worker failed (its message dropped unread) or gave nothing — so the
+        slot is idle only once the worker has returned (D5). A start that
+        raises before the thread runs takes its registration back and
+        re-raises to the admission."""
+        task = TaskThread(work, self)
+        outcome: list[object] = []
+        task.succeeded.connect(lambda result: outcome.append(result))
+        task.failed.connect(lambda _message: outcome.append(view.HopFailed("unexpected")))
+        task.finished.connect(lambda: self._comparison_thread_ended(task, outcome, done))
+        self._comparison_threads.append(task)
+        try:
+            task.start()
+        except BaseException:
+            if not task.isRunning():
+                if task in self._comparison_threads:
+                    self._comparison_threads.remove(task)
+                task.deleteLater()
+            raise
+
+    def _comparison_thread_ended(
+        self, task: TaskThread, outcome: list[object], done: HopDone
+    ) -> None:
+        task.finish()
+        value = outcome[0] if outcome else view.HopFailed("unexpected")
+        outcome.clear()
+        if task in self._comparison_threads:
+            self._comparison_threads.remove(task)
+        if task.isFinished():
+            task.deleteLater()
+        done(value)
 
     def set_archive_gate(self, gate: ArchiveGate | None) -> None:
         """The main window's run gate (D11), set once the window is built."""
@@ -1143,6 +1659,8 @@ class PastSessionsScreen(QWidget):
         save dialog (its FOLDER only), the location rule — refused, or the
         same-disk warning asked — then the gate taken and hop A started.
         Every exit before the gate closes the run object at once."""
+        if self._refused_while_comparing():
+            return
         store, audit, gate = self._store, self._audit, self._archive_gate
         if store is None or audit is None or gate is None or self._run is not None:
             self._show_message(view.BACKUP_NOT_AVAILABLE)
@@ -1269,6 +1787,8 @@ class PastSessionsScreen(QWidget):
         pre-check (its bounds, format and channel), the passphrase once, then
         the gate taken and hop A started. Every exit after the passphrase
         closes the run object."""
+        if self._refused_while_comparing():
+            return
         store, audit, gate = self._store, self._audit, self._archive_gate
         if store is None or audit is None or gate is None or self._run is not None:
             self._show_message(view.OPEN_NOT_AVAILABLE)
@@ -1472,6 +1992,8 @@ class PastSessionsScreen(QWidget):
         runs to its end without yielding, so it takes no gate. The page is
         re-listed, the sweep's undated count lowered by the number moved, then
         the report line. A refusal moves nothing."""
+        if self._refused_while_comparing():
+            return
         store, gate = self._store, self._archive_gate
         if store is None or gate is None or self._run is not None:
             self._show_message(view.SET_ASIDE_NOT_AVAILABLE)
@@ -1708,6 +2230,13 @@ class PastSessionsScreen(QWidget):
         shorter window (``_retention_raised``) — that writes 7 years."""
         if not 0 <= index < len(view.RETENTION_OPTIONS):
             return
+        if self.comparison_busy:
+            # Rerender plan D5: the retention sweep is held while a
+            # comparison runs, so a choice that would run it is refused (as a
+            # backup's gate disables this page today), the shown choice kept.
+            self._render_settings()
+            self._show_message(view.COMPARISON_STOP_FIRST)
+            return
         days = view.RETENTION_OPTIONS[index][1]
         self._reload_settings()  # decide against the file as it is now
         # An unreadable file deletes nothing today: treat it as "never".
@@ -1781,8 +2310,9 @@ class PastSessionsScreen(QWidget):
         Deleted entries leave the list in memory; a sweep that could not
         delete everything due says so on the status line until one does
         (round 16 MED-002). Returns the ids deleted; NEVER raises (it runs
-        from the app's timer)."""
-        if self._store is None:
+        from the app's timer). Held — nothing loaded, swept or recorded —
+        while a comparison runs (rerender plan D5): the next sweep does it."""
+        if self._store is None or self.comparison_busy:
             return []
         try:
             if not self._reload_settings():  # repaints the status itself
@@ -1981,6 +2511,23 @@ class PastSessionsScreen(QWidget):
             if kept and listing is not None
             else ""
         )
+        # Rerender plan D4/D5: the comparison group, for an opened entry. The
+        # selector and both actions wait while a comparison (or an orphan)
+        # runs; Cancel is for the current one.
+        entry = self._open_entry
+        busy = self.comparison_busy
+        style = self._selected_style()
+        choosable = style is not None and style.enabled and not busy and has_store
+        self.comparison_box.setVisible(opened)
+        self.style_combo.setEnabled(opened and not busy)
+        self.rerender_button.setEnabled(
+            choosable and entry is not None and entry.saved_note is not None
+        )
+        self.rerun_button.setVisible(kept)
+        self.rerun_button.setEnabled(
+            choosable and opened and kept and self._rerun_inputs is not None
+        )
+        self.comparison_cancel_button.setEnabled(self._comparison.current is not None)
 
     def _tick(self) -> None:
         armed = self._delete_armed
