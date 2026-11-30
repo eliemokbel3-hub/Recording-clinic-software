@@ -5624,7 +5624,12 @@ window (about 17 s on this laptop), or, when Start lands during one of the
 re-run's model loads (the VAD, the speaker model or the speech model), the
 rest of that load, which cannot be interrupted; memory and processor load, not
 a custody gap (watch for `capture_failure` or `live_fell_behind` within a
-minute of such a Start). (24) THE LANGUAGE MODEL STAYS RESIDENT: once any
+minute of such a Start). Away from Start, a re-run and the Recovery page's
+Resume processing of a recovered session, or the Microphone tab's hardware
+benchmark, do not refuse each other (a session the Recovery page resumed is
+not the controller's recording, so it does not refuse a comparison), so two
+speech models can be resident for as long as both run — memory and processor
+load again, no custody gap: neither reads the other's data. (24) THE LANGUAGE MODEL STAYS RESIDENT: once any
 prose job has run, the language model stays in its process-wide cache
 (`build_prose_stage`), so a later re-run transcribes with it already in
 memory; the cache is not evicted (an eviction could break a Review-screen

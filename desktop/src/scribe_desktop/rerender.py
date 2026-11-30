@@ -19,10 +19,12 @@ Two on-screen-only comparisons for a completed Past-sessions entry:
 
 Nothing is kept: no file outside the temporary store, no audit row, no change
 to the entry, no clipboard write, no Cliniko call. The temporary store is torn
-down key first on every exit; a folder a crash left behind is ciphertext under
-a key that never touched the disk, removed at the next start by
-``sweep_orphaned_rerun_folders``. ``RerenderResult.rerender_text`` is the only
-free-text field anywhere here and is a log tripwire signature
+down on every exit, its key destroyed (and checked) before the folder's removal
+is attempted; a folder that teardown could not remove, or one a crash left
+behind, is ciphertext under a key that never touched the disk, and
+``sweep_orphaned_rerun_folders`` tries to remove it at each later start (one it
+cannot remove is counted and left for the next). ``RerenderResult.rerender_text``
+is the only free-text field anywhere here and is a log tripwire signature
 (``logging_setup``); every log line is ``log_event`` with closed values.
 
 The worker boundary is ``run_job``: whatever a job raises becomes a closed
@@ -720,7 +722,8 @@ def rerun_kept(
 def sweep_orphaned_rerun_folders(
     temp_root: Path, *, logger: logging.Logger | None = None
 ) -> tuple[int, int]:
-    """Remove the re-run folders a crash left in ``temp_root`` (D9): only
+    """Remove the re-run folders a crash, or a teardown that could not remove
+    its folder, left in ``temp_root`` (D9): only
     directories DIRECTLY under it whose name starts with ``RERUN_DIR_PREFIX``
     — no link or junction is followed or removed, and a path resolving
     outside the root is skipped. Their key never touched the disk, so they

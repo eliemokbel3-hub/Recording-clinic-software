@@ -810,10 +810,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         _show_cannot_start_warning()
         log_event(logger, "app_exit", state="no_single_instance")
         return 1
-    # Rerender plan D9: the re-run folders a crash left in the temp folder —
-    # ciphertext under a key that never touched the disk — removed once,
-    # after the guard (a refused second instance never touches them, nor a
-    # running instance's own re-run), through the app's logger (counts only).
+    # Rerender plan D9: the re-run folders a crash or a failed teardown left in
+    # the temp folder — ciphertext under a key that never touched the disk —
+    # swept once, after the guard (a refused second instance never touches
+    # them, nor a running instance's own re-run), through the app's logger
+    # (counts only; one it cannot remove is counted and left for a later start).
     sweep_orphaned_rerun_folders(Path(tempfile.gettempdir()), logger=logger)
     # Installation plan round 35 MED-001: the transcription stack's imports,
     # off the recording path — started once the guard is held, so a refused

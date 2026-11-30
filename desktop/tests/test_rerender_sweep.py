@@ -8,6 +8,7 @@ Synthetic folders and text only.
 from __future__ import annotations
 
 import dataclasses
+import importlib
 import logging
 import os
 import shutil
@@ -101,6 +102,32 @@ def _make(root: Path) -> Path:
     return sweep_root
 
 
+def _inside_target(root: Path) -> Path:
+    """A folder INSIDE the sweep root, not named as a re-run folder, that a
+    link or junction points to: the sweep must leave it whole."""
+    target = root / "inside-target"
+    target.mkdir()
+    (target / "keep.txt").write_text("synthetic")
+    return target
+
+
+def _make_junction(target: Path, junction: Path) -> None:
+    """A directory junction at ``junction`` pointing to ``target``. Windows
+    makes one without the symlink privilege (``_winapi.CreateJunction``, as
+    CPython's own tests do); skipped only where none can be made."""
+    try:
+        winapi = importlib.import_module("_winapi")
+    except ImportError:
+        pytest.skip("directory junctions exist only on Windows")
+    create = getattr(winapi, "CreateJunction", None)
+    if create is None:
+        pytest.skip("this Python cannot create a directory junction")
+    try:
+        create(str(target), str(junction))
+    except OSError:
+        pytest.skip("this computer cannot create a directory junction")
+
+
 class TestSweep:
     def test_only_rerun_directories_directly_under_the_root_go(
         self, tmp_path: Path, captured: tuple[logging.Logger, _ListHandler]
@@ -125,6 +152,51 @@ class TestSweep:
         assert sweep_orphaned_rerun_folders(root, logger=logger) == (2, 0)
         assert link.is_symlink()
         assert (tmp_path / "outside" / "keep.txt").read_text() == "synthetic"
+        assert handler.lines == ["rerun_sweep count=2"]
+
+    def test_a_junction_inside_the_root_is_never_followed_or_removed(
+        self, tmp_path: Path, captured: tuple[logging.Logger, _ListHandler]
+    ) -> None:
+        """Codex round 18 PR-LOW-1801: a junction named as a re-run folder,
+        resolving INSIDE the root, passes every other check before removal
+        (a junction is a directory to ``is_dir(follow_symlinks=False)``, and
+        its resolved parent is the root) — only the link-or-junction
+        exclusion keeps it from ``shutil.rmtree``. Without it the sweep
+        counts a failure (``rmtree`` refuses a junction) or, were it
+        followed, empties the target; either fails below."""
+        logger, handler = captured
+        root = _make(tmp_path)
+        target = _inside_target(root)
+        junction = root / f"{RERUN_DIR_PREFIX}junction"
+        _make_junction(target, junction)
+        try:
+            assert os.path.isjunction(junction)
+            assert junction.resolve().parent == root.resolve()
+            assert sweep_orphaned_rerun_folders(root, logger=logger) == (2, 0)
+            assert os.path.isjunction(junction)
+            assert (target / "keep.txt").read_text() == "synthetic"
+            assert handler.lines == ["rerun_sweep count=2"]
+        finally:
+            if os.path.isjunction(junction):
+                os.rmdir(junction)  # removes the junction only, never its target
+
+    def test_a_link_inside_the_root_is_never_followed_or_removed(
+        self, tmp_path: Path, captured: tuple[logging.Logger, _ListHandler]
+    ) -> None:
+        """PR-LOW-1801's link half: a directory symlink resolving INSIDE the
+        root stays, and its target with it (needs the symlink privilege, so
+        it may skip; the junction case above runs without it)."""
+        logger, handler = captured
+        root = _make(tmp_path)
+        target = _inside_target(root)
+        link = root / f"{RERUN_DIR_PREFIX}inside"
+        try:
+            os.symlink(target, link, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            pytest.skip("this computer cannot create a directory symlink")
+        assert sweep_orphaned_rerun_folders(root, logger=logger) == (2, 0)
+        assert link.is_symlink()
+        assert (target / "keep.txt").read_text() == "synthetic"
         assert handler.lines == ["rerun_sweep count=2"]
 
     def test_a_folder_that_cannot_be_removed_is_counted_and_logged(
