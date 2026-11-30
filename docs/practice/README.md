@@ -37,8 +37,19 @@ learned from — both approved by the practitioner on 2026-11-25, and awaiting t
 review below), and on 2026-11-28 for version 0.5.0 (an encrypted backup of past sessions
 and the audit record, protected by a passphrase, onto a drive attached to the
 practitioner's computer, and restoring it on a new computer or Windows login — see
-"Backups" below; these lines are **awaiting the practitioner's approval**). The patient
-documents are unchanged for 0.3.6 and 0.3.7, and the patient
+"Backups" below; these lines are **awaiting the practitioner's approval**), and on
+2026-11-30 for version 0.5.1 (on the Past sessions page, a past consultation's saved note
+can be shown in another writing style, and a recording kept for development can be run
+again through the program as it is today — on screen only: nothing from either is kept,
+copied or sent to Cliniko, and the saved note is unchanged; while a recording is run
+again, an encrypted working copy sits in a temporary folder on the same computer; the
+program removes it when the run ends, or, if that fails or after a crash, the next time
+the program starts (it tries again at each start until it succeeds; until then nothing
+can open the copy). Running a
+kept recording again is the comparison the development-recording consent already
+describes, so that document is unchanged; the clinician review guide's matching line and
+these lines are **awaiting the practitioner's approval**). The patient
+documents are unchanged for 0.3.6, 0.3.7 and 0.5.1, and the patient
 information sheet (`patient-info-v3`) is unchanged for 0.4.2: the transcript is still processed only on
 the practitioner's computer, nothing is sent to any cloud or online AI service, and no
 model is trained on it (since 0.3.6 the program's language model on that computer also

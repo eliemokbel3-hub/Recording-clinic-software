@@ -67,7 +67,9 @@ view patterns · tokens · microcopy.
   saved note" and "Show transcript", the two-click Delete now, the retention setting
   with its warning, Export audit record (CSV), since 0.5.0 the "Backup" group (Back
   up..., Open a backup... and, only while a session cannot be read, Set aside sessions
-  that cannot be opened...; Microcopy, "Backup and restore") and a status line. LEAVING
+  that cannot be opened...; Microcopy, "Backup and restore"), since 0.5.1 the opened
+  entry's "Try another style" group under Copy saved note (Microcopy, "Try another
+  style") and a status line. LEAVING
   the page drops the opened entry's text and the names from every panel; opening it re-lists. Both the
   Status tab and the Past sessions page head with the intended-use line ("Documentation
   aid, not clinical decision support. You review and finalise every note in Cliniko." —
@@ -776,7 +778,10 @@ provenance tags, pre-filled marks or "[includes …]" lines reach the chart.
   also `NoTextInteraction`, and never copies it: its one Copy is "Copy saved note",
   through the same clipboard placement as the Review screen's Copy note (`ui/note.py`
   `_place_note_text`), refused with its reason when no saved note was kept, the note
-  has an unresolved error, or the copy flag is off.
+  has an unresolved error, or the copy flag is off. Since 0.5.1 the page's "Try another
+  style" result panel (a re-rendered or re-run note) is one more `NoTextInteraction`
+  display panel and is never copied: "Copy saved note" copies only the saved note
+  (rerender plan decision 0.B).
 - The generated NOTE is the copyable surface — but ONLY while the recorded copy flag is on
   AND the note is fully ratified (no pending proposal, no blocking error, saved, no
   unacknowledged review warning). Until both hold, the note panel is `NoTextInteraction`
@@ -1050,6 +1055,63 @@ style or background setter fails `desktop/tests/test_ui_theme.py`.
     with its number); its refusals "Windows could not verify a test value just now -
     nothing was moved. Try again later." and "The set-aside folder could not be made -
     nothing was moved.", and the page's list-unreadable line when the archive cannot be listed (`set_aside_failed_line`). After a Restore or a set-aside whose re-list could not read the archive, that line follows the report.
+- **Try another style (since 0.5.1; rerender plan D4, D5; the strings in
+  `ui/past_sessions_view.py`, `COMPARISON_*` and the `comparison_*_line` functions).** On
+  screen only — nothing it shows is saved, copied, logged or written to Cliniko — and
+  every line is chosen from closed values (a style's label, a stage, a cause, counts),
+  never from exception text.
+  - The group "Try another style" (`COMPARISON_GROUP_TITLE`) shows for an opened entry,
+    under Copy saved note: a style selector (a `NoCopyComboBox` of the four styles; one
+    that cannot be chosen now is disabled, its reason as its tooltip and on a line under
+    the selector), then **Re-render** (`RERENDER_LABEL`; enabled when the entry has a
+    saved note), **Re-run recording** (`RERUN_LABEL`; shown only for an entry holding a
+    kept recording) and **Cancel** (enabled while a comparison runs), then a status
+    line, then one read-only result panel shown only while it holds a result. The
+    selector and both actions are disabled while a comparison runs.
+  - The status line while it runs (no percentages): "Re-rendering in '<style>'…" for a
+    Re-render; for a Re-run "Copying the recording…", "Finding speech…", "Transcribing:
+    N parts done", "Composing the note…", then "Writing style '<style>'…".
+  - The result panel's first line names the result it holds, from the result's own
+    style: "Re-render in '<style>'. Not saved and cannot be copied. The saved note above
+    is unchanged." or "Re-run in '<style>'. Not saved and cannot be copied. Today's
+    transcription and note, with every proposed line accepted as first shown and no
+    section suggestions, so your own review may differ." Then the note; for a prose style
+    whose sections did not all pass, after one blank line, "Shown as Clean clinical:
+    <section> (did not pass the check); <section> (could not be written)"; for a shadow
+    recording's entry, the page's "(shadow recording)" last.
+  - Done: "Done in S s." — for a prose style with some sections shown as their clean
+    lines, "Done in S s. C of N sections are shown as Clean clinical (F did not pass the
+    check, W could not be written, T too long)." (a zero count left out); when the prose
+    style rendered nothing, "'<style>' could not be written: <reason> The note is shown as
+    Clean clinical.", the reason one of "the language model is not installed.", "the
+    language model could not be loaded (the Review screen gives the details).", "your
+    learned style cannot be read; see the Practitioner tab.", "no learned style yet; add
+    sample notes on the Practitioner tab." or "your learned style needs your agreement
+    again on the Practitioner tab." (`COMPARISON_UNAVAILABLE`).
+  - Stopped or refused: a Re-run whose speaker attribution cannot run reads, by cause,
+    "Your voice is not enrolled, so no note was composed. Record your voice on the
+    Practitioner tab, then re-run.", "Your voice was enrolled with an older speaker model,
+    so no note was composed. Record your voice again on the Practitioner tab.", "Your
+    enrolled voice cannot be read, so no note was composed. See the Practitioner tab.",
+    "The speaker model is not installed, so no note was composed." or "The speaker model
+    could not be loaded, so no note was composed." (`COMPARISON_NO_ATTRIBUTION`); one
+    where no speech could be matched to a voice (decided 2026-11-30, "Keep app's rule
+    (Recommended)"), "No speech in this recording could be matched to a voice, so no note
+    was composed." (`COMPARISON_NO_CLINICIAN`); Own voice that cannot run, the style's own
+    reason; any other stop, "The comparison stopped (<stage>). Nothing was kept.";
+    Cancel and every other abort, "Stopped. Nothing was kept." (`COMPARISON_STOPPED`). A
+    comparison is refused with "Finish or discard the current recording first." while a
+    recording is live or held for review, and with the backup's own running line while a
+    backup or restore runs.
+  - While one runs, Delete now, Delete recording, Export recording, Back up..., Open a
+    backup..., Set aside and a change of the retention setting (the shown choice kept)
+    each read "Stop the comparison first" (`COMPARISON_STOP_FIRST`) and do nothing.
+    Starting a recording (here or from Chrome) and leaving the entry or
+    the page stop a running comparison ("Stopped. Nothing was kept.") and clear a
+    finished result and its status line; choosing another style, or starting a new
+    comparison, clears the previous result and its status line. Closing the window stops
+    it, reads "Stopping the comparison, then closing…" (`COMPARISON_CLOSING_LINE`) and
+    closes once it has stopped.
 - A custody action that fails on an error the app did not author (a disk, permission or
   store error) shows one fixed reason, "an unexpected problem on this computer stopped
   it", never the error's text or type: that text can name the session's directory. The

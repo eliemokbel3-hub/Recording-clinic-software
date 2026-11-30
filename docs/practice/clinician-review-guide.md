@@ -347,3 +347,13 @@ note** (what you saved), with the transcript behind
   transcript and notes stay; **Export recording (WAV)** makes an unencrypted copy for
   labelling who is speaking, to delete when you have finished. See
   [Keeping a recording to help develop the program](development-recording-consent.md).
+- **From version 0.5.1** (added 2026-11-30, awaiting the practitioner's approval): **Try
+  another style** shows an opened entry's saved note in another writing style
+  (**Re-render**), and runs a kept recording again through the program as it is today —
+  its current speech model, your current note settings and enrolled voice — then shows that
+  note (**Re-run recording**). Both are on screen only: they are not saved, cannot be
+  copied, are never written to Cliniko, and the saved note above is unchanged. A re-run
+  accepts every line the app proposes as first shown and adds no suggested headings, so
+  your own review of that consultation may have been different; read it as what the
+  program would offer today, not as your note. Starting a recording, Cancel, leaving the
+  entry or the page, and closing the window all stop it.

@@ -1,4 +1,4 @@
-# Threat Model (Phases 1–3A, practitioner profile, note learning, Cliniko workflow safeguards, Cliniko draft write, privacy and professional controls, installation, pilot, kept recordings, note content design, stronger voice, past-sessions backup)
+# Threat Model (Phases 1–3A, practitioner profile, note learning, Cliniko workflow safeguards, Cliniko draft write, privacy and professional controls, installation, pilot, kept recordings, note content design, stronger voice, past-sessions backup, re-render)
 
 Scope: the implemented system — extension shell, native-messaging host,
 registration chain, logging, credential/session-crypto foundations (Phase 1),
@@ -4103,6 +4103,10 @@ retention sweep (start-up, then at most hourly on the 15-minute timer) uses
 the app's ONE shared store, decrypts each label's date once per process,
 does nothing under "Until I delete them", keeps undated and future-dated
 entries, and records each deletion `expired` (C7: by session id only).
+Since 0.5.1 an opened entry also offers "Try another style" — Re-render of the
+saved note and, for a kept recording, Re-run recording — on screen only, never
+saved or copied; while one runs the destroyers above are refused and the
+sweep is held ("Kept recordings", RE-RENDER AND RE-RUN, below).
 
 THE AUDIT RECORD (`audit.py`; D7, D8, D9; C2, C3).
 - Layout: `audit\key.dpapi` — one store key, description `ClinikoScribe
@@ -4985,7 +4989,8 @@ a zeroed key file is the recognisable "destroyed, cleanup pending" state.
 `read_recording` (entry key → audio key → `iter_chunks`) destroys both keys
 when its generator closes; the readers of a kept recording are COUNTED in
 `tests/test_shadow_exits.py` (`_READER_REFERENCES`: staging's digest, the
-store's reader, Export and the replay tool).
+store's reader, Export and the replay tool — and, since 0.5.1, the in-app
+Re-run, "RE-RENDER AND RE-RUN" below).
 
 THE AUDIT FACTS (D15, C6). The audit row v3 carries the nested content-free
 `recording` record — `kept_at`, `deleted_at`, `exports` — as FIELDS, not
@@ -5506,6 +5511,136 @@ consent. The control is the rule in `docs/release/pilot-builds.md`
 ("Rolling back below 0.3.3": Complete or Discard every recording lines were
 removed from before installing an older build); nothing enforces it. A
 Past-sessions entry already written kept no audio and is unaffected.
+
+RE-RENDER AND RE-RUN (rerender plan D1–D9, decisions 0.A and 0.B; 0.5.1).
+An opened Past-sessions entry has a "Try another style" group: a style
+selector (a `NoCopyComboBox` of the four styles from `ui/models.style_options`,
+an unavailable one disabled with its reason), **Re-render** (the SAVED note in
+the chosen style, `rerender.rerender_saved`; enabled when the entry has a
+saved note), **Re-run recording** (shown only for a kept recording,
+`rerender.rerun_kept`: the recording through today's transcription and note
+composition, then the chosen style), Cancel, a status line and one more
+`_display_panel()` result panel (read-only, `NoTextInteraction`), shown only
+while it holds a result whose first line says it is not saved and cannot be
+copied. Decision 0.A (2026-11-29) supersedes the development-recordings plan's
+D11 rejection of an in-app replay for this ONE reader: the development consent
+describes this comparison (a kept recording played "through a newer version of
+the program … and compare[d]"), and what the practitioner keeps from it is
+category counts only (the rerender plan's P.4); the replay tool above is
+unchanged. What is enforced:
+- NOTHING IS KEPT (D6, D8; decision 0.B). The result lives only in the job's
+  return value and the panel. No file outside the re-run's temporary store, no
+  audit row, no change to the entry (the archive is only read: Re-render
+  restyles in memory the saved note the opened entry already decrypted —
+  `_restyled` promotes a schema-v1 note, drops its stored renderings and its
+  old `style_fallback` warnings; a Re-run reads through `read_recording`), no
+  clipboard placement (`_PLACEMENT_CALLERS` unchanged), no Cliniko call. The
+  job's lines go through `log_event` with closed values only: `rerender_done`
+  / `rerun_done` (the style's key, the prose outcome, a duration, a count),
+  `rerun_failed` (a stage from ONE vocabulary and an exception's type name,
+  `refused`, or, for `teardown`, `folder_remains`), `rerender_aborted`, and
+  the start-up sweep's `rerun_sweep` / `rerun_sweep_failed` counts. The
+  result's one free-text field, `rerender_text`, is a log tripwire signature
+  (`logging_setup._PAYLOAD_SIGNATURES`).
+- THE WORKER BOUNDARY (D1). `rerender.run_job` turns whatever a job raises
+  into `JobAborted(stage)` or `JobFailed(stage, error_code, cause)` — closed
+  values, no message, no exception object — clearing an unexpected
+  exception's traceback frames first; the page drops a `TaskThread.failed`
+  string unread ("The comparison stopped (unexpected). Nothing was kept.").
+  The prose stage's `reason`, which can hold a language-model error's text,
+  never crosses: only its closed `StyleStageResult.reason_code` does, and the
+  page's lines are chosen from closed values alone. A prose style sends the
+  restyled note to the local language model and Check 5 per section exactly as
+  the Review screen's prose stage does (surface 17), offline.
+- THE RE-RUN'S CUSTODY (D2; the `speaker_eval.transcribe_in_temporary_store`
+  pattern COPIED, never imported — the app imports no measurement module, C3).
+  Refused before the archive is read when attribution cannot run
+  (`no_attribution`, with the inputs' cause). The inputs are built on the
+  worker (`ui/models.build_rerun_inputs`: the live note config, the learned
+  rules, the extractive provider, a factory for the speech model, the VAD and
+  the enrolled voice). The archive's generator decrypts the kept recording one
+  chunk at a time into a store `%TEMP%\scribe-rerun-<random>\<random id>\audio.enc`
+  under a FRESH key that exists in memory only (no `key.dpapi` is written),
+  each plaintext chunk dropped after its append; the batch
+  `transcription.transcribe_session` then writes its `transcript.enc` there
+  under the same memory-only key; the transcript is composed in memory with
+  `TranscriptDocument.enrolled_speaker` as the clinician (none — no speech
+  could be embedded — stops it as `no_clinician`), the first detected prefill
+  and every proposal accepted as first shown (`note.accept_all_as_shown`), with
+  no section suggestions, then styled. Teardown runs in a `finally` on every
+  exit, in order: the source generator closed (which destroys both archive
+  keys), the destination store closed, the temporary key destroyed and
+  checked, the folder removed and probed gone (fail closed); a failing leg
+  never skips a later one, and a folder that remains is logged
+  (`rerun_failed detail_code=teardown`) and left for the start-up sweep. The
+  speech model is built inside the transcription step and released before the
+  styling step. `tests/test_shadow_exits.py` counts `rerender.rerun_kept`
+  among the kept recording's readers (`_READER_REFERENCES`, the plan's D7).
+- ONE JOB, STOPPED AND NEVER WAITED ON (D5). One page-owned slot
+  (`ui/past_sessions.py` `_ComparisonSlot`): setting a job's abort and
+  orphaning it are one act (`orphan()`, the file's only `abort.set()`, pinned
+  by an AST test), and whatever an orphaned job later returns, raises or
+  reports is dropped unread; no second job starts until its worker has
+  returned. Stopped by Cancel; by every Start (`SessionScreen._start`'s first
+  act is `MainWindow.abort_comparison`, which the desktop Start and Chrome's
+  `start_linked` both reach — it also clears a finished result); by leaving or
+  switching the entry or the page; and by closing the window, which says
+  "Stopping the comparison, then closing…" and closes again once the page is
+  idle, re-evaluating every guard. The job checks its abort between the input
+  loaders, per copied chunk, per VAD frame, before each speech window and at
+  every stage boundary. A job is refused while a recording is live or held for
+  review or a Discard is under way ("Finish or discard the current recording
+  first."), and while a backup or restore runs or its last worker is ending.
+  While a comparison (or an orphan) runs, Delete now, Delete recording, Export
+  recording, Back up..., Open a backup... (and so Restore), Set aside and a
+  change of the retention setting (the shown choice kept) are refused with
+  "Stop the comparison first", and the retention sweep and the periodic sweep
+  are held (`MainWindow.sweeps_held`).
+- THE START-UP SWEEP (D9). `app.main`, after the single-instance guard,
+  removes the folders directly under the temp folder whose names start
+  `scribe-rerun-` (no link or junction followed or removed; a path resolving
+  outside the temp folder skipped), logging counts only; a folder it cannot
+  remove is counted (`rerun_sweep_failed`) and left for a later start. Both channels share
+  this Windows user's temp folder, but only one build runs at a time (the
+  shared guard), so a start never removes the other build's live re-run.
+RESIDUES: (21) PLAINTEXT IN MEMORY: during a re-run the process holds one
+decrypted chunk being copied, then one speech window's PCM at a time (up to
+about 30 s; a single longer stretch of speech whole), the transcript, the composed note and the rendered text — as a live
+review does — and the shown result stays in the panel until it is cleared (by
+Start, leaving the entry or the page, a new job or a style change); the
+best-effort scrubbing residual applies. (22) THE TEMPORARY STORE: ciphertext of
+the whole consultation, and its transcript, sit in `%TEMP%\scribe-rerun-*`
+until teardown removes the folder — or, when teardown could not remove it
+(logged) or after a crash or power cut, until a later start's sweep does (a
+folder the sweep cannot remove either is counted and stays for the next
+successful sweep; the key's destruction does not depend on either) (an older build never sweeps them, `docs/release/pilot-builds.md` "Rolling
+back below 0.5.1"); their key never touched the disk, so nothing opens them,
+but the bytes may remain in free clusters or a volume shadow copy (BitLocker
+is the control, as for residue (6)). (23) THE TWO-MODEL OVERLAP AT START (the
+practitioner's "Accept, named risk (Recommended)", 2026-11-29): Start never
+waits, so a re-run's speech model can stay resident beside the live
+recording's until the re-run's in-flight unit ends — at most one speech
+window (about 17 s on this laptop), or, when Start lands during one of the
+re-run's model loads (the VAD, the speaker model or the speech model), the
+rest of that load, which cannot be interrupted; memory and processor load, not
+a custody gap (watch for `capture_failure` or `live_fell_behind` within a
+minute of such a Start). (24) THE LANGUAGE MODEL STAYS RESIDENT: once any
+prose job has run, the language model stays in its process-wide cache
+(`build_prose_stage`), so a later re-run transcribes with it already in
+memory; the cache is not evicted (an eviction could break a Review-screen
+job). (25) THE IN-APP READER (decision 0.A): the installed app now decrypts a
+kept recording for something other than staging, Export and its own Complete
+— on the practitioner's click, read-only, for one entry, with the archive's
+destroyers refused and both sweeps held while it runs. (26) THE COMPOSITION
+POLICY IS NOT THE CLINICIAN'S REVIEW: a re-run's note accepts every proposal
+as first shown, takes the first detected prefill and runs no section
+suggestions; the panel's header says so, but a practitioner may still read it
+as the note their review would have produced. A re-run also uses the batch
+transcription path, so its transcript can differ at window seams from the one
+the session's live transcription produced. (27) A DONE LINE FOR A DROPPED
+RESULT: an abort that lands after the job's last check cannot be seen by the
+job, so its `rerender_done` / `rerun_done` line (closed values) can be logged
+for a comparison the page dropped unread.
 
 ## Past-sessions backup and restore (past-sessions-backup plan; 0.5.0; BUILT 2026-11-26 → 2026-11-28, live smokes PASS on the developer build)
 

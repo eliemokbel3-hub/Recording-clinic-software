@@ -1,4 +1,4 @@
-# Data-Flow Map (Phases 1–3A, practitioner profile, note learning, Cliniko workflow safeguards, Cliniko draft write, privacy and professional controls, installation, pilot, kept recordings, invented-text guard, validation pass, validation runs 6 and 7, note content design, stronger voice, past-sessions backup)
+# Data-Flow Map (Phases 1–3A, practitioner profile, note learning, Cliniko workflow safeguards, Cliniko draft write, privacy and professional controls, installation, pilot, kept recordings, invented-text guard, validation pass, validation runs 6 and 7, note content design, stronger voice, past-sessions backup, re-render)
 
 Every place data lives or moves in the implemented system. Since Phase 2 the
 desktop app carries **clinical data**: consultation audio, transcripts, and —
@@ -65,7 +65,9 @@ first planned for it were retired on 2026-10-09 by the clinic-smoke plan). Since
 (0.3.0) a recording the patient consented in writing to keep is kept,
 encrypted, beside its Past-sessions entry, can be deleted alone or exported
 as an unencrypted WAV on this computer, and can be replayed by a
-practitioner-run developer tool that prints numbers only (flow 27). Since the
+practitioner-run developer tool that prints numbers only (flow 27) — and,
+since 0.5.1, re-run in the app on the Past sessions page, with the result on
+screen only (flow 31). Since the
 invented-text guard plan (0.3.2) transcription marks a short segment it judges
 possibly not speech — on both the batch and the live path, in memory, keeping
 every word (flows 7 and 14) — and the developer build carries a
@@ -1615,6 +1617,13 @@ practitioner-run measurement tool over synthetic audio only (flow 28).
       hop's joined replies, so its note numbers drift against a replay made
       before it by design (`docs/testing/kept-recordings.md`); nothing it
       reads or writes changes.
+    - RE-RUN IN THE APP (since 0.5.1; rerender plan decision 0.A, D2). The
+      one in-app reader besides Complete's staging and Export: the Past
+      sessions page's "Re-run recording", on the practitioner's click, for one
+      opened kept entry, reads the recording through `read_recording` on the
+      page's worker, copies it chunk by chunk into a memory-keyed temporary
+      store, transcribes it with today's models and shows the composed note
+      on screen only — nothing written in the archive, no audit row (flow 31).
     - MEASUREMENT SCRATCH (validation-run7 plan Tasks 0.3a and 0.4a; threat
       model, "Kept recordings", MEASUREMENT SCRATCH). A plan's one-off
       measurement over the same folder (`.cursor/loops/run7-measure-kept.py`,
@@ -1902,6 +1911,53 @@ practitioner-run measurement tool over synthetic audio only (flow 28).
       the session ids and audit months in the member names, each member's
       size and CRC-32).
 
+31. **Re-render and Re-run on the Past sessions page (rerender plan D1–D9;
+    BUILT 2026-11-30, version 0.5.1; in-process, zero network; in memory
+    only).** An opened entry's "Try another style" group runs ONE comparison
+    at a time on the page's worker (`rerender.run_job`), its result shown in
+    one read-only panel and its status line, never saved, copied, logged as
+    text or sent to Cliniko.
+    - RE-RENDER. The saved `GeneratedNote` the opened entry already decrypted
+      (flow 22) is handed to the worker and restyled in memory
+      (`rerender._restyled`: promoted to the current schema, stored renderings
+      and old `style_fallback` warnings dropped); a prose style runs the
+      prose stage (flow 17: the local language model and Check 5 per section,
+      offline); the text is `render_note`'s on-screen rendering, plus, for a
+      prose style, one line naming the sections shown as their clean lines.
+    - RE-RUN. Inputs built on the worker (`ui/models.build_rerun_inputs`: the
+      live `config\` note config and learned rules read, the VAD and speaker
+      models loaded, the enrolled voice profile read — flow 12; a factory for
+      the speech model). Refused before the archive is read when attribution
+      cannot run. Then the kept recording (flow 27) is read through
+      `read_recording` and re-encrypted chunk by chunk into
+      `%TEMP%\scribe-rerun-<random>\<random id>\audio.enc` under a fresh key
+      held in memory only (no `key.dpapi`); the batch transcription (flow 7)
+      writes `transcript.enc` there under the same key; the note is composed
+      in memory (flow 10's `compose_draft` and `finalise_note`, every
+      proposal accepted as first shown, the first detected prefill, no
+      section suggestions) and styled as Re-render styles. The temporary
+      store's teardown runs key first on every exit (source closed, store
+      closed, key destroyed, folder removed and probed gone); a folder
+      teardown could not remove (logged) or a crash left is removed by a
+      later `app.main` start-up sweep after the single-instance guard
+      (`rerender.sweep_orphaned_rerun_folders`: only `scribe-rerun-*`
+      directories directly under the temp folder; one it cannot remove is
+      counted and left for the next start) — keyless ciphertext meanwhile.
+    - STOPS. Cancel, every Start (desktop or Chrome), leaving or switching
+      the entry or the page, and window close set the job's abort and orphan
+      it in one act; an orphan's result is dropped unread. While one runs the
+      archive's destroyers, Export recording, Back up, Open a backup, Set
+      aside and a change of the retention setting are refused, and the
+      retention and periodic sweeps are held.
+    - LOGS: `rerender_done` / `rerun_done` (style key, prose outcome,
+      duration, a count), `rerun_failed` (a stage and an exception's type
+      name, `refused` or, for `teardown`, `folder_remains`), `rerender_aborted`, `rerun_sweep` /
+      `rerun_sweep_failed` (counts) — closed values only (flow 2);
+      `rerender_text` is a tripwire signature.
+    - NOTHING ELSE: no audit row, no change to the entry, no clipboard, no
+      file outside the temporary store (threat model, "Kept recordings",
+      RE-RENDER AND RE-RUN, residues (21)–(27)).
+
 ## Explicit non-flows
 
 - No application-generated plaintext clinical content at rest — the
@@ -2095,11 +2151,15 @@ practitioner-run measurement tool over synthetic audio only (flow 28).
   and the replay tool's temporary store (a re-encrypted copy under `%TEMP%`
   for one entry at a time, under a key held only in memory and never written,
   its teardown attempted on every path, a leftover being keyless ciphertext
-  named for deletion by hand — flow 27, REPLAY),
+  named for deletion by hand — flow 27, REPLAY), and, since 0.5.1, the
+  in-app Re-run's temporary store (the same kind of re-encrypted copy under
+  `%TEMP%\scribe-rerun-*`, for one entry at a time, its teardown attempted
+  on every exit and a leftover — keyless ciphertext — removed by a later
+  start's sweep — flow 31),
   never a backup (the Past-sessions backup of flow 30 leaves out every entry
   whose recording key is live or cannot be inspected) — and nothing that
-  reads or writes it opens a connection: the archive, the Past sessions page
-  and the export import no network module (the confinement test of flow 18
+  reads or writes it opens a connection: the archive, the Past sessions page,
+  the Re-run and the export import no network module (the confinement test of flow 18
   covers them), and the replay tool applies and asserts the offline
   environment before any model loads. Export is the only path to a plaintext
   copy, refused for any destination positively identified as synced, remote,

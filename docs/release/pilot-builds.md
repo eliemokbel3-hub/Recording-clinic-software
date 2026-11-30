@@ -70,6 +70,44 @@ the repository's visibility may have changed. If no attestation can be made, the
 check above can never pass, and the build of record needs a decision — never an
 install without that check.
 
+## Rolling back below 0.5.1
+
+0.5.1 (the re-render build: the "Try another style" group on the Past
+sessions page — Re-render, the saved note in another writing style, and
+Re-run recording, a kept recording through today's transcription and note
+composition, both on screen only; on top of 0.5.0;
+`.cursor/plans/plan-rerender.md`) is not yet a build of record (that plan's
+Task P.2). This section applies from that build on.
+
+**Nothing at rest changes shape, and nothing new is kept** (that plan's Schema
+/ Data Changes and D6). 0.5.1 adds no persisted field, no schema version, no
+setting and no file in the data folder; a comparison writes no audit row, no
+Past-sessions change and no log text, and the audit row's `app_version` reads
+`0.5.1`. Everything 0.5.1 writes, 0.5.0 reads. So the only step before
+installing 0.5.0 again is the pilot's own rule: finish or discard every
+recording first (a comparison running at that moment is stopped by closing
+the window, which waits for it). Then reload the extension in
+`chrome://extensions` (the 0.5.0 installer puts back its own extension) and
+fully restart Chrome. The model pack is unchanged.
+
+**The one leftover an older build does not remove.** A Re-run copies the kept
+recording into a temporary folder `scribe-rerun-<random>` in this Windows
+user's temp folder (`%TEMP%`), encrypted under a key held only in memory, and
+tries to remove it when the job ends; a folder that teardown could not remove,
+or that a crash or power cut left behind, is removed by a later start of 0.5.1
+(a start that cannot remove it counts it in the log and leaves it for the
+next). An older build never looks for these folders.
+What one holds is ciphertext whose key never touched the disk, so nothing can
+open it; delete any `scribe-rerun-*` folder in `%TEMP%` by hand after the
+rollback if one is there.
+
+**What an older build shows differently.** The opened Past-sessions entry has
+no "Try another style" group: the saved note shows only in the style it was
+saved in, and a kept recording cannot be run again in the app (the
+developer-build replay tool, which prints numbers only, is unchanged).
+
+Rolling back further also applies each older section below, in turn.
+
 ## Rolling back below 0.5.0
 
 0.5.0 (the Past-sessions backup build: Back up..., Open a backup..., Restore
