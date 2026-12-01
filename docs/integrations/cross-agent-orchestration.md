@@ -1068,6 +1068,17 @@ addresses them as numbered pools:
   informational tokens `week-model`, `org-id` and `print-only`; detect
   the FLAG itself via `--help`, never by reading a token out of a
   document you did not run.
+  **v51.0 document addition (`probe_schema` stays 1; additive-optional
+  in both skew directions).** Each claude usage object also carries
+  `session_line`, its last key — `read` | `unread` | `absent` | null —
+  which says what became of the session reading; the ranker's
+  completeness rule reads it, so that a CLI whose `/usage` answer carries
+  its weekly lines and no session line at all (Claude Code 2.1.330,
+  2026-11-24) still gives complete usage evidence — such a row can be a
+  pick, where its band and its recent-repos snapshot allow one, as for
+  any other row. The values and the rule are the probe
+  script's: its header's claude-usage block, and the docstring of
+  `rank_pool_candidates`. No `capabilities` token is added.
   **v33.6 document additions (`probe_schema` stays 1; every field
   additive-optional in both skew directions; ONE additive status value).**
   `codex.accounts` is ALWAYS emitted (possibly `[]`): one entry per
@@ -1321,6 +1332,125 @@ Standing limits (Preflight step 16 is their normative statement):
   `env` map included — still reaches the role that way. Nor does the flag hide
   the file: a role can open a local settings file as a file wherever its tools
   and grants reach it, so a secret written there is not kept from a role.
+
+### The spawn variables: the name set and where each value comes from (v50.0)
+
+A spawn's parameters are `LOOP_*` environment variables. The set below is
+computed, not listed by hand: it is every `LOOP_*` name that the spawn wrapper
+(`scripts/loop-spawn-wrapper.py`), the peer launcher
+(`scripts/loop-peer-launcher.py`) or the records helper
+(`scripts/loop-journal.py`) reads from the environment it is started with,
+found at the read sites with named constants resolved (the helper reads
+`LOOP_SEAT` through its `SEAT_ENV` constant). A name a script only writes into
+a child's environment (`LOOP_JOURNAL_NOTICE_TITLE`, `LOOP_JOURNAL_NOTICE_BODY`),
+or only removes from one, is not in the set, and neither is a name that appears
+only in prose (`LOOP_NONINTERACTIVE` is read by none of the three). The
+builder's suite (`python3 scripts/loop-spawn-selftest.py`) recomputes the set
+from the three scripts and fails when this table, or the builder's own table,
+names one more or one fewer: 39 names — 32 read by the wrapper, three more by
+the launcher, four by the helper.
+
+The spawn builder (`scripts/loop-spawn.py`, the composer's, never a role's)
+computes every value from the source this table names and never guesses: a
+required value whose source gives nothing is a refusal
+(`spawn: refused: <variable>: <reason>`), and nothing is written or started.
+The classes:
+
+- `settings` — computed from a key of the plan's `Loop config:` line, as
+  `python3 scripts/loop-journal.py config check` prints it;
+- `journal` — from the run's isolation journal,
+  `<base>/.cursor/loops/<iso>-isolation` (a worktree run), or from `--base`
+  where the run has no journal (`isolation=branch` or `none`);
+- `flag` — a flag of the builder's command line: the value has no recorded
+  source, so the composer states it on every spawn;
+- `policy` — a stored policy rendered into the environment by the builder, its
+  one render owner at a spawn;
+- `never` — never set by a composer;
+- `passthrough` — not a spawn parameter: the builder leaves the caller's value
+  as it is.
+
+The log root: on a worktree run it is the journal's `log_root=` (absent, the
+documented `<base>/.cursor/loops/<iso>`); on a run with no journal
+(`isolation=branch` or `none`) it is the flat `<base>/.cursor/loops`. The roles:
+the wrapper serves a `claude -p` `executor`, `architect`, `reviewer`, `peer` or
+`advisor`; the launcher serves a `codex` `peer` on a run with a run worktree.
+"W" and "L" say which of the two a name reaches; "req" means the builder
+refuses the spawn without it, "opt" that the name is set only when its source
+gives a value.
+
+<!-- spawn-variable-table:start -->
+
+| Variable | Class | Route | Source |
+|---|---|---|---|
+| `LOOP_CLAUDE_BIN` | flag | W req | `--claude-bin <abs>` |
+| `LOOP_CODEX_BIN` | flag | L req | `--codex-bin <abs>` |
+| `LOOP_CWD` | journal | W req, L req | the journal's `worktree=` on a worktree run; `--base` otherwise |
+| `LOOP_PROBE_LOG` | journal | W req, L req | `<log root>/<runkey>-probe.log` |
+| `LOOP_ROLE_LOG` | journal | W req | `<log root>/<runkey>-<role>.log` |
+| `LOOP_PEER_LOG` | journal | L req | `<log root>/<runkey>-peer.log` |
+| `LOOP_IDENTITY_FILE` | journal | W req, L req | `<log root>/<runkey>-<role>-<leg>.identity` |
+| `LOOP_PROMPT_FILE` | journal | W req, L req | `<log root>/<runkey>-<role>-<leg>-prompt.txt`, which the builder writes |
+| `LOOP_SPAWN_LOCK` | journal | W req | `<log root>/<runkey>-spawn.lock` on a worktree run; `<log root>/<iso>-<runkey>-spawn.lock` in the flat root, which needs `--iso` |
+| `LOOP_PLAN` | journal | L req | the journal's `plan=`, which `--plan` must name |
+| `LOOP_ESCAPE_ROOTS` | journal | W req, L req | `base=<base>`, then `worktree=<the journal's worktree=>` on a worktree run, then one member per `--read-root <name>=<abs>` |
+| `LOOP_RUNKEY` | flag | W req, L req | `--runkey` |
+| `LOOP_ROLE` | flag | W req | `--role` (the launcher's role is `peer` by construction and it reads no such name) |
+| `LOOP_PHASE` | flag | W req, L req | `--phase` |
+| `LOOP_LEG` | flag | W req, L req | `--leg` |
+| `LOOP_ISO` | flag | W req, L req | `--iso`; on a worktree run it must equal the journal's `iso=` |
+| `LOOP_MODEL` | settings | W req, L req | the role group's `model=` (`executor`, `architect` and `reviewer` read the `executor` group; `peer` the `peer` group; `advisor` the `advisor` group) |
+| `LOOP_EFFORT` | settings | W opt, L opt | the role group's `effort=`; not set when absent or `inherit` |
+| `LOOP_PROFILE_DIR` | settings | W opt | a fresh spawn: the role group's `profile_dir=`, or `--profile-dir <abs>` on a pinned leg; a resume: `--profile-dir <abs>`, required where the group has a `profile_dir=` and refused where it has none (the resume-root rule is the composer's) |
+| `LOOP_PERMS` | settings | W req | `perms=`; absent reads `scoped` |
+| `LOOP_LIVENESS` | settings | W req, L req | `liveness=` in minutes; absent reads `off` |
+| `LOOP_EDIT_SURFACE` | settings | W opt | `worktree` under `isolation=worktree` for an `executor`, `architect` or `reviewer`; not set for a `peer` or an `advisor`, nor on a run with no run worktree; never on the launcher's route, which refuses it |
+| `LOOP_ALLOW_PATH` | journal | W opt, L req | a `peer` only: `<root>:<the plan, relative to the working directory>`, then `;<root>:<path>` for `--sidecar <abs>`; `<root>` is `worktree` on a worktree run and `base` otherwise |
+| `LOOP_ROUTE_BIN` | flag | W opt, L opt | `--route-bin <abs>`; under `router=on` exactly one of `--route-bin` and `--no-route` (a pinned leg, an unrouted codex round) is required, and under any other `router` value both are refused |
+| `LOOP_ALLOWED_TOOLS` | flag | W opt | `--allowed-tools <list>`, required under `perms=scoped` (an empty value says the role has no grant list) and refused under `perms=bypass` |
+| `LOOP_ADD_DIRS` | flag | W opt | the paths of `--read-root <name>=<abs>`, joined with `:` (`;` on a Windows-native host) |
+| `LOOP_RESUME_SESSION` | flag | W opt | `--resume-session <uuid>` |
+| `LOOP_PASS` | flag | W opt, L req | `--pass`, required for a `peer` and refused for any other role |
+| `LOOP_PEER_ROUND` | flag | W opt, L req | `--round`, with `--pass` |
+| `LOOP_CAP` | flag | W opt, L req | `--cap`, with `--pass` — the pass's live cap |
+| `LOOP_OAUTH_TOKEN_ENV` | flag | W opt | `--oauth-token-env <NAME>` (a cloud token pool's selection; the name, never a value) |
+| `LOOP_SURVIVE` | flag | W opt | `--survive on` or `--survive off`; not set without the flag (the wrapper's default) |
+| `LOOP_ROLE_LOG_ROTATE` | flag | W opt | `--role-log-rotate leg`; not set without the flag |
+| `LOOP_NOTIFY` | policy | W req, L req | rendered from `notify=` (absent or malformed reads `all`); read by the helper in the launched tree |
+| `LOOP_PROMPT` | never | — | the builder always passes `LOOP_PROMPT_FILE`; a value in the caller's environment is removed |
+| `LOOP_SPAWN_ENV` | never | — | the wrapper's closed parameter-file check keeps its default path; a value in the caller's environment is removed |
+| `LOOP_SEAT` | never | — | a watcher takeover's seat nonce; a builder call that carries it is refused |
+| `LOOP_JOURNAL_NOTICE_CMD` | passthrough | — | the helper's own; untouched |
+| `LOOP_JOURNAL_GH` | passthrough | — | the helper's own; untouched |
+
+<!-- spawn-variable-table:end -->
+
+What the builder starts the wrapper or the launcher with is the caller's
+environment, minus every name above that is not `passthrough`, plus the values
+it computed. Every other variable passes through untouched — `PATH`,
+`CLAUDE_PID`, the token variables, and any `LOOP_*` name that is not in the
+set.
+
+How a composer uses it (from v50.0 the skill's spawn text says this and no
+longer tells a composer to export a parameter or to write a spawn script):
+it writes the role's task to a file and runs one command,
+`python3 scripts/loop-spawn.py spawn …`, from the base checkout. The command
+for each of the two routes, each flag, and what to do on each refusal are
+published once, in the `execute-loop` wake card's detail
+(`references/c02-spawn.md`, section 4 step 8); the launcher's suite extracts
+those two lines, runs the codex round's against its fake codex and prints the
+`claude -p` role's with `--print`. For a route the builder does not start —
+a codex peer on a run with no run worktree, a Cursor subagent, a `codex` or
+live-session executor — `render-prompt` with the same flags writes the prompt
+file and starts nothing. What each rule of the replaced text became —
+enforced by a script, kept, or dropped — is accounted for row by row in
+[`docs/testing/spawn-text-disposition-v50.md`](../testing/spawn-text-disposition-v50.md).
+The setup entries a host needs (the permission lines of a Claude Code
+composer — three, and from v51.0 a fourth, the start script's, for
+`scripts/loop-start.py` — the `SessionStart` hook, the watcher's start line
+and — on a Linux host with systemd, from v50.3 — its service) are listed, with the command
+that adds each, by `python3 scripts/loop-setup.py list --base <main
+checkout>`; the same script's `watcher-service` installs and starts that
+service (the watcher's own section, below).
 
 ## Optional advisor (v29.1: native `--advisor` + the workflow consult role)
 
@@ -1616,9 +1746,18 @@ the `execute-loop` skill's Visibility + run-state and loop step 1):
 ### Roles that outlive the composer: survival, the seat, the watcher (v48.0)
 
 From v48.0 the spawn wrapper runs each role under a supervisor it means to
-place outside the composer's process tree, and a watcher the operator starts
-can notify about a run whose composer is gone and, under an away grant,
-continue it. Roles are built to outlive a TERM, a quit and a kill of the
+place outside the composer's process tree, and a watcher — started outside
+any agent session: from v50.3 a user service on a Linux host with systemd,
+installed on the operator's yes, and elsewhere a process the operator starts
+from a terminal — can notify about a run whose composer is gone. Only a
+watcher the operator started with a profile folder can also, under an away
+grant, take the run over: the service's instance is given none and takes
+nothing over. At this version (v48.0 through v53.0) a takeover PARKS the run
+and does not carry it on: it reads the run's records, consumes a leg that has
+ended, records a must-pause (from v52.0 one that names its kind,
+`stop=blocked`), notifies and parks; it does not start a role,
+edit or commit, and from v50.0 the spawn builder refuses its shell (the
+"Notify always" bullet below). Roles are built to outlive a TERM, a quit and a kill of the
 composer's process, and an app quit was not read (the last bullet). The
 normative text is the `execute-loop` skill pair and `/close-run`; the code-side
 contracts are the header docstrings of `scripts/loop-spawn-wrapper.py` (its
@@ -1780,7 +1919,10 @@ section is the map, and the observations behind it.
   `seat-gate-busy` (the gate was not free within 30 seconds),
   `seat-gate-missing` (a seat file with no gate beside it). Never gated: the
   records a role's wrapper or the peer launcher writes, every `escape-check`,
-  a role's own `VERIFY_OK` and `ROLE:round`, every read-only subcommand, and
+  a role's own `VERIFY_OK` and `ROLE:round`, every read-only subcommand
+  (from v52.0 `decisions` among them, with or without its `--out`; from v53.0
+  `prod-hold` and the `lanes` read too — its two writing verbs, `lanes claim`
+  and `lanes start`, are gated as a composer's `emit` is), and
   a composer-flagged `emit` with no `--log` (it prints to stdout and the
   helper writes nothing). `LOOP_SEAT` is the takeover's nonce, in its own
   environment: the wrapper removes it from the role's environment, it never
@@ -1795,18 +1937,42 @@ section is the map, and the observations behind it.
   run worktree) or with one that does not establish its log folder (it
   cannot be read, says nothing, or carries a `log_root=` that cannot be
   used); a run with no `<iso>-seat` file is admitted as before v48.0.
-- **The watcher** is started by the operator outside any agent session — a
-  user service or a terminal: `python3 scripts/loop-watchdog.py watch --base
-  <repo> [--base …] --profile-dir <dir> [--profile-dir …] [--exec <file> …]`.
+- **The watcher** is started outside any agent session. On a Linux host with
+  systemd it is, from v50.3, a user service: `python3 scripts/loop-setup.py
+  watcher-service --base <main checkout> --install` — run by the composer on
+  the operator's yes, once per computer — writes ONE template unit,
+  `loop-watchdog@.service`, and enables and starts this repository's
+  instance of it; in another repository the same command without `--install`
+  starts that repository's instance from the template that is there (the
+  setup script's header is the command's contract; `/execute-loop` →
+  Preflight step 17 says who runs it and when). An instance runs its own
+  repository's main checkout's script over that one base, with no
+  `--profile-dir` — it notifies and takes nothing over — and with
+  `--exit-on-script-change`: it ends itself between two rounds when its
+  script file changes, and the service manager starts it again on the new
+  one. On macOS and Windows, or by choice, the operator starts it from a
+  terminal: `python3 scripts/loop-watchdog.py watch --base <repo> [--base …]
+  --profile-dir <dir> [--profile-dir …] [--exec <file> …]`.
   It sleeps and, each round (60 seconds by default), runs
   `<base>/scripts/loop-watchdog.py tick --base <base> --act` as a child for
   each base, so every repository is judged by its own installed helper; it
-  writes a `heartbeat` file in its own state folder, from which `identity`
-  prints one `watcher:` line. `tick` without `--act` is read-only: it prints
+  writes ONE heartbeat per base in its own state folder (`heartbeat-<the
+  base's key>`, from v50.3: two watchers over two bases never write the same
+  file), from which `identity` prints one `watcher:` line for that base.
+  `tick` without `--act` is read-only: it prints
   each run's verdict and writes nothing. `watch` and `tick --act` refuse
   inside an agent session, and every subcommand refuses when `LOOP_ROLE` is
   set (exit 2 — accident guards, not boundaries). The verdict per live run,
-  first match wins: `closed`, `unreadable`, `parked`, `release-in-flight`,
+  first match wins: `closed`, `unreadable`, `parked` (from v53.0: an open
+  hold, an open stop the run does not continue past, or an unsettled owed
+  record marked `stops=yes` — a run whose only open stops are release parks
+  marked `continues=yes` is judged by the lines below, so one that carried
+  on and went quiet reads `stalled`; a doubt holds: where the run's pauses,
+  holds or owed records cannot be read or ordered the run reads `parked`,
+  with `why=stop-doubt` on its line, and a run a doubt alone holds is told
+  once by the `unreadable` notice; from v50.3 `parked` is given only while
+  no leg reads live or unknown: a run that builds on beside its stop is
+  judged by its leg), `release-in-flight`,
   `leg-running` (`leg-quiet` once no file under the log folder has been
   written for 45 minutes), `leg-unknown`, `progressing` (advancement inside
   the stall window, 15 minutes by default — or, while the composer's process
@@ -1816,7 +1982,19 @@ section is the map, and the observations behind it.
   end` record — which the composer is about to consume), `stalled`
   (everything else).
 - **Notify always; take over only under an away grant, under limits.** All
-  of it with `--act` only. `unreadable`, `leg-quiet` and `leg-unknown` get
+  of it with `--act` only. From v50.3 every notice names the repository (the
+  base folder's name, when it is made of plain file-name characters) beside
+  the run; under a bound grant, while a run has an open stop, a "waiting for
+  you" notice is sent 15 minutes after the stop opened, an hour after, then
+  every 3 hours, until the stop closes or the grant ends (a closed run still
+  under its grant included), one schedule a run, counted from the newest
+  stop still due a reminder — but a stop already open 24 hours when the
+  watcher first sees the run waiting is told once and not repeated (the
+  script's header, LONG-IDLE AT FIRST SIGHT); and a run the watcher first sees 24 hours or
+  more after the run's last sign of life gets at most ONE notice for that
+  idle period and is not taken over while it lasts — when the run moves the
+  restriction ends, and it is judged like any other. `unreadable`,
+  `leg-quiet` and `leg-unknown` get
   one notice each and never a
   takeover. `stalled` gets one urgent notice per stall naming the run and the
   stop command, at the stall's start and again 5, 15, then 45 minutes after
@@ -1846,12 +2024,48 @@ section is the map, and the observations behind it.
   child, `<exec> -p --resume <session>` with one fixed prompt, in the
   identity's directory and on its config folder, with `LOOP_SEAT=<its
   nonce>`; the rest of its environment is the watcher's own, less every
-  `LOOP_*` and session variable, so start the watcher from the environment
-  the composer's sessions are started from. Its command line never carries a
+  `LOOP_*` and session variable, so a watcher that is to take runs over —
+  one the operator starts with `--profile-dir`; the service's takes nothing
+  over — is started from the environment the composer's sessions are
+  started from. Its command line never carries a
   permission-bypass flag, and under `LOOP_SEAT` the helper refuses an away
   production start (`takeover-production-start`): a takeover never starts a
   production act. Its wall-clock bound, 240 minutes by default, ends the
   takeover's own process and nothing else.
+  **What a takeover does at this version: it parks the run.** Its work is the
+  Resume contract's reads, its own identity write, the consume of every leg
+  that has ended, and the must-pause pair that parks the run, whose notice
+  tells the operator. From v52.0 that pair names its kind: `stop=blocked`,
+  or, where the run's records show a stop that is the operator's own, that
+  stop's kind (`/execute-loop` → Visibility + run-state → **Pause kinds**;
+  the helper refuses a pause that names none). From v53.0 a takeover can
+  meet an open release park on the run it was started for — one marked
+  `continues=yes`, which the run was carrying on past: the fixed prompt's
+  last three sentences say that such a park is not a stop of the run, is
+  not the kind the takeover's own pause names and is not the takeover's to
+  answer, that the release it holds is not the takeover's to start, and
+  that what the run still owes is what the records helper's `decisions`
+  subcommand prints on its owed lines. It starts no role and
+  resumes none, edits no file of the run, commits nothing and starts no
+  release act. That is what the staged
+  stall of 2026-11-16 showed on a v48.0 sandbox (Claude Code 2.1.325, Linux):
+  the takeover ran the helper and the watcher script and read inside the main
+  checkout; it was refused a read of the run worktree, an edit, a file write
+  and a wrapper call that carried `LOOP_*` assignments. From v50.0 the spawn
+  builder — a command with no assignment in front, which a settings line
+  could allow — refuses every call that carries `LOOP_SEAT`
+  (`spawn: refused: takeover: a takeover does not start a role at this
+  version`), and so does the setup script, so what a takeover may do did not
+  grow with them. The watcher's fixed prompt still says "continue the run
+  from its records" — from v52.0 it also names `stop=blocked` as the kind of
+  the pause that parks the run, and says that a decision which is the run's
+  own under the bound grant (a design question, what to do with a finding)
+  is not parked for the operator; the `execute-loop` skill's Away mode text
+  (The watcher and the seat) is what a takeover follows, and it says: bring
+  the records up to date and park. From v50.3 `Watcher takeover` is
+  pre-filled `off` at every departure; answer `on` only where a parked run
+  is wanted and a watcher started with `--profile-dir` is running. Carrying
+  a run on — a next role, a peer pass, a commit — is a later release's.
 - **The stop command.** `python3 scripts/loop-watchdog.py stop --iso <iso>
   [--base <base>] [--takeover-only]` writes the no-takeover mark; while the
   seat is held, signals the group the seat file publishes — TERM, then KILL
@@ -1880,7 +2094,8 @@ section is the map, and the observations behind it.
   session that is still open wakes on its stopped role's exit and honours the
   stop by a rule of its own — before every spawn and every resume it reads
   the `seat` line, and on `mark=yes` it resumes and spawns
-  nothing, writes the must-pause pair under `<runkey>-operator-stop`, and
+  nothing, writes the must-pause pair under `<runkey>-operator-stop` (from
+  v52.0 with `stop=word`, the kind of the operator's own instruction), and
   waits for the operator's word. At a Resume that read comes BEFORE the
   identity write, and on `mark=yes` no identity is written until the
   operator's word — the write would lift the mark before the pause is on
@@ -2218,12 +2433,19 @@ state; the v33.0 delta is additive keys plus a widened attestation key.
 default `executor` (absent → `ask`); `high-auto=on|off`, wizard default `on` (absent →
 `off`). `gates=executor` requires `high-auto=on` — the wizard writes both; an explicit
 `executor` beside `off` is a preflight `config-conflict` must-pause (emitted as the
-must-pause pair with `key=config-conflict`; the helper binds every must-pause owner to
-`class=must-pause`). Under `executor` the composer follows the executor-verified
-recommendation act-and-inform for MED-and-below Fix-now/Accept/Defer/Include-in-plan,
-docs-only/invalid below CRIT, and HIGH Fix-now (with the `high-auto` attestation pair);
+must-pause pair with `key=config-conflict` and, from v52.0, `stop=reserved`; the helper
+binds every must-pause owner to `class=must-pause`). From v52.0 every must-pause names
+its kind — `stop=<kind>`, one of the helper's closed list of twelve — in every `gates=`
+mode, and the writer refuses one that does not (`/execute-loop` → Visibility +
+run-state → **Pause kinds**, the one table of the key). Under `executor` the composer
+follows the executor-verified recommendation act-and-inform for MED-and-below
+Fix-now/Accept/Defer/Include-in-plan, docs-only/invalid below CRIT, and HIGH Fix-now
+(with the `high-auto` attestation pair);
 the residual MUST-PAUSE list is stated ONCE, in the SKILL's composer-seat policy bullet
-— never restated here. Attestation: executor mode adds a second run-start
+— never restated here. What a run with no away grant pauses for is unchanged at v52.0;
+under a bound grant a design question and a finding's disposition are decided by the
+run and are not pauses (the Away mode pointer, below).
+Attestation: executor mode adds a second run-start
 `config-snapshot key=gates value=executor` record (per-key hash
 `iso|plan|epoch|gates=<value>`, FIRST-wins per key, its own `config-revoke key=gates`
 stream); legacy modes write none. The read is
@@ -2240,6 +2462,19 @@ total order with the verdict as the recommendation input and the tail signature
 DECIDED by the verdict (accept ⇒ `cap-accept=close`). One `cap-raise=+1` record per cap
 event (`+1` stays the only raise token) within a +3 per-pass budget; then `peer-max`
 (default 12) surfaces once per pass. `defer-residue` ⇒ `cap-accept=close … residue=deferred`.
+From v52.0, on a sorted pass — a composer-seat code pass under `gates=executor` — a
+`raise` verdict is valid on one of three bases only: the brief carries that condition,
+a valid raise's record carries `basis=<high|crit|normal-use|consequence>`, and a `raise`
+whose basis is not on the round's tuples closes the pass as `accept`, with no pause; a
+missing, ambiguous or conflicting verdict still surfaces, and a pass that is not sorted
+keeps the route above (`/execute-loop` → Termination → Cap reached → **The raise
+condition**, the one statement). The brief's tuple line changes with it: a rare tuple
+at MED or LOW carries `why=<word>`, a `regression` tuple carries `reach=`, and the
+verify-then-fix leg requires the `why=` (`/peer-review` → **A rare finding says why**;
+The per-phase loop, step 4). The default a start writes is `caps=review:3,peer:2` from
+v52.0 — it was `peer:5`; a standalone `/peer-loop` keeps its own default of 5, and a
+plan-review pass started inside a run starts with five (The per-phase loop, step 4 →
+**Which cap a pass starts with**).
 The v32.3 pre-cap early tail accept-close is NOT evaluated under `executor` (neither
 closes nor surfaces — its predicate is `fix-biased`+`follow` only); a mid-pass tail
 signature continues to the next round and the verdict decides at cap.
@@ -2293,7 +2528,8 @@ canonical in `/execute-loop` → Visibility + run-state → the `ROLE:` definiti
 legs; the script's own header is the code-side contract.
 
 **Notify tiers (D5).** Helper-computed from `class=`: `must-pause` (every reason, a
-surfaced cap included) and `config-conflict` → `notify-send -u critical
+surfaced cap included — from v52.0 every `stop=` kind: the tier reads the class, not the
+kind) and `config-conflict` → `notify-send -u critical
 "execute-loop: operator needed"`; every other class → `-u normal -t 20000
 "execute-loop: <runkey> — done"` (macOS/Windows degrade to the title split).
 `docs-only`/`invalid` are `mode=queued` (delivered in the phase batch); cap classes and
@@ -2310,7 +2546,17 @@ applies the same tiers: gates/append violations `critical`, the poll-driven cate
 **Recommendation-first asks + `rec=` (D6), `PROGRESS` (D10), `profile-fallback=` (D11),
 role-log rotation (D8).** Every surfaced ask leads with `Executor recommendation:` and
 `Composer recommendation:` (option 1 = the executor's); `must-pause` and
-`gate-disposition` carry the optional `rec=<executor|composer>:<disposition>`. The
+`gate-disposition` carry the optional `rec=<executor|composer>:<disposition>`. From
+v52.0 the writer also checks `stop=` and `undo=` on `must-pause`, `alt=<what was not
+chosen|none>` on `auto-disposition` and `gate-disposition` (required on an away decision
+record), `reach=` and `why=` on a finding's disposition record (copied from its verified
+tuple), and `basis=` on a `cap-raise=+1` record — each rule the writer's alone; every
+reader takes them as extra keys, and a record written before v52.0 reads as it did
+(Visibility + run-state → **Pause kinds** and **The other keys v52.0 adds**). From
+v53.0 the same holds for `continues=yes` on a `stop=release` pause, `regression=` and
+`touched=` on the disposition of a finding left unfixed, the key classes `<runkey>-lane`
+and `<runkey>-owed` on `auto-disposition`, and the two keys that are the helper's own,
+`seq=` and `answers=` (Visibility + run-state → **The keys v53.0 adds**). The
 phase-close `[<runkey>] Progress: …` line is chat-only (not log-derivable — `/retro`
 names the gap). `profile-fallback="<profile_dir>"` records the fallback DECISION as
 `auto-disposition key=profile-fallback` (queued) before the existing `profile-switch`
@@ -2373,7 +2619,8 @@ the helper's composer-only `away` subcommand (`grant` / `end` / `check` / `repor
 from v35.1 `ci-verdict`; the `away-grant` / `away-end` records live in the run's policy
 log), under which the run stops only for the skill's **The four stops.**, keeps its
 **Always the operator's.** waits, disposes the rest on the executor's recommendation or
-a recorded composer decision, runs the live smoke itself, and — through `/close-run`'s
+a recorded composer decision (from v52.0 by a stated rule, with one pause more — the
+end of this paragraph), runs the live smoke itself, and — through `/close-run`'s
 `## Under an away grant (v34.0)` — merges on green CI and deploys as far as the grant's
 scope and the skill's **Release work** allow. From v35.0 the departure is one summary
 plus one two-call question batch through the host's structured-question tool (**The
@@ -2402,10 +2649,12 @@ worktree), performed, never offered, under a bound grant or after the operator's
 click; the run never stops at a group boundary, never ends its grant there, and asks
 nothing (the v36.0–v38.0 boundary machinery — the run started from a close, the
 answers carried between runs, `/close-run`'s next-release-group question — is retired).
-The wizard and both presets recommend the answers that keep
-a run moving — the away item `(default yes)`, the fallback profile picked by the
-ranker's own rule, a candidate menu on a multi-plan cold start (**Setup wizard**;
-**Safety gates** → The composer's own questions); the departure batch is scope-aware —
+The start recommends the answers that keep a run moving — on the Custom path the
+wizard's away item `(default yes)`; on a fast path the "how far" question in its
+place, the fallback profile picked by the ranker's own rule, and one plan question on
+a multi-plan cold start (**Setup wizard**; the fast paths' file,
+`references/s25-fast-start.md`; **Safety gates** → The composer's own questions); the
+Custom path's departure batch is scope-aware —
 items 6–7 and the ungated-merge answer are printed, asked, and written only when the
 scope carries `merge` or `production`, so a build-only grant's batch asks the scope
 question and — from v47.0 — the usage fallback where the run has none set: every
@@ -2415,10 +2664,13 @@ check**, item 5; **The grant**); `Ungated merge: merge` admits a no-checks merge
 pull-request-class or run-branch-push workflow watches the diff, and every bounded wait
 ends at the first read that settles it (both in `/close-run` item 6; the general wait
 sentence: **Visibility + run-state** → the chunked-poll heartbeat); and an unattended
-production act clears a docs-only foreign commit, coordinates with the run whose
-unreleased commit it would ship under the `foreign-merge` pre-approval, and otherwise
-parks on a foreign merge (Release work item 5 → **The foreign-merge check**; from
-v44.0 **Records → A foreign clear and a coordinated wait**). From v37.0 many live runs
+production act clears a docs-only foreign commit; under the `foreign-merge` pre-approval
+it ships another live run's unreleased commit only on that run's recorded confirmation
+(from v54.0 — before it, whenever that run's production was neither parked nor held),
+and otherwise parks on a foreign merge (Release work item 5 → **The foreign-merge
+check**; **Coordinating with other runs** → Another run's work; **Records → A foreign
+clear and an ask**, named "A foreign clear and a coordinated wait" from v44.0 to
+v53.0). From v37.0 many live runs
 may each hold a bound grant: the read-only
 `away census` verb lists them, the grant ends at the sites where its release work ends
 with the helper refusing an automatic end while a release act is in flight, and a grant
@@ -2427,7 +2679,8 @@ grammar → The census**; **Ending the grant → The belated end**). From v38.0 
 `scope=one-phase` run with phases left prints one nudge line (Preflight step 1); the
 v38.0 re-arm of a release-machinery park under a new grant is retired at v44.0 (below).
 From v40.0 one grant covers every release group of the plan:
-`away end reason=release-done` on the modern recipe (with `--log-root`) requires
+`away end reason=release-done` — refused without `--log-root` from v50.3, as
+`reason=run-stop` is, so that an automatic end's checks always run — requires
 `--base` and is admitted only on a closed journal (`merged` / `cleaned` /
 `retained-green`), and a park at any group keeps the grant
 bound and the run waits for the operator's clear or a hand merge (**Ending the
@@ -2459,8 +2712,86 @@ a Completed plan (`/close-run` Step 6, step 2a); a merge-forward confined to rec
 files is forwarded clean or, on a conflict, takes a light cycle, classified by the
 helper's read-only `records-delta` (**The fix cycle**); a peer round of plain MED and
 LOW fixes takes one verify-then-fix leg (The per-phase loop, step 4); a pre-cap
-docs-only LOW round closes its pass with no confirm round (`/peer-loop` step 4); and a
+docs-only LOW round closed its pass with no confirm round — a close v50.2 replaced with
+the code convergence of `/peer-loop` step 4; and a
 widening is one `away grant … widens=<n>` call (**Ending the grant → Widening**).
+From v52.0 ("decide in place") the grant's text states what the run decides, where it
+had listed only what waits: under a bound grant a design question and what is done with
+a finding are decided by the run and never asked, whoever raised them, and each is
+recorded with `alt=<what was not chosen>` (**What stops, what waits, and what is
+decided while a grant is bound**; **"The composer decides"**; **Records → Keys on
+existing records**); ONE pause is added, a choice that is costly to undo — the
+must-pause pair with `stop=undo undo=<shape|outside|money|security|loss>` — and it is
+not a fifth stop (**Costly to undo**); an open `[decision]` task is put at the
+departure with a costly kind marked, and one the operator keeps gets a `Stop:` park
+line (**The batch and the departure file** → Call 1); every park names its kind — a
+release act's `stop=release`, an `[operator]` task's `stop=task`, a park that is one of
+the four stops that stop's kind — and `stop=gate` is the one kind never written under a
+bound grant: the helper refuses it where it reads the grant bound and `gates` attested
+at `executor` (**Records → A park**; Visibility + run-state → **Pause kinds**); the
+choices that had a real alternative are shown at the end of the run and never as a
+stop, printed by the helper's `decisions` subcommand — it reads the run's records and
+writes none, and its `--out` admits one file, `<log root>/decisions.md` — and again in
+the message that ends a grant's release work (Termination → Group done → **The
+decisions list**; **Ending the grant** → The report after an end); a staging
+`[operator]` task that is no release act is pre-filled `agent` where the proposed scope
+has `staging`, and one added mid-run is taken on that standing default under a
+`pre-approval` record (**The pre-departure check** → A staging task); and a dispatched
+production step whose base tip moved after its staging checklist passed is re-bound to
+the new tip, where it used to park, when the staged commit and the new tip do not
+differ over the path's firing set and the release machinery — on a workflow with path
+filters the read can evaluate, every doubt parking — under one record, key class
+`rebind` (Release work item 5 → **A moved tip before a dispatched step**; **Records →
+A re-bound production step**). Unchanged at v52.0: the four stops, the
+always-the-operator's list, the Production hold, the merge route on a moved base and
+the foreign-merge check.
+From v53.0 ("the run stops waiting") two runs settle one production lane on the
+record: before a dispatched production step whose workflow takes no correlation input
+the run takes its turn by a claim — decided and written by the helper's `lanes claim`
+under one lock per base, the step's `start` then written by `lanes start` in one
+transition with the claim's last check — and another run's bound `production` grant
+alone parks nothing (**Coordinating with other runs** → The claim); a wait on another
+run is a record, not a pause: nothing is sent to the operator for 60 minutes while that
+run is working, and the release parks where that run is stuck or cannot be read, or the
+60 minutes pass (→ The wait and the notice rule); a merge waits the same way while
+another run's claim is open on a path its diff touches, and at its bound parks under
+key class `merge`, where the run waits (→ The merge wait); a release park written after
+the group's merge — `stop=release` with `continues=yes` — no longer stops the run, which
+tells the operator and carries on with the group's tail and the next group, while a
+parked merge and a failure after a production act stop it as before (Termination →
+Group end → **Park and continue**); what a run still owes is ONE obligation per
+production path — an owed record, settled only by the run's own `settled` record on
+evidence of delivery — printed by `decisions` after its list, and the run takes no
+automatic end of its grant while one is owed (→ **Releases owed**, **The owed block**);
+the Production hold's first two conditions are narrowed to a finding verified HIGH or
+CRIT left unfixed that names a file the run changed, or names no file, and a verified
+regression at MED or above left unfixed, both read from the helper's `prod-hold`
+(**Production hold**); and on a moved tip a quoted-procedure file is compared by its
+quoted block (Release work item 5 → **A moved tip before a dispatched step**).
+Unchanged at v53.0: the four stops, the always-the-operator's list, the hold's other
+two conditions, the check after a dispatch, the coordination prompt's own text and the
+foreign-merge check's allow.
+From v54.0 ("the runs agree on the record") another live run's merged, unreleased work
+ships only on that run's recorded confirmation: the foreign-merge check's allow clears
+at once only a commit no run is the source of, or whose run ended cleanly; for any other
+readable run the releasing run records an ask (key class `carry`) and waits under the
+notice rule, the asked run answers `confirmed` or `declined` at its next wake after its
+own pre-release checks, and the helper's `lanes` reads that answer again at use before
+the release carries the work (**Coordinating with other runs** → Another run's work,
+Answering an ask); a merge that lands after a run's staging check is met by a counted
+re-check of staging on the new tip, at most twice per close and path, where the step
+used to park (→ The re-check); what a production path is built from has one reading,
+stated once and not restated here (→ The build list): the helper's read-only `inputs`
+prints it per workflow as one of three words — `filters`, `list` (the workflow's entry
+in the committed `.cursor/loop-release-inputs.md`) or `every-path` — and it never
+narrows what a merge fires; the start prints two hints (→ Two hints at the start); a staging
+failure of three kinds has a route of its own before any park — a failed item's fix
+carried by the next group, a staging deploy that deployed nothing re-run once, an item
+staging cannot show accepted on recorded evidence (**Away mode** → The fix cycle →
+Failed staging); and the coordination prompt says that asking another run needs no word
+from the operator. Unchanged at v54.0: the four stops, the always-the-operator's list,
+stop 3, the Production hold, the claim, and that nothing is fixed after a production
+failure.
 Both lists, the
 records, the verdict's rules, the hold, the release rules,
 the release groups, and the group close are stated in those two skills only; this

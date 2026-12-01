@@ -91,7 +91,7 @@ Then ask what they would like to do. The Continue option is shaped by the plan i
 
 For a **loop-suitable** plan — an executable feature/stage plan with buildable tasks — split Continue into the two execution pathways:
   1. Continue — run /execute to resume building from where the plan left off (single-session)
-  2. Continue autonomously — run /execute-loop for a multi-phase autonomous run (fresh per-phase executors, reviews, cross-family peer passes; its setup wizard runs first)
+  2. Continue autonomously — run /execute-loop for a multi-phase autonomous run (fresh per-phase executors, reviews, cross-family peer passes; it first asks which path — a fast path, or the full setup wizard)
   3. Review — show the full plan in detail
   4. Run /document first — refresh durable docs and sync the plan before continuing
   5. Close the run — `/close-run --iso <iso-id>` (shown ONLY when a base-side `.cursor/loops/<iso-id>-isolation` journal's `plan=` names this plan and that journal's first `state=` line is not `cleaned` — the Step 1 registry check; the plan stays Active until `/document` flips it INSIDE the close; the menu-selection consent rule below applies)

@@ -22,7 +22,8 @@ Look for findings to apply in this order:
 
 1. **Findings Log preferred.** Check the plan file's `Review Findings
    Log` section for any round whose Round status is `Open (X pending)`
-   — i.e., at least one finding has `/fix decision: Pending` —
+   — i.e., at least one finding still pending, in either stored
+   form (Step 2 point 9) —
    EXCLUDING any round whose `Source:` ends in `plan peer-review`
    (`Cursor plan peer-review` / `Claude Code plan peer-review` /
    `Codex plan peer-review`): those rounds are plan-scoped — the
@@ -31,6 +32,9 @@ Look for findings to apply in this order:
    round(s) are plan-review-sourced, say so and point to the planning
    route instead of selecting one. If exactly one eligible round
    exists, use it. If multiple, ask the user which round to apply.
+   A fix brief that carries the operator's disposition to fix a noted
+   finding (Step 2 point 9) names its round: take it, even `Closed`
+   and whatever else is open, for that finding alone.
    Compacted digest rounds (a `Compacted … → findings-[feature].md`
    marker line under the round header) are `Closed` by construction
    and never selectable; when an eligible finding references
@@ -210,6 +214,10 @@ After applying the precedence above, candidates that feed the gate:
 
 Candidates that also do NOT feed the gate:
 - findings already marked `Applied` in a prior /fix invocation
+- findings a sorted pass's verifying leg noted (Step 2 point 9, "A
+  sorted pass's round")
+- findings of such a round verified `rec=Fix-now`, whatever route
+  the peer wrote (the same paragraph)
 
 If no candidates accumulated, the gate is silent — do not fire it on
 an empty batch.
@@ -240,7 +248,10 @@ force a disposition.
 When choosing the **Recommended** disposition above, prefer `Fix now`
 or `Include in plan`, and reserve `Defer` for genuinely large or
 out-of-scope work; recommend `Accept` only when there is no benefit
-to fixing or a net downside.
+to fixing or a net downside. On a peer round of a sorted
+pass (`/peer-loop` step 3) a finding's outcome is the code-round
+test's, given at verification (`/peer-review` → Code-review mode —
+the code-round test), not this general preference for `Fix now`.
 
 Wait for the user's reply before moving to the next candidate. Apply
 the chosen disposition before continuing:
@@ -357,6 +368,12 @@ For each confirmed finding:
    entry with the corresponding Decision and a one-line Notes
    explaining why.
 
+   Each decision this skill records, here or at Step 1.5, goes in
+   the finding's own stored form, on every round: a block's `/fix …`
+   fields, or a one-line finding's inline `Decision:` — the notes
+   above in parentheses after it — and `applied by:` (the plan
+   template's one-line shape), not a block field beside it.
+
    **Tuple-block copy owner (v32).** When this `/fix` runs as the fix
    leg of a peer round that carries a leg-1 verified-tuple block (the
    `#### LEG 1 verified tuples` shape from `/execute-loop`'s two-leg
@@ -371,6 +388,24 @@ For each confirmed finding:
    /fix starts, and /fix updates its decision lines as it applies
    each finding.
 
+   **A sorted pass's round.** On a peer round of a pass that
+   `/peer-loop` step 3 sorts, the tuple block's `behavioral` lines
+   also carry `reach=normal|rare` and the round carries a
+   `Code triage:` line: /fix reads both as round state and rewrites
+   neither. It applies the fix and the wording findings as above — a
+   one-line finding, at MED as at LOW, from its line. Their route in
+   Steps 1 and 1.5 is the tuple's `rec=`, not the `Triage:` or
+   `Fix route` the peer wrote: a finding verified `Fix-now` is
+   applied and is no skip candidate — the peer's fields stay as
+   written. The premium-only stop and every scope-expansion
+   disposition apply unchanged. A noted finding — its line ends
+   `Decision: Accepted (noted — …)`, or its block reads `/fix decision: Accepted`
+   with `/fix notes: noted — …` — stays as the verifying leg decided
+   it: not applied, not gated at Step 1.5, not pending, its tuple
+   line unchanged — unless the leg's brief carries the operator's
+   disposition to fix it: then it is applied like any fix and its
+   decision replaced.
+
    **Not reproducible decision (v22).** If /fix attempts the fix but
    cannot reproduce the underlying issue — the finding appears to
    have been resolved by an intervening commit, is environment-
@@ -384,10 +419,12 @@ For each confirmed finding:
    set of `/fix decision` values is: Pending, Applied, Accepted,
    Deferred, Follow-up retained, Superseded, Not reproducible.
 
-   After updating, check whether the round still has any
-   `/fix decision: Pending` findings. If yes, leave the Round status
-   as `Open (X pending)` with X decremented. If no, update Round
-   status to `Closed`.
+   After updating, check whether the round still has any pending
+   finding, in either stored form — a block's `/fix decision:
+   Pending`, or a one-line finding's inline `Decision: Pending` —
+   counting each finding once, whatever its tuple line says. If
+   yes, leave the Round status as `Open (X pending)` with X
+   decremented. If no, update Round status to `Closed`.
 
    If the round was sourced from a paste rather than from the Log,
    the entries were written into the Log at Step 0 — this step

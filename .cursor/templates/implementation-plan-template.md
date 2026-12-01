@@ -33,7 +33,7 @@ Populate this during plan creation or plan hardening.
 
 **Workflow Schema:** v22 *(legacy detection marker — `/start-session`, `/load-plan`, `/document`, and `/end-session` read this line; pre-v22 plans omit it and commands fall back to legacy schema, suppressing v22-only fields below)*
 
-**Executor tier:** entirely premium | fast/medium involved *(answer the Step 0 Executor Capability Gate in `/create-plan` and `/review-plan`; mandatory — the gate is not satisfied without a recordable answer; when the plan is authored on a higher tier than the intended executor, optionally enrich the answer with tier-gap free text that keeps `entirely premium` leading, e.g. `entirely premium — planned on Fable 5; executor Opus-class; tier-gap dosing applied (design decisions, edge-case inventory, API contracts, acceptance criteria locked)`)*
+**Executor tier:** entirely premium | fast/medium involved *(answer the Step 0 Executor Capability Gate in `/create-plan` and `/review-plan`; mandatory — the gate is not satisfied without a recordable answer; the answer is one of those two values and no annotation changes it; where it is `entirely premium` and the plan is authored on a higher tier than its executor, `/create-plan` Step 0 says when that gap is recorded — as free text after the answer, e.g. `entirely premium — planned on Fable 5; executor Opus-class; tier-gap dosing applied (decisions with reasons, contracts, acceptance criteria per task, a must-handle list)`)*
 
 ### Agreed Scope (Build Now)
 - [confirmed in-scope item]
@@ -111,6 +111,7 @@ Populate this during plan creation or plan hardening.
 - Compatibility requirements
 
 ## Validation / Verification
+Name only the test suites that cover what this plan changes, each with the code or files it covers; leave out a suite for code the plan does not touch. Which are run at a step, and who runs them: `/execute` → Verification rules.
 - Tests to run
 - Manual checks
 - Expected success criteria
@@ -174,14 +175,32 @@ exclude plan rounds even when they do not know the specific value.
 
 Plan peer-review rounds also carry materiality: each plan finding
 records a `Materiality:` field with exactly one of
-`build-affecting | record-only | invalid`, and the round header
-carries a one-line summary of the round's verified counts —
-`Materiality: X build-affecting / Y record-only / Z invalid` —
+`build-affecting | leave-to-build | record-only | invalid`, and the
+round header carries a one-line summary of the round's verified counts —
+`Materiality: X build-affecting / W leave-to-build / Y record-only / Z invalid` —
 written or updated by the owning planning session as it verifies the
-round's labels, so `/retro` can trend label inflation across rounds. The enum is defined
-canonically in `/peer-review`'s plan-review mode (**Materiality — the
-plan-mode enum**); this template points there and never restates the
-term definitions.
+round's labels, so `/retro` can trend label inflation across rounds.
+An older round's three-count line
+(`Materiality: X build-affecting / Y record-only / Z invalid`) stays
+valid: every reader accepts both forms. The enum, and the shape each
+label's finding takes, are defined canonically in `/peer-review`'s
+plan-review mode (**Materiality — the plan-mode enum**); this template
+points there and never restates the term definitions.
+
+Code peer-review rounds carry their own, separate vocabulary. A
+headless peer writes an advisory `Reach:` label on a finding and
+gives it one of two shapes, the full block or one line; and on a pass
+that sorts its verified findings, a noted finding written as one line
+ends `Decision: Accepted (noted — <the rare situation>)` (one written
+in full keeps its block, noted as `/peer-review` says) and the round
+header carries one summary line of the verified counts, after
+`Source:` — `Code triage: A fix / B noted / C wording / D invalid`. A
+round without that line stays valid: every reader accepts both. The
+test behind the sort, the label and the shapes are defined
+canonically in `/peer-review`'s code-review mode (**The code-round
+test**; its `## Output format (code-review mode)`); this template
+points there and never restates them. `Materiality:` is plan-only;
+`Reach:` and `Code triage:` are code-only.
 
 Closed-round compaction (marker-based, v22 — no schema change; the
 digest grammar below is the canonical definition): `/document` owns
@@ -218,6 +237,7 @@ Source: Cursor / Claude Code / Codex / pasted
 #### CRIT-001: `file:line` — short title
 - Classification (round 2+ only): 🆕 / ⚡ / 🔁
 - Triage: Fix-now / Accept / Defer / Fix-now-if-tied *(agent's recommended disposition; CRIT/HIGH default Fix-now; MED uses existing per-finding fields below + agent judgment; LOW defaults to Fix-now — recommend Accept only when there is no benefit to fixing or a net downside, routed through the Deferral Confirmation Gate, with Fix-now-if-tied for LOWs tied to a CRIT/HIGH/MED fix. `/fix` may override per finding without restating the rationale.)*
+- Reach (headless code peer-review rounds only): normal / rare *(the peer's advisory label — `/peer-review` → `## Output format (code-review mode)`)*
 - Fix route: fix-on-fast / premium-only / defer / accept
 - Why it matters: [from /review output]
 - Current behaviour: [from /review output]
@@ -236,7 +256,9 @@ Source: Cursor / Claude Code / Codex / pasted
 #### HIGH-001: ... (same structure)
 #### MED-001: ... (same structure)
 
-LOW entries are one line each rather than the full block. The inline
+LOW entries are one line each rather than the full block (a headless
+code peer-review round instead gives each finding, LOW included, the
+shape `/peer-review`'s `## Output format (code-review mode)` sets). The inline
 `Triage:` value (Fix-now / Accept / Defer / Fix-now-if-tied) captures
 the disposition recommendation directly on the entry; LOWs default to
 Fix-now, and any Accept / Defer is gated at the Deferral Confirmation
@@ -247,6 +269,32 @@ command-file bloat).
 
 - **[LOW]** LOW-001: `file:line` — short title — Triage: Fix-now; Decision: Applied; applied by: Cursor
 - **[LOW]** LOW-002: `file:line` — short title — Triage: Accept; Decision: Accepted (no benefit to fixing — changing it would diverge from the surrounding file convention); applied by: Claude Code
+
+Where `/fix` records notes for a one-line entry — what changed, what
+was verified, each sibling site touched, each deferred with its
+reason — they go in parentheses after its `Decision:`, as LOW-002's
+reason does; an entry with nothing to note keeps the bare decision.
+
+A plan peer-review round's one-line findings use the same shape at any
+severity, with the label on the line:
+
+- **[MED]** PR-MED-002: `plan section` — short title — Materiality: leave-to-build; Triage: Fix-now; Decision: Applied (build note on T2.1); applied by: Claude Code
+
+A code peer-review round's one-line findings use it at MED or LOW,
+with the `Reach:` label where the finding has one, and — after
+`Triage:` — with whatever its full block would have carried that
+`/fix` acts on: `Fix route: premium-only` (Step 1), `Pattern
+siblings:` and `Invariant:` (Step 2, points 2, 5 and 6), and the
+callers named under `Regression risk:` and a `Verification:` that the
+affected area's own test or build command would not run (Step 2,
+point 7). A finding with none of these keeps the short line:
+
+- **[MED]** PR-MED-003: `file:line` — short title — Reach: rare (needs a malformed reply from the API); Triage: Fix-now; Decision: Accepted (noted — a malformed reply from the API); applied by: Claude Code
+- **[MED]** PR-MED-004: `file:line` — short title — Reach: rare (two writers at the same instant); Triage: Fix-now; Fix route: premium-only; Pattern siblings: `other-file:line`; Invariant: the lock is taken before the first read of the row; Regression risk: `caller-file:line`; Verification: the caller's package type-check; Decision: Pending
+
+and, once `/fix` has applied it:
+
+- **[MED]** PR-MED-004: `file:line` — short title — Reach: rare (two writers at the same instant); Triage: Fix-now; Fix route: premium-only; Pattern siblings: `other-file:line`; Invariant: the lock is taken before the first read of the row; Regression risk: `caller-file:line`; Verification: the caller's package type-check; Decision: Applied (lock moved before the read at `file:line`; `other-file:line` deferred — it is rewritten in the next phase; the caller's package type-check passes); applied by: Claude Code
 
 The Round status line is derived/computed:
 - "Open (N pending)" — at least one finding has Decision: Pending
@@ -279,7 +327,11 @@ Tasks may carry an executor label:
   recorded digest, never a tag or a branch) is fetched by the composer
   under a grant, recorded, and the pre-departure check's item 2 offers
   `agent` for such a task — its exclusions stated there, once
-  (`/execute-loop` → Away mode → item 2; "The composer decides"). The
+  (`/execute-loop` → Away mode → item 2; "The composer decides"). Say on
+  the task which environment its act touches: under a grant whose scope
+  has `staging`, a staging task that is not a release act is the
+  composer's by default, and a task that names no environment is never
+  taken as one (the same item 2). The
   label never makes a stop on its own: a hard stop is one of the four
   stops or an always-the-operator's item (`/execute-loop` → Away mode),
   which the composer never takes whatever the scope (the listed merge
@@ -336,7 +388,12 @@ belongs to a later plan, use a `Defer` instead. Decision points are
 optional and should stay rare — prefer resolving a choice over deferring
 it. `/execute` treats a `[decision]` task as an intentional, planned
 hard-stop: it presents the framed choice and waits, rather than building
-anything.
+anything. Say on the task when the choice is of a costly-to-undo kind
+(`/execute-loop` → Away mode → Costly to undo names the kinds): left
+open at the start, such a decision pauses an away run when it is
+reached, where any other open decision is decided by the run and listed
+at its end, unless the operator keeps it for themselves at the start
+(`hold for me`) — free text, read by no command.
 
 Shape of an undecided decision-point task:
 - `[decision]` label on the task line
@@ -387,6 +444,26 @@ needs hardening, create or use a child hardening-stage plan instead.
   - [ ] 🟥 H2: `/simplify` — log findings; trivial → `/fix`, substantial → scoped `/review-plan`
   - [ ] 🟥 H3: `/security-review` — log findings; same impact-tiered routing
   - [ ] 🟥 H4: final `/review` (or cross-family `/peer-review`) re-check to confirm convergence
+
+**A master plan's stage lines.** On a master coordination plan the
+tasks are stages. A stage has at least two boxes — its plan written,
+with the path (`Plan written — path:`), and `Released` — and may carry
+more (a second plan, a mockups box); a line tracked beside the stages
+may carry one. Beneath its boxes a stage carries labelled lines, and
+labels may share a line:
+- `Covers:` — what the stage's plan delivers
+- `Depends on:` — what must be released, or true, before it is built
+- `Alongside:` — what may be planned or built at the same time
+- `Not with:` — what must not be built at the same time
+- `Settle at planning:` — the questions its own planning answers
+- `Done when:` — the outcome that closes the stage
+
+`Covers:`, `Depends on:` and `Done when:` are always present; the other
+three only when they have something to say. The master's progress is
+the share of stages whose `Released` box is ticked. No command parses
+these lines. When a master is proposed: `/create-plan` Step 0.2. A
+master is checked before its stage plans are written, and is kept by
+the session that wrote it (the same step).
 
 ## Retained Follow-Up Items
 Use this section when the plan is in `Completed — Follow-ups Retained` state.

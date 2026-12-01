@@ -12,6 +12,7 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Peer
 - section: Argument dispatch (TOTAL — resolved before the wizard)
 - No argument
+- A path word — exact `standard`, `architect`, `last` or `custom`
 - Exact `probe`
 - Exact `accounts`
 - Any OTHER argument
@@ -33,23 +34,13 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - `claude`
 - `claude` account profiles:
 - The account router — `claude-switch-route` (v41.0 router mode; detection in wizard prose on BOTH paths — the probe script never runs it, so the manual path and the script path do exactly this):
-- (a) Reuse lookup:
-- (b) Defaults feasibility:
-- Q1 — opening triage (one message; show only the feasible options).
-- Q1C — cloud host? (asked on every CONFIGURING path — presets and custom — immediately after the Q1 choice; the reuse-last and defaults paths revalidate a stored `cloud=` key instead of re-asking, absence = ask once).
-- Q1R — keep or switch (the reuse-last/defaults interstitial; fixed placement between Q1 and the close table).
+- Q1 — the path (asked before the wizard, never by it).
+- Q1C — cloud host? (the wizard's first question, asked right after Step 0).
 
 ## references/s03-wizard-questions.md
 
-- Q1 presets — the two quick-setup flows.
-- Architect OFF preset:
-- Architect ON preset:
-- Ephemeral-host persistence item (both presets, conditional-applicable):
-- Monitor delivery item (both presets, conditional-applicable — v32.2):
-- Router item (both presets, conditional-applicable — v41.0):
-- Delegation item (both presets, conditional-applicable — v43.0):
-- Away mode item (both presets — v34.0; default yes from v36.0):
-- Q2 — architect mode (the custom branch opens here).
+- The presets are fast paths.
+- Q2 — architect mode (the wizard's questions go on here, after Q1C).
 - Q3 — executor (or architect) menus, fixed batching.
 - Q3b advisor item (both branches — the executor/architect role only).
 - Q4 — peer menus.
@@ -57,7 +48,7 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 
 ## references/s04-wizard-close.md
 
-- Close — mandatory on every path (custom, presets, defaults, and reuse).
+- Close — mandatory, the wizard's last step (the Custom path; a fast path has no close table — its screens stand in its place, the fast paths' file).
 - Persistence.
 
 ## references/s05-backends.md
@@ -68,6 +59,7 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - `claude -p`
 - Live session (executor only)
 - `cursor-agent` is not a backend
+- Spawn builder (SHIPPED — `scripts/loop-spawn.py`; the composer's ONE command for a spawn).
 - Spawn wrapper (SHIPPED default — `scripts/loop-spawn-wrapper.sh`).
 
 ## references/s06-architect-and-advisor.md
@@ -110,10 +102,12 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Router mode preflight (appended step — steps 1–14 keep their numbers; THE ONE owner of the composer-side bounded runner and its per-call disposition table — Step 0's router probe, the re-pick and the manual switch of Usage-exhaustion recovery, the release of Mechanical close enforcement, and the host rehearsals point here and never restate it).
 - The composer runner (the ONE statement — v46.0: `scripts/loop-run-bounded.py`, on every host; in v45.0 and v45.1 it was the helper's `run-bounded` subcommand, which the helper now refuses — exit 2, a `REFUSE:` line naming the script, nothing run; v46.1: the runner itself refuses under a spawned role's environment — The runner's permission, below).
 - The runner's permission (the ONE statement; a Claude Code composer only).
+- The builder's permission (a Claude Code composer only — the runner's rule above, by pointer, with the spawn builder's line).
 - Role settings shield (appended step — steps 1–15 keep their numbers; THE ONE statement of what a spawned `claude -p` role reads).
-- Composer identity and the watcher (appended step — steps 1–16 keep their numbers; THE ONE statement of the identity write, of the `watcher:` line, and of the watcher script's permission — the Resume contract, the pre-departure check, and the companion card point here).
+- Composer identity and the watcher (appended step — steps 1–16 keep their numbers; THE ONE statement of the identity write, of the `watcher:` line, of what starts the watcher, and of the watcher script's permission — the Resume contract, the pre-departure check, and the companion card point here).
 - What it writes.
 - What it prints
+- What starts the watcher (v50.3 — the composer's side, stated here ONCE; the command's own contract is the setup script's header, `python3 scripts/loop-setup.py --help`).
 - The exit code is read, three ways.
 - What the record is for, and its limit.
 - The watcher script's permission (a Claude Code composer only — the runner's rule of step 15, by pointer, with this script's line).
@@ -205,6 +199,7 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 
 - The pre-departure check.
 - Blocking / you can unblock now
+- A staging task (stated ONCE, here)
 - The batch and the departure file.
 - Call 1 — what the operator can unblock now:
 - Call 2 — after call 1's answers:
@@ -217,7 +212,8 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - The four stops.
 - Always the operator's.
 - "The composer decides"
-- Production hold.
+- Costly to undo (the ONE pause v52.0 adds; the five kinds are stated here and nowhere else).
+- Production hold (from v53.0 it holds only for what the release would make worse; its four conditions are stated here and nowhere else).
 - The operator's word wins — a hold is a record.
 - The away live smoke
 - Who:
@@ -241,8 +237,9 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - (b) Before a dispatched step only — after (a), in this order:
 - (c) After every production act — the receipt, then the check.
 - A merge that itself releases to production
-- Final admission to a production act (stated ONCE, here; (a), (b), the merge bullet above, the foreign-merge check's allow clause, Records → A foreign clear and a coordinated wait, `/close-run` item 7, and the Production hold point).
-- The foreign-merge check — an unattended production act never ships another run's unreleased work.
+- Final admission to a production act (stated ONCE, here; (a), (b), the merge bullet above, the foreign-merge check's allow clause, Records → A foreign clear and an ask, `/close-run` item 7, and the Production hold point).
+- A moved tip before a dispatched step (v52.0 — stated ONCE, here; this is production release admission: every doubt parks).
+- The foreign-merge check — an unattended production act never ships another run's unreleased work unchecked.
 - A failure after the merge
 - After the merge nothing is written to the base checkout
 
@@ -255,6 +252,10 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Prepare first — nothing is recorded until the cycle's shape is known.
 - Spawn dependencies, through the whole cycle.
 - The cycle count per close
+- Failed staging (v54.0 — stated ONCE, here; Release work items 4 and 6 point here).
+- An item fails on a real fault.
+- A staging deploy fails in its own checks and deploys nothing.
+- An item staging cannot show, for want of data
 - The nudge (a timer in the composer's own session, armed ONLY while a grant is bound).
 - What it is for.
 - Which composer arms it.
@@ -264,7 +265,7 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Arming
 - Cancelling
 - A firing.
-- The watcher and the seat (what continues a run whose composer is gone, and what keeps two composers from writing its records).
+- The watcher and the seat (what takes over a run whose composer is gone — at this version, to park it — and what keeps two composers from writing its records).
 - The watcher
 - A takeover composer is the composer
 - The seat
@@ -297,8 +298,9 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - A set refresh.
 - A pre-approval.
 - A re-baseline (helper-written, unpaired).
-- A foreign clear and a coordinated wait (Release work item 5's foreign-merge check; the records and the mechanics, stated once here).
+- A foreign clear and an ask (Release work item 5's foreign-merge check; the records and the mechanics, stated once here — the rule is 
 - The effective set and accepted versions (stated ONCE, here; every reader of "the departure file's" release machinery set points here).
+- A re-bound production step (v52.0; Release work item 5 → A moved tip, which owns the rule).
 - A park
 - Flush.
 - The report
@@ -312,6 +314,29 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - section: Auto-commit (git-safety)
 - Commit authority is COMPOSER-SEAT ONLY (mechanical, all permission tiers).
 - section: Coordinating with other runs
+- A lane, and the read (v53.0).
+- The claim (v53.0 — stated ONCE, here; Release work item 5 (b) and Final admission's read (6) point here).
+- Record, then act — through one verb.
+- When the run goes on.
+- When it waits.
+- Order, and the start.
+- When the claim is released.
+- A claim that stops holding.
+- Work carried by a deployment.
+- Unchanged.
+- The wait and the notice rule (v53.0 — stated ONCE, here).
+- The merge wait (v53.0 — stated ONCE, here; `/close-run` → Under an away grant, item 7 points here).
+- Another run's work (v54.0 — stated ONCE, here; the foreign-merge check's allow points here).
+- No run is its source, on a complete readable scan
+- Its run ended cleanly:
+- Any other readable run confirms first.
+- No confirmation yet: the ask.
+- The owner reads `absent` or `unknown`, asks cannot be read (`asks=unknown`, `state=unknown`, `answer=unknown`), or discovery is incomplete:
+- Answering an ask (v54.0 — stated ONCE, here).
+- The re-check (v54.0 — stated ONCE, here; Final admission's read (5) points here).
+- The build list (v54.0 — stated ONCE, here).
+- Two hints at the start (v54.0).
+- The lane record.
 
 ## references/s21-termination.md
 
@@ -340,10 +365,15 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Progress heartbeat (two-tier).
 - Wake arming artifacts (wake grammar, three REQUIRED families — canonical definition; the OPTIONAL journal family on the next bullet is additive and separate).
 - Writers:
+- The host's waiting mark (a T3 Code thread — display only; stated ONCE, here).
 
 ## references/s23-visibility-records.md
 
 - Journal line family (ADDITIVE, optional-emit — admitted from two observed harness runs).
+- Pause kinds (`stop=` — the ONE table of the key in the skill text; v52.0).
+- The other keys v52.0 adds (each rule is the writer's alone; every reader treats them as extra keys, and a record written before v52.0 reads as it did).
+- The keys v53.0 adds (each rule is the writer's alone; every reader treats them as extra keys, and a record written before v53.0 reads as it did).
+- The key classes v54.0 adds (each rule the writer's alone; a record written before v54.0 reads as it did).
 - Stall watchdog (check-then-classify).
 - Usage checkpoint (warn-only).
 - `ROLE:` log lines (canonical definition).
@@ -355,6 +385,23 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Sticky rehydrate (the every-wake companion card — REQUIRED composer duty).
 - Resume contract (composer context loss ≠ run over — canonical recovery sequence).
 - `Loop config:` line (wizard-config persistence).
+
+## references/s25-fast-start.md
+
+- section: The fast paths
+- What stands where the wizard's confirm stood (stated ONCE, here).
+- The path.
+- Whose act.
+- Which plan.
+- The read step.
+- The first screen
+- What is not asked.
+- Between the screens
+- The second screen
+- The write step
+- After the write
+- The start summary
+- Late finds.
 
 ## STICKY.md
 
@@ -382,6 +429,7 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Launcher legs.
 - Wrapper legs (v48.0 — the wrapper writes the end of its own leg).
 - The waiting rules (canonical: SKILL → loop step 1 → The waiting rules — what was read is said there).
+- The host's waiting mark (canonical: SKILL → Visibility + run-state → The host's waiting mark).
 - Stopping a role:
 - Anchor discriminator (mechanical):
 - Exit-classify child-kind routing:
@@ -395,13 +443,15 @@ Generated with the skill's reference files; do not edit by hand. Each file below
 - Spawn and arming are ONE act.
 - Escape-check record — ONE per HEADLESS ACTIVATION, COMPUTED, never hand-typed (F-04).
 - Consume the wrapper's evidence after every wrapper spawn closes:
-- The codex peer launcher — the route for EVERY composer-seat codex peer round on a run with a run worktree.
+- The spawn builder's command — ONE command starts every `claude -p` role, and EVERY composer-seat codex peer round on a run with a run worktree (the codex peer launcher).
+- The flags.
+- A refusal — the builder's own line on stderr; nothing was started.
 - Router mode (only while the `Loop config:` line carries `router=on`; otherwise nothing here applies).
 
 ## references/c03-dispositions-and-records.md
 
 - Executor-verified triage is the routing authority (operator-set):
-- Cap raises (`cap-raise=ask|auto-plus-one|follow|executor`; DEFAULT `executor`, operator-set — v33.0 D2; absent/malformed → `ask`):
+- Cap raises (`cap-raise=ask|auto-plus-one|follow|executor`; DEFAULT `executor`, operator-set; absent/malformed → `ask`):
 - Away mode (the every-wake use-time check).
 - Per-event record emission — every record below is ONE `loop-journal.py` invocation: you supply the JUDGMENT values (`severity=`/`verified=`/`choice=`/`reason=`/`detail=`); the tool owns format, keys, `mode=`, `class=`, the desktop notice, and pair atomicity
 - DISPOSITION-TIME — at EVERY composer-seat disposition, EVERY severity, EVERY route; the pair is owed BY THE DISPOSITION — it fires even when no verify leg ran:

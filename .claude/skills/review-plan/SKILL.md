@@ -8,6 +8,8 @@ This is a shared Cursor/Codex/Claude Code Skill. Invoke it as `/review-plan` in 
 
 When this Skill references another shared workflow, use the current tool's sigil: `/workflow` in Cursor, `$workflow` in Codex, and `/workflow` in Claude Code.
 
+**A master plan**, new or saved: read `references/master-plans.md` in `create-plan`'s folder before any step below. A saved master named for review is itself the planning input — the planning-context rule below and Step 0.1's source stop do not apply (its Paused guard does) — and is reviewed in place: Step 3.5 gates only what this review adds (not what the master already records), Step 4 is skipped, Step 5 takes Update unasked, and under a headless invocation nothing is asked: Step 0.5 takes the exploration the master names, else none, and Step 3 asks nothing. The file governs four things: the check (not Step 1.5's lenses or Step 6's Hardening-stage rule); Step 7's save (no item 4 offer) and peer line (not items 6–7); the session offer (not Step 8's stage pointer).
+
 If running in Codex or Claude Code, harden a saved `.cursor/plans/plan-*.md` file using current or pasted planning context. Cursor-only references to native Plan Mode or `@Past Chats` do not apply in Codex or Claude Code. If running in a fresh Codex or Claude Code session (not the one that produced the plan), continue in the original planning session or paste the most relevant planning context before proceeding.
 Execution may happen later in Codex, Cursor, or Claude Code; preserve the executor-tier assumptions in the plan.
 
@@ -253,10 +255,38 @@ Scoped mode does not nest:
 ## Amendment-application discipline (canonical)
 
 This section is the single source of truth for HOW a plan amendment is
-applied. It governs this workflow's own amendment writes (the full-pass
+applied and, on a plan-scoped review round, which fix is chosen. It
+governs this workflow's own amendment writes (the full-pass
 and scoped in-place edits of Step 6) and any plan-scoped review round
 applied in the `/review-plan` style — e.g. a `… plan peer-review` round
 from `/peer-loop`. Other workflows point here rather than restating it.
+
+**Fix choices, in order — before an amendment is written.** For each
+finding of a plan-scoped review round labelled `build-affecting` — by
+the peer, or by the session's own re-label on verification (the
+labels, the re-label rule and the plan-review test are defined in
+`/peer-review`'s plan-review mode — the canonical definition; do not
+restate it) — take the first choice that holds:
+1. **Re-label** it `invalid` or `record-only`, with evidence.
+2. **Simplify** — a simpler design that removes what the finding is
+   about, allowed only when the plan still delivers the `Goal` and
+   every `Agreed Scope` item with the same behaviour for the user.
+3. **Leave to the build** — re-label it `leave-to-build` when, on
+   verification, the test's cost question is answered yes and neither
+   of its last two clauses (*costly to undo*, *operator's choice*)
+   holds.
+4. **Amend the text**, without a new mechanism.
+5. **Add a mechanism**, with a note saying why choices 1–4 did not
+   serve.
+
+Narrowing a promise, accepting a limitation or dropping an item is the
+operator's decision through the Deferral Confirmation Gate — never
+taken as "simplify". A finding whose fix depends on a decision only
+the operator can make is asked of the operator before any amendment
+that settles it is written — unless the operator has already answered
+it, and then that answer is used; under a headless / loop invocation
+it is MUST-PAUSE, surfaced and never decided by the session. The
+finding's fix note records the choice taken.
 
 After EACH amendment:
 1. **Confirm the edit landed.** Re-read the amended plan section fresh
@@ -334,7 +364,11 @@ auditable rather than ad hoc:
   concretely and route it into Step 2 under "Simpler / Safer
   Alternative".
 State the result of each lens (even if "no issue") so the gate is
-auditable.
+auditable. Sort what the lenses find by the plan-review test in
+`/peer-review`'s plan-review mode (the canonical definition; do not
+restate it): a `leave-to-build` item becomes a one-line build note on
+its task (on `Validation / Verification` when no task owns it), not a
+proposed adjustment.
 
 If you find a real issue:
 - raise it now before finalising the plan
@@ -635,7 +669,7 @@ Do not leave the user with two active execution plans pointing at the same featu
 
 When a Step 7 peer leg ran (from the peer-check menu or a `/create-plan` hardening selection), state its outcome — converged, cap reached, stalemate, or inconclusive — and, unless it converged, the literal retry command (`/peer-loop plan review`). The execution-pathway offer below is always the last thing shown.
 
-Execution-pathway handoff (the mirror of `/load-plan`'s Continue split): for a **loop-suitable** saved plan — an executable feature/stage plan with buildable tasks — name both pathways by their literal commands: `/execute` (single-session build) or `/execute-loop` (multi-phase autonomous run; its setup wizard runs first). A **coordination MASTER** whose buildable tasks live in stage child plans is never offered `/execute` or `/execute-loop` — point at selecting (or creating) the stage child plan instead. A saved plan that is neither loop-suitable nor a master (rare) is handed off with the single `/execute` pathway only.
+Execution-pathway handoff (the mirror of `/load-plan`'s Continue split): for a **loop-suitable** saved plan — an executable feature/stage plan with buildable tasks — name both pathways by their literal commands: `/execute` (single-session build) or `/execute-loop` (multi-phase autonomous run; it first asks which path — a fast path, or the full setup wizard). A **coordination MASTER** whose buildable tasks live in stage child plans is never offered `/execute` or `/execute-loop` — point at selecting (or creating) the stage child plan instead. A saved plan that is neither loop-suitable nor a master (rare) is handed off with the single `/execute` pathway only.
 
 Menu-selection consent: Selecting an option starts every workflow that option prints: read that skill's file from disk and follow it.
 

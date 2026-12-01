@@ -13,6 +13,8 @@ structurally impossible on tool-written lines.
 INVOCATION SURFACE (pinned by DR-2; the checker-grant precedent —
 `python3 scripts/loop-journal.py ...`):
   GLOBAL: --run <runkey> --role <role>            REQUIRED on every subcommand
+                                                  but `config`, which takes
+                                                  neither (v50.0)
           [--log <probe-log>]                     optional on emit/escape-check
                                                   (stdout default — the wrapper
                                                   redirect path); REQUIRED on
@@ -31,7 +33,7 @@ INVOCATION SURFACE (pinned by DR-2; the checker-grant precedent —
                                                   no --run / --role; a token that
                                                   is a flag's VALUE or a
                                                   key=value is never read as it
-  SUBCOMMANDS (exactly ten):
+  SUBCOMMANDS (exactly fifteen):
     emit <TYPE> [--round <n> --id <finding-ID>] [--repo <root>] [key=value ...]
                  [--policy-log </abs> --iso <iso-id> --plan <plan>]  (v47.0 D4:
                  REQUIRED on an away `merge` `choice=start` — an auto- or
@@ -67,6 +69,152 @@ INVOCATION SURFACE (pinned by DR-2; the checker-grant precedent —
                  dedupe window; needs --log; default 10)
                  [--allow-repeat-hash]     (v34.1 D10: OWNERSHIP:commit with
                  --log ONLY — record a hash that log already holds; value-less)
+                 (v52.0 — plan-loop-decide-in-place: FIVE WRITER-ONLY RULES
+                 on keys the record grammar gains. `emit` applies them and
+                 no reader does, so a record written before v52.0 reads as
+                 it did and an older helper reads the keys as extras. Each
+                 refusal says what to write instead.
+                 (1) OWNERSHIP:must-pause REQUIRES stop=<kind>, in every
+                 gates= mode: crit | scope | irreversible | usage | reserved
+                 | release | task | smoke | undo | blocked | word | gate —
+                 where two fit, the earlier (`missing-stop`, `bad-stop`).
+                 stop=undo requires undo=<shape|outside|money|security|loss>
+                 (`missing-undo`, `bad-undo`); undo= beside another kind is
+                 refused (`undo-on-kind`). stop=gate is refused
+                 (`gate-under-grant`) ONLY where the helper itself reads,
+                 from an absolute --log inside a run's own log folder, a
+                 journal that names that folder, the policy log beside it
+                 `bound` with its departure file's digest matching, and the
+                 `gates` attestation bound at `executor`; a flat run, a
+                 relative or absent --log, a revoked attestation, an edited
+                 departure file or any other reading admits it. A pause
+                 with a valid kind is never refused for its reason= text.
+                 (2) An AWAY DECISION RECORD REQUIRES alt=<what was not
+                 chosen> (`missing-alt`): an auto- or gate-disposition that
+                 carries the away pair and rec=, unless its key class is a
+                 release act, `pre-approval`, `set-refresh` or
+                 `foreign-merge`. alt=none says there was no real
+                 alternative; alt= is admitted on any disposition, and a
+                 blank one is refused (`blank-alt`).
+                 (3) A disposition that carries reach=rare at an effective
+                 severity of MED or below REQUIRES
+                 why=<money|security|outside|loss|regression|cover|none>
+                 (`missing-why`); a why= outside those words (`bad-why`) or
+                 without reach=rare (`why-without-rare`) is refused. A
+                 record with no reach= is not checked.
+                 (4) basis= on a cap-raise=+1 record is one of high | crit |
+                 normal-use | consequence (`bad-basis`); a raise without it
+                 is admitted.
+                 (5) A re-bound production step — key class `rebind`, an
+                 auto-disposition — carries the away pair, choice=rebound,
+                 rec=composer:rebind, staged=<40-hex> and tip=<40-hex>
+                 (never equal), path=, firing=, machinery= and an alt= that
+                 is not none (`rebind-subtype`, `missing-away-pair`,
+                 `bad-rebind-choice`, `bad-rebind-rec`, `bad-rebind-commit`,
+                 `rebind-not-moved`, `missing-rebind-<key>`, `rebind-alt`);
+                 under a watcher takeover (LOOP_SEAT set) it is refused
+                 (`takeover-rebind`): a takeover starts no production act.
+                 The class is outside the release classes: it voids no CI
+                 verdict, and `away report` lists it under section 3)
+                 (v53.0 — plan-loop-park-and-coordinate: FOUR MORE
+                 WRITER-ONLY RULES, of the same kind — `emit` and the two
+                 `lanes` verbs apply them, no reader does, each refusal says
+                 what to write, and a record written before v53.0 reads as
+                 it did.
+                 (6) A LANE record — key class `lane`, an auto-disposition
+                 — carries the away pair, rec=composer:lane, path= in the
+                 lane's one spelling `.github/workflows/<file>.yml`, and
+                 choice=claimed | waiting | released | carried
+                 (`lane-subtype`, `missing-away-pair`, `bad-lane-rec`,
+                 `bad-lane-path`, `bad-lane-choice`). choice=claimed is
+                 written by `lanes claim` alone (`lane-claim-not-via-verb`;
+                 under a watcher takeover `takeover-lane-claim`); waiting
+                 may carry foreign_run=<the other run's iso-id>
+                 (`bad-lane-foreign-run`); carried carries commit=<40-hex>
+                 and staging=passed|not-passed (`bad-lane-commit`,
+                 `missing-lane-staging`). A production `choice=start` typed
+                 through emit for a path this run's logs hold an unstarted
+                 claim on — or with no path= while any claim of the run has
+                 no start — is refused (`lane-start-not-via-verb`): `lanes
+                 start` writes it.
+                 (7) An OWED record — key class `owed`, an auto-disposition
+                 — names its path= and is choice=owed, a full statement
+                 with owes=production|staging, stops=yes|no and reason=, or
+                 choice=settled; with the away pair it carries
+                 rec=composer:owed, and the pair is not required
+                 (`owed-subtype`, `bad-owed-rec`, `bad-owed-choice`,
+                 `missing-owed-path`, `bad-owes`, `missing-stops`,
+                 `missing-owed-reason`). settled needs --log and is admitted
+                 only on evidence of what the path's latest owed record
+                 owes, read from the stage logs beside that log: for
+                 staging the path's latest `staging-checklist` outcome
+                 after the obligation's first record is choice=passed with
+                 the same path=; for
+                 production commit=<40-hex> check=passed on the settled
+                 record and, in the logs, this run's `deploy-production`
+                 choice=done record or its lane choice=carried record for
+                 that path and commit, after the path's previous settlement
+                 (`settled-needs-log`, `owed-unreadable`, `settled-not-owed`,
+                 `owed-doubt`, `settled-needs-check`, `settled-no-evidence`).
+                 Peer round 11 tightened (7): the delivery is found AFTER
+                 the obligation's first record — an earlier release of the
+                 path settles nothing; a deploy recorded done BEFORE it,
+                 its check outstanding, serves only where the owed record
+                 names it in commit=<40-hex> (`bad-owed-commit`,
+                 `owed-commit-no-deploy`); the staging outcome must be an
+                 unambiguous latest pass (a later line that may be a
+                 checklist outcome, or a failure in the same second in
+                 another log, holds it); an obligation that owes production
+                 is never restated owes=staging (`owed-downgrade`), nor is
+                 owes=staging written while the logs cannot be read whole
+                 (`owed-downgrade-unreadable`).
+                 Peer round 12 — "after", "latest" and "previous" in (7)
+                 are read over ONE order relation, and from peer round 13
+                 it rests on a SEQUENCE THE WRITER ASSIGNS, never on a
+                 timestamp: every coordination record appended to a stage
+                 log — a must-pause, a gate-disposition, and an
+                 auto-disposition of the lane or owed class, of a
+                 production deploy or a staging checklist, or on a
+                 finding's route — carries seq=<n>, one more than the
+                 highest in the run's stage logs, taken under a lock on
+                 the run's log folder; a caller never types it
+                 (`seq-is-the-writers`). In one stage log the order is the
+                 line order; across logs it is seq=; a line with no seq=
+                 lies between the numbered lines around it in its own log,
+                 and with none is NOT ORDERED against another log's
+                 records — the stricter reading holds (the obligation
+                 stands, the evidence does not count). A line that cannot
+                 be read is set aside only by a record provably after it.
+                 A settled record is admitted only where the record about
+                 to be written will provably follow every record of the
+                 obligation (`settled-cannot-follow` names the log to
+                 restate it in). A production deploy's outcome carries
+                 answers=<seq>, the ONE start it answers, bound by the
+                 writer (`answers-is-the-writers`). An owed record
+                 that owes staging, or that names commit=, needs --log
+                 (`owed-staging-needs-log`, `owed-commit-needs-log`): both
+                 are checked against the logs, never approved unread.
+                 (8) continues=yes on OWNERSHIP:must-pause — a park the run
+                 carries on past — is admitted only beside stop=release
+                 with key class deploy-production | deploy-staging |
+                 staging-checklist (`bad-continues`, `continues-on-kind`).
+                 (9) regression=yes|no and touched=run|other are checked
+                 for their words on any disposition (`bad-regression`,
+                 `bad-touched`) and are both REQUIRED on a finding-route
+                 disposition that carries the away pair and leaves the
+                 finding unfixed (`missing-hold-keys`) — its choice= or the
+                 disposition in its rec= reads accept…, defer…, exclud…,
+                 retain…, keep… or kept…; a fix's record gains no
+                 requirement (the fixing words are the documented ones
+                 alone: fix, fixed, fix-now, fix-now-if-tied,
+                 include-in-plan — `fix-later` is not one). Such a
+                 gate-disposition also says severity= or verified=,
+                 whatever class its finding ID carries — that class is the
+                 reviewer's label (`missing-hold-severity`,
+                 `bad-hold-severity`).
+                 Both key classes are outside the release classes and
+                 outside rule (2): a lane or owed record voids no CI
+                 verdict and needs no alt=)
     escape-check --capture pre|post --leg <leg> --log-root <dir>
                  --root <name>=</abs/path> [--root ...]
                  [--edit-surface <root-name>] [--allow-path <root>:<rel>[;...]]
@@ -265,14 +413,21 @@ INVOCATION SURFACE (pinned by DR-2; the checker-grant precedent —
                  a filled `away end` `recipe:` line after each bound log whose
                  journal is cleaned or merged, then `census: logs=<n> bound=<n>`;
                  writes nothing; exit 0 once the directory is listed. v37.0
-                 Decision 2: `away end` reason=release-done|run-stop WITH
-                 --log-root refuses while the open grant's window holds a
+                 Decision 2: `away end` reason=release-done|run-stop
+                 refuses while the open grant's window holds a
                  release act `start` with no outcome. v40.0 D5: `away end`
-                 reason=release-done WITH --log-root also REQUIRES --base and
+                 reason=release-done also REQUIRES --base and
                  is admitted only while <base>/.cursor/loops/<iso>-isolation
                  reads merged | cleaned | retained-green — refused
                  `run-not-closed state=<s>` on every other state, nothing
-                 written; a park at any release group keeps the grant bound)
+                 written; a park at any release group keeps the grant bound.
+                 v50.3 (plan-loop-fast-start D3): both checks ALWAYS run —
+                 `away end` with reason=release-done|run-stop and no
+                 --log-root is refused (exit 2, nothing written), its
+                 EXPECTED line the command to run once the placeholders it
+                 carries are filled (</abs/log-root>; </abs/base> where
+                 release-done was given no --base); reason=back|autonomy-off
+                 still ends a grant without it)
                  (v34.0 D4/D5 — the away grant: `grant` reads
                  <log-root>/away-<n>-departure.md and appends
                  `OWNERSHIP: away-grant` (grant= numbered by the tool,
@@ -280,7 +435,65 @@ INVOCATION SURFACE (pinned by DR-2; the checker-grant precedent —
                  `OWNERSHIP: away-end`; `check` prints ONE `away: state=…` line
                  — exit 0 = bound (departure file intact), 3 = ended | absent |
                  malformed | wrong-identity | departure-mismatch — with the run's
-                 open holds (`holds=<n|unknown> [held="…"]`, v35.1); `report`
+                 open holds (`holds=<n|unknown> [held="…"]`, v35.1); from
+                 v50.3 (plan-loop-fast-start D3 / D5) `check` prints, AFTER
+                 that line and with the line and the exit unchanged: (1) the
+                 OWED END, on every call until the end is written, while the
+                 policy log holds an open grant and the run's journal
+                 (<base>/.cursor/loops/<iso>-isolation, <base> the checkout
+                 the policy log sits under) reads closed for its scope —
+                 `merge` in scope: merged | cleaned, never retained-green;
+                 no `merge`: retained-green | merged | cleaned — as three
+                 lines: `away-end-owed: iso=<iso> grant=<n>
+                 reason=<release-done|run-stop> journal=<state>
+                 when=<now|after-release|after-act> — …` (whose step it is —
+                 that run's composer — and when: now; with staging or
+                 production in scope, once the release steps the scope
+                 covers have finished; with a release act in flight
+                 (after-act), NOT YET — its outcome is recorded first and
+                 the check is run again, the line carrying the release
+                 condition too where the scope has one, since a recorded
+                 outcome alone never makes the end due), then `recipe: ` +
+                 the filled `away end` command (the census's builder) and
+                 `recipe: ` + the filled `away report` command — what is run
+                 is the command AFTER each `recipe: ` label, never the line.
+                 Both commands, and the read for an act in flight, use the
+                 run's directory as the JOURNAL names it (its log_root=,
+                 trailing slashes dropped, else <base>/.cursor/loops/<iso> —
+                 the census's directory, so the end command is the census's
+                 line), and the owed end is printed only when --log-root
+                 names that same directory, however it is spelled. The
+                 policy log's path in both commands is the census's spelling
+                 too (<base>/.cursor/loops/<iso>-policy.log, joined as the
+                 census joins it) whenever that names the file --policy-log
+                 named — on a Windows host a forward-slashed argument and
+                 the host's own joins differ in their bytes — and the
+                 caller's argument otherwise; (2) while
+                 the check reads bound and a stop is open, ONE line `Waiting
+                 for you: <n> stop(s) … on run <iso> — <up to five of the
+                 stops, each by its key= (reason=), or hold id, class and
+                 path; then "and <n> more">. …`: every open stop is counted,
+                 at most five are named, from the stop reader the watcher
+                 counts with. Where --log-root is the folder the policy log
+                 sits in — the loops root a `branch` | `none` run shares
+                 with the checkout's other such runs — the words `on run
+                 <iso>` give way to `in the log folder run <iso> shares
+                 with this checkout's other branch or none runs`, and the
+                 line ends by saying a hold named is this run's and a
+                 must-pause may be another of those runs'. The two are printed
+                 independently, and neither ever fails the check. (1) needs
+                 the journal, the probe logs and path values that fit one
+                 command line: a run with no journal (branch | none), a
+                 journal that cannot be read or decoded — a pipe, a device
+                 or a directory at its path is refused by the reader, never
+                 waited on — one of another iso= or with no closed state,
+                 one whose log_root= cannot be used or names another
+                 directory than --log-root, or
+                 a policy log outside <base>/.cursor/loops prints no owed
+                 end. (2) needs the probe logs and the hold count ONLY, so
+                 it is printed whatever the journal reads. A probe log that
+                 cannot be read is the one failure that prints neither;
+                 `report`
                  prints the eight-section report built from the policy log and
                  every stage-*-probe.log under --log-root, and with --out also
                  writes it — sections 1–7 as at v46.3, byte for byte; section
@@ -427,6 +640,375 @@ INVOCATION SURFACE (pinned by DR-2; the checker-grant precedent —
                  or .cursor/bootstrap, at any depth.
                  Exit 0 whenever the input was read; 2 on a usage or
                  declaration refusal; 3 on an input that cannot be read)
+    config check --plan </abs/plan> [--context spawn|wizard]
+    config keys
+                 (v50.0 — plan-loop-skill-size-group-3 D15: the settings line
+                 in code. READ-ONLY and identity-less: it takes no --run and
+                 no --role (each is refused), writes no record and no file.
+                 `check` reads ONE plan file and finds its `Loop config:`
+                 line the way probe-models.py's scan_plan_file finds
+                 candidates — a line whose stripped text starts
+                 `- Loop config: `, under the `## Current State / Handoff
+                 Note` heading, outside fenced blocks — and needs EXACTLY
+                 one candidate (the scanner keeps the first that parses and
+                 ignores the rest). On stdout, in this order: one
+                 `key=value` line per effective setting in table order (a
+                 role group's keys are dotted — `executor.model=`; a value
+                 holding a blank is quoted), one `warn: <key>: <what>` line
+                 per recoverable finding, one `config: conflict: <rule id>:
+                 <what>` line per conflict, one `config: unresolved: <key>:
+                 <why>` line per setting that has no value. Exit 0; exit 4
+                 on a conflict in either context, and on an unresolved
+                 setting under `--context spawn` (the default) — under
+                 `--context wizard` an unresolved setting is listed for the
+                 wizard to ask and the exit stays 0; exit 2, `REFUSE:
+                 config: refused: <reason>`, on no candidate, more than
+                 one, a line with no key=value group, or a usage error;
+                 exit 3, `ENVFAIL: config: ...`, on a plan file that cannot
+                 be read. `keys` prints the key table, the rule census and
+                 the clauses read and not checked. The definition: THE
+                 SETTINGS LINE, below)
+    decisions --log-root </abs run log folder> [--out <that folder>/decisions.md]
+                 (v52.0 — plan-loop-decide-in-place Decision 5: the list of
+                 the choices a run made on its own that had a real
+                 alternative. READ-ONLY: it reads the `stage-<N>-probe.log`
+                 files directly under --log-root, the journal
+                 `<loops>/<iso>-isolation` beside that folder and the policy
+                 log `<loops>/<iso>-policy.log` there; it needs no grant,
+                 writes no record, and writes no file but the ONE --out
+                 admits, `<log-root>/decisions.md` — the same text it
+                 prints; any other --out value is refused by name. The file
+                 is created if it is not there; one that IS there is replaced
+                 only when it is a regular file whose first line is this
+                 run's own summary line (the list an earlier call wrote),
+                 and is refused otherwise with its bytes kept
+                 (`out-exists`). The test and the write are made on one
+                 descriptor, never through a link, and only once there is a
+                 list to write. The reads are bounded — a stage log by the
+                 watcher's cap, the journal and the policy log by the
+                 census's — and a stage log's last line with no terminator
+                 yet is a write in progress, not a record. On the list: EVERY
+                 writer-valid auto- or gate-disposition record whose alt= is
+                 not `none`. THE LINE SHAPE IS STABLE (the master plan's
+                 status reader calls this command):
+                   decisions: run=<iso> entries=<n> journal=<read|none>
+                   - <ts> · <run> · <key>[ · choice=<c>][ · rec=<r>] · not chosen: <alt> · <how far>[ — <detail>] (<log>:<line>)
+                   decisions: pauses of kind gate or of no kind written while a grant was bound: <n | not known — <why>>
+                 one `- ` line per listed record, stage-log then append
+                 order; with none, the one line `none — no recorded choice
+                 of this run had a real alternative`. <how far> is read from
+                 the records of the decision's OWN release group (the
+                 journal's `groups=`; the whole run where it names none):
+                 `not merged`; `merged; released: <path>[, <path>…]` — the
+                 production paths of that group with a writer-valid
+                 `deploy-production` `choice=done` record at or after the
+                 group's merge; `merged; nothing released on this run's
+                 record`; `merged; released paths not known — the journal
+                 holds no merge time` — the group is merged and the journal
+                 dates no merge (a merge read from `state=` alone, or a
+                 `merged` key with no clock read), so no receipt can be
+                 placed against it and no path is named; or, where no
+                 journal was read for the folder,
+                 `merge state not known — no journal was read for this log
+                 folder`. A deploy is per path and a decision's record names
+                 none, so no line says a decision itself is live; a later
+                 rollback is not read. A record that carries alt= and is not
+                 writer-valid is not listed: one `decisions: not listed — …`
+                 line names it. The count line counts the writer-valid
+                 pauses whose stop= is `gate` or absent and whose write time
+                 falls inside a grant of the policy log; it reads `not known`
+                 where that log is absent, unreadable, malformed or
+                 wrong-identity. On a log folder the checkout's `branch` |
+                 `none` runs share (the loops root): ONE line, `decisions:
+                 not available — …`, and nothing is written, --out or not.
+                 Exit 0 whenever the folder was read and, with --out, the
+                 list written; 2 on a usage refusal — a refused --out
+                 destination (`out-exists`) is one; 3 when the folder, a
+                 stage log in it, or a journal that is there cannot be read,
+                 or the --out write fails — nothing is printed then.
+                 v53.0 (Decision 6) — THE OWED BLOCK, after the list and
+                 before the count line, which stays the last line; every
+                 line above keeps its bytes:
+                   decisions: owed: <path> · owes=<production|staging> · since=<ts> · stops=<yes|no> · reason: <reason> · held by: <what holds it now> (<log>:<line>)
+                   decisions: open release pause: <key>[ path=<p>] · since=<ts> — belongs to no owed release (<log>:<line>)
+                   decisions: owed: none — no release is owed and no release pause is open
+                 one `owed:` line per UNSETTLED obligation — one per path:
+                 its time is the first owed record's, what it owes, whether
+                 the run stops for it and why are the latest record's, and
+                 a `settled` record takes it off (the ONE fold, owed_fold,
+                 which the watcher's verdict and the `lanes` reader use
+                 too). <what holds it now> is an open pause of this run and
+                 its key (one that names the path, else a release pause of
+                 the stage whose key the latest record carries), an
+                 operator's hold, a run it waits on, or `nothing`. Then one
+                 line per open pause of a release key class that belongs to
+                 no obligation (a parked merge among them); with neither
+                 kind, the `none` line. An input that could not be read, or
+                 a line that may be an owed record and cannot be read as
+                 one, adds `decisions: owed: not complete — <why> — this
+                 list is not `none` until the operator reconciles that
+                 input, and no grant's end is taken from it`; the `none`
+                 line is never printed beside one. A run the obligation
+                 waits on is read NOW, from that run's own logs on this
+                 base: `held by: run <iso>` while its claim is open or
+                 started; once it no longer holds the lane the line reads
+                 `held by: nothing · waited on: run <iso>, which no longer
+                 holds the lane`)
+    lanes --base </abs/base> [--iso <this run's iso-id>] [path=<lane>]
+    lanes claim|start --base </abs/base> --iso <this run's iso-id>
+                 --log </abs/log-root>/stage-<N>-probe.log --epoch <id>
+                 path=.github/workflows/<file> away=<n> away_check=<hash>
+                 (v53.0 — plan-loop-park-and-coordinate Decisions 1, 2, 10:
+                 the production LANES of a base, read across its runs. A
+                 lane is one production path, spelled as its workflow
+                 file's repository-relative path. READ-ONLY but for the two
+                 verbs, which write only the CALLER's own records — nothing
+                 is ever written into another run's folder, and a lapse is
+                 a verdict, never a record.
+                 THE READ lists every run that has a log folder of its own
+                 (a journal; a `branch` | `none` run has none and takes no
+                 claim), reads each run's lane records through that run's
+                 log root, and prints
+                   lanes: base=<base> runs=<n> claims=<c> waiting=<w> unknown=<u>
+                   lane: path=<p> run=<iso>[ self=yes] claim=<open|started|lapsed> since=<ts> age_min=<n>[ lapse="<why>"] reading=<working|stuck|unknown>[ why="<why>"]
+                   lane: path=<p> run=<iso>[ self=yes] waiting on=<iso|a release in flight> since=<ts> waited_min=<n>
+                   lane: path=* run=<iso> claim=unknown why="<why>"
+                   lanes: none — no run on this base holds or waits on a lane
+                 v54.0 (Decision 11): where a run of the base holds a CARRY
+                 record (key class `carry` — one run's merged work shipped
+                 by another run's release), these follow; with none, nothing
+                 does, and the text above keeps its bytes:
+                   asks: asked=<a> unanswered=<u> for-you=<n|->
+                   ask: path=<p> ask=<id> from=<iso>[ self=yes] to=<iso>[ self=yes] commits=<n>:<sha,…> since=<ts> asked_min=<n> state=<current|renewed|unknown> owner=<working|stuck|unknown|absent>[ owner_why="…"] answer=<none|confirmed|declined|unknown>…
+                   answer: path=<p> run=<iso>[ self=yes] to=<iso> ask=<id> choice=<confirmed|declined> at=<ts> answers=none why="…"
+                   carrying: path=<p> run=<iso>[ self=yes] of=<iso> ask=<id> commits=<n>:<sha,…> at=<ts>
+                   ask: path=* run=<iso> asks=unknown why="<why>"
+                 One `ask:` line per ask ID. An answer is tied to an ask by
+                 that id alone, never by its time; the answer shown is the
+                 OWNER's LATEST record under the id, which is the one that
+                 controls (line order in a log, the writer's seq= across
+                 logs) — but ANY decline under the id controls whatever
+                 follows it: a decline is final for its ask, and the line
+                 shows the LATEST decline's time and reason (Round 49). An ask that a
+                 later ask of the same run to the same run on the path has
+                 replaced reads `renewed`, and an answer to it answers
+                 nothing; asks are placed by each id's FIRST record, so
+                 the same ask written again moves nothing. On `confirmed` the line
+                 carries what Decision 11's point 3 reads at use — at=,
+                 age_s=, the grant number, check value and pre-approval
+                 reading ON the confirmation (conf_away= conf_check=
+                 conf_allows= conf_allowed=) beside those of the owner's
+                 grant AS IT NOW STANDS (now_grant= now_away= now_check=
+                 now_allows= now_allowed=) — and use=<clean|void>, with
+                 every reason in void="…": the ask not current, a commit
+                 asked and not named, older than 10 minutes, the grant not
+                 bound as the owner's own `away check` reads it (its
+                 departure file missing or changed reads
+                 now_grant=departure-mismatch — Round 49), replaced or
+                 without `production` in scope, the
+                 pre-approvals changed, an open stop, hold or park of the
+                 owner that bears on the path, its `prod-hold` reading
+                 firing or unknown, the owner itself reading `unknown` or
+                 `stuck`, or any of these not readable. ONLY
+                 use=clean admits; what it does not read is the owner's
+                 departure file's item 7, the asking composer's own read.
+                 An answer no ask can be tied to prints `answers=none`. With
+                 --iso, an ask addressed to that run carries ` self=yes`
+                 after to=, whatever the run's own lane state (waiting on a
+                 claim, or parked, it still answers).
+                 A run's claim on a path is its LATEST lane record for it:
+                 `claimed` is a claim; it is `started` once a
+                 `deploy-production` choice=start for that path follows it,
+                 and ends with that step's outcome (done | failed) or a
+                 `released` or `carried` record. A claim with NO start is
+                 `lapsed` — it stops holding other runs — when 20 minutes
+                 have passed since it, or when its run's build has closed
+                 and its grant is no longer bound; a started claim never
+                 lapses by time. A run whose journal or stage logs cannot
+                 be read, or whose logs hold a line that may be a lane
+                 record, is `unknown` and holds EVERY path. A run's
+                 reading: `stuck` — an open stop it does not continue past,
+                 a release it must stop for (an unsettled owed record
+                 marked stops=yes), an open park on this path, a closed
+                 build with no bound grant, or — its build still open — no
+                 live leg and no advancement for 15 minutes; `unknown` —
+                 any of those cannot be read (handled as stuck); `working`
+                 — none of these (a closed build with its grant still
+                 bound is working).
+                 `lanes claim` — under ONE exclusive lock on
+                 `<base>/.cursor/loops/lanes.lock` (a file that holds no
+                 data) — reads every run's claim on the path and, before it
+                 lets the lock go, writes this run's record through the
+                 writer's own rules: `claimed` when no other run holds an
+                 open, started or unknown claim, `waiting` with
+                 foreign_run= when one does. It prints
+                   lanes: path=<p> verdict=claimed …
+                   lanes: path=<p> verdict=waiting on=<iso> claim=<…> reading=<…> why="…" waiting_since=<ts> waited_min=<n> act=<wait|park>
+                 act=park when the run waited on is not `working`, or 60
+                 minutes have passed since this close's FIRST waiting
+                 record for the path (never restarted). The order of claims
+                 is the order of the lock: no timestamp decides it. A
+                 repeat that changes nothing writes nothing — an open claim
+                 is not renewed.
+                 `lanes start` — under the same lock — answers only while
+                 this run's own claim is open and has not lapsed, and then
+                 itself writes the step's `deploy-production` choice=start
+                 record (the caller's other key=value tokens ride it; a
+                 gate-disposition where a pause is open under that key)
+                 before it lets the lock go: the claim's last check and the
+                 start are ONE transition. `lane-claim-lapsed`,
+                 `lane-not-claimed` and `lane-already-started` refuse and
+                 write nothing. So do (peer round 11) `lane-held-elsewhere`
+                 — another run holds the path with an open, started or
+                 unreadable claim, whatever the caller's own claim reads
+                 (a clock set back never revives a lapsed claim; `lanes
+                 claim` then answers `waiting`, and answers `already
+                 holds` only for a release that has started or a claim no
+                 other run contests) — and `lane-start-behind-park` — a
+                 production park of this run is open for another path of
+                 the stage, or for this path under another stage's key:
+                 the start never answers that pause; the path is recorded
+                 as owed. Where that reading of the run's pauses cannot
+                 be made whole — a log that does not read, a damaged or
+                 unterminated production pause line or answer — the start
+                 is refused `lane-park-unreadable` (peer round 12). ONE
+                 refusal comes AFTER the start is written (Step HA, peer
+                 round 30): the verb reads the run's stage logs again
+                 after its append, under the locks it still holds, and a
+                 coordination line that was not in its first read and
+                 does not provably follow the start — a second writer's
+                 pause, appended with no number after it waited out the
+                 run's lock — refuses `lane-start-overtaken`: no
+                 `started` is printed and nothing is dispatched. The
+                 refusal names the place of EVERY such line, derives
+                 nothing from them, and prints ONE recovery (peer round
+                 31): the start's `failed` outcome (the verb writes
+                 none), the claim's `released` record, the path's owed
+                 record `stops=yes` (Phase 5, round 32) and the step's
+                 STOPPING park naming those places — no retry is
+                 offered. It says the start is on the log only where its
+                 read after the append found it there.
+                 And `lanes start` is refused, with nothing written,
+                 where the run's own folder lock reads `none`
+                 (`lane-run-lock-none`): the step parks. A
+                 started claim ends on the outcome of ITS start — the one
+                 the writer bound to it (answers=), or, for an outcome
+                 with no binding, the earliest start of its run key, key,
+                 grant number, grant hash and path with none; an earlier
+                 attempt's late outcome never ends a later attempt's
+                 start (peer round 13) — and a run whose log folder is gone while
+                 its policy log holds a grant, or that has a damaged line
+                 and a production start with no outcome, is `unknown`. A
+                 run's lane records are folded in line order within a log
+                 and by the writer's seq= across logs; records that cannot
+                 be ordered read as the holding case. `lanes start` judges
+                 the claim and the park from ONE read of the caller's
+                 logs, the census's own. Both
+                 verbs are the composer's, need --log
+                 in this run's own log folder (`lane-not-own-log`), refuse
+                 while this run's own lane state cannot be read
+                 (`lane-own-unknown`), wait a bounded 30 seconds for the
+                 lock (`lane-lock-busy`: ask again), and refuse where the
+                 lock file cannot be opened or locked as a plain file
+                 (`lane-lock-unusable`) or the host has no file lock
+                 (`lane-no-lock`) — the step then parks, as an unbound
+                 step did before v53.0. Exit 0 on a verdict; 2 on a refusal;
+                 3 when the base's loops directory cannot be listed)
+    prod-hold --log-root </abs run log folder>
+                 (v53.0 — Decision 7: READ-ONLY. How many of the run's
+                 records fire condition (a) or (b) of the Production hold:
+                   prod-hold: run=<iso> grant=<n> fires=<count>
+                   - <ts> · <run> · <key>[ · choice=<c>][ · rec=<r>] · severity=<s> · regression=<r> · touched=<t> · <whose decision> · fires <(a) | (b) | (a) and (b) | (missing regression=[ and touched=]) | (missing touched=)> (<log>:<line>)
+                   prod-hold: reads conditions (a) and (b) of the Production hold alone — …
+                 or `prod-hold: run=<iso> fires=unknown — <why>`. Read under
+                 the run's BOUND grant: every finding-route disposition that
+                 left its finding unfixed — the run's own decision (this
+                 grant's away pair) and the operator's own answer to a
+                 pause while the grant was bound (a gate-disposition with
+                 no pair, written inside the grant's window); what
+                 gates=executor disposes by itself (an auto-disposition
+                 with no pair) is not read. Per finding key every such
+                 record that no other provably follows is read (line order
+                 in a log, the writer's seq= across logs), the key
+                 fires where any of them does, and one whose words read as
+                 a fix clears it only where it is the one latest. (a) fires on a verified severity of HIGH or CRIT with
+                 touched=run; (b) on regression=yes at MED or above. The
+                 verified severity is verified=, else severity= — never
+                 the class in the finding ID, the reviewer's label; with
+                 neither it is not known and reads HIGH. A record that
+                 lacks regression= or touched= — every record written
+                 before v53.0 — FIRES, whatever its severity (Decision 7
+                 and M13 as written; peer round 11), and a disposition
+                 word that is not one of the documented fixing words
+                 counts as leaving the finding unfixed. v54.0: a record
+                 under this grant's NUMBER and another check value (a
+                 mis-copied away_check=) that leaves its finding unfixed
+                 FIRES too — `fires (away_check=<x> is not grant <n>'s
+                 check value)` — until a later record of the key under
+                 the right pair decides; one whose words read as a fix is
+                 passed over, and clears nothing. No bound grant, an
+                 unreadable log, or a line that may be a finding's
+                 disposition make the reading `unknown`. ONLY fires=0
+                 clears (a) and (b); the hold's other two conditions stay
+                 the composer's reading. Exit 0 when the folder was read; 2
+                 on a usage refusal; 3 when it cannot be listed)
+    inputs --base </abs/base> --tip <commit> [workflow=<file>.yml …]
+                 (v54.0 — Decision 13: READ-ONLY. Where each production
+                 workflow's INPUTS — the paths its build reads — come from,
+                 at ONE commit of the fetched base:
+                   inputs: base=<base> tip=<40-hex> list=<read|absent|unreadable|malformed> entries=<n>
+                   input: workflow=.github/workflows/<file> source=<filters|list|every-path>[ filters=<paths[,paths-ignore]>][ patterns=<n>][ why="…"]
+                   pattern: workflow=.github/workflows/<file> pattern='<p>' matches=<n|unread>
+                   warning: <text>
+                 `filters` — the workflow's push trigger carries path
+                 filters this read can see; `list` — this read can see
+                 that it carries NONE, and the build list,
+                 `.cursor/loop-release-inputs.md`, holds an entry for it;
+                 else `every-path`, as before v54.0 — the workflow has no
+                 path filter and no entry, or its push trigger is in a
+                 form this read does not match whole (a doubt reads every
+                 path, entry or not: Round 52). The list is one bullet
+                 per workflow — `<file>.yml`: `<pattern>` [`<pattern>` …] —
+                 at the left margin; ONE parser reads it (build_list_parse),
+                 and a list it cannot read whole is not used at all. It
+                 is plain text, read only where EVERY line is one of four
+                 shapes (Round 78, Decision 13's clause): a blank line; an
+                 entry at the left margin; a comment at the left margin — a
+                 line that begins with `#` or `>`, a bullet or a numbered
+                 item whose text does not begin with a backtick, or prose
+                 that begins with a letter, a digit, one of ( [ " ' * _ or
+                 one or two backticks; or a line inside a fenced block that
+                 opens at the left margin, any line but an entry-shaped
+                 one. And after an entry ONLY a blank line or another
+                 entry may follow (Round 81): all of an entry's patterns
+                 stand on its one line, and a comment or a fenced block
+                 needs a blank line between it and the entry above it.
+                 Malformed, the line named: any other line — one that
+                 begins with white space, `<`, `|`, a rule of dashes
+                 however it is spaced; a numbered item whose text begins
+                 with a backtick; a line directly under an entry that is
+                 neither blank nor another entry; an
+                 entry that is not whole, or whose text stands five or more
+                 columns after its marker; a workflow named twice; a
+                 control character other than a tab or a line end, or one
+                 of the unusual line separators. A list or a workflow whose path holds a
+                 symbolic link or a submodule pointer is not read as the
+                 file: the list reads unreadable, the workflow every path.
+                 A workflow's trigger is read only where the file's root
+                 is a block mapping at the left margin. Everything is read from git objects at --tip,
+                 which is REQUIRED: never a worktree's files. workflow= may
+                 repeat; with none, every workflow the list names. Warnings:
+                 a list that is unreadable or malformed; an entry whose
+                 workflow has filters (the filters win); a trigger this read
+                 cannot evaluate (every path; its entry not used); a branch
+                 filter beside the filters; a workflow or entry with no file
+                 at the tip; a pattern that matches no tracked file, or that
+                 this read cannot evaluate (one holding a backslash:
+                 matches=unread). The inputs answer one question only — does a
+                 change touch the app — and never what a merge fires. Exit 0
+                 whenever the tip was read: nothing is refused for the
+                 list's state; 2 on a usage refusal; 3 when git cannot read
+                 the tip — nothing is printed then)
     (v46.0: `run-bounded` is REFUSED here — the bounded runner is `python3 scripts/loop-run-bounded.py`)
 
   emit TYPE tokens: MONITOR CONSUME CLASSIFY ADOPT KILL_DUP SENTINEL_ARMED
@@ -465,7 +1047,7 @@ REFUSALS BY DESIGN (each closes a run-5 finding class):
   - `emit OWNERSHIP:escape-check` — digests are COMPUTED by the escape-check
     subcommand; a hand-supplied digest is F-04's exact bug class.
   - IDENTITY without session= (F-01); ROLE:start without phase= or carrying
-    profile_dir= (F-07 + STICKY:51's prohibition); commit sha= (F-23);
+    profile_dir= (F-07 + STICKY §3's prohibition); commit sha= (F-23);
     unknown subtypes `gate-decision`/`phase-close` (F-20/F-24); unknown types
     (`PHASE:` — the F-03 class; F-03's original token `SENTINEL_FIRE:` was
     ADMITTED at v32 TB.3, so the refusal is re-pinned on a still-unadmitted
@@ -494,8 +1076,182 @@ oracle admitted the delta shapes and its fixture suite asserts
 V_oracle == V_effective — the block is byte-equal to --emit-vocab output, so
 helper and oracle can never validate from diverging vocabularies.
 
+THE SETTINGS LINE (v50.0, plan-loop-skill-size-group-3 D15 — `config check`
+and `config keys`). The plan's `Loop config:` line is defined in prose by ONE
+paragraph of the execute-loop skill: the `Loop config:` bullet, the last
+bullet of references/s24-visibility-resume-config.md (base SKILL.md line 755).
+This helper is the single validation owner of that line: LOOP_CONFIG_KEYS is
+the key table, LOOP_CONFIG_RULES the rule census, LOOP_CONFIG_NOT_CHECKED the
+clauses read and left to another owner. The prose stays the statement of what
+each key MEANS; the tables say what a reader DOES with a line. What the
+bullet says is what the code does, key by key, and no value is invented.
+
+  THE RULE CENSUS — the bullet read clause by clause, 2026-11-17, at v49.0.
+  Every conditional clause has one id below, in one of four lists; the tables
+  carry the same ids and `config keys` prints them. A context is `spawn`
+  (checked at every spawn and resume) or `wizard` (set-up and the reuse path);
+  an outcome is `refused` (exit 2), `warn` (a recoverable finding: the setting
+  reads its named default or is not read, exit 0), `unresolved` (the setting
+  has no value: exit 4 at a spawn, listed with exit 0 for the wizard),
+  `conflict` (a combination the text makes a must-pause: exit 4) or `silent`
+  (the rule is not applied in that context).
+
+  The line (the bullet: "ONE `Loop config:` line", "overwrite any existing
+  line, never add a second", "only a line with NO parseable groups is treated
+  as absent"):
+    L1  no candidate line under the heading                        refused
+    L2  more than one candidate — the line is never doubled        refused
+    L3  the one candidate holds no key=value group                 refused
+
+  The tokens ("parsers read the key-groups they RECOGNIZE and ignore unknown
+  ones"; the last two are not in the text — a reader must still do one thing
+  with a key given twice, and nothing is chosen between two values):
+    T1  an unknown key, or a known key where its group has none    warn
+    T2  a group that is not key=value tokens — ignored             warn
+    T3  a key given more than once with ONE value                  warn
+    T4  a key given more than once with DIFFERENT values           unresolved
+
+  The key classes (LOOP_CONFIG_KEYS — one row per key; a role group's own
+  keys are dotted). For an ABSENT key: `default:<v>` — the text names the
+  value, printed with a warn; `ask` — no value, unresolved; `optional` — the
+  text says absence means off or today's behaviour: nothing is printed and
+  nothing is warned. For a value that DOES NOT PARSE: `default:<v>`; `ask`;
+  `stale` (unresolved — a stored value that does not parse is stale and is
+  asked or derived again); `drop` (not read, with a warn — only where a rule
+  below names the outcome). `ask` covers two readings, both of which leave
+  the setting without a value: the text says the item is asked and never
+  silently resolved (the isolation pair; a claude-p architect's delegate
+  effort — R13), or the text names no value at all for the case (a required
+  group or key with no default — executor, peer, a group's model, architect,
+  cadence, caps, scope, autocommit — and a malformed value of a key whose
+  text speaks of its absence only: peer-max, perms, usage_warn,
+  profile-fallback, and a role group's own optional keys). Read from the
+  text, key by key:
+    gates -> strict, cap-raise -> ask, high-auto -> off      ("absent or
+        malformed keys FAIL CLOSED to strict/ask/off")
+    notify -> all             ("absence or a malformed value = all")
+    monitor-delivery -> auto  ("absence or a malformed value = auto"), where
+        the item applies (R16, R17)
+    delegation -> conservative ("absent or malformed reads conservative"),
+        beside architect=on (R15)
+    router, persist, cloud: absent is optional; any other value reads off
+        ("absence or any other value = off"; "absence or a malformed value =
+        off")
+    isolation, merge: ask     ("absence = the item is ASKED ... never
+        silently resolved")
+    liveness: absent is optional (off); a value that is not a positive
+        integer is stale ("treat a nonpositive or unparseable stored value as
+        stale and re-ask") — D15's known member, held as this class
+    verify: absent is optional; any value but `composer` is stale (the
+        preflight probe derives it again each run)
+    peer-seat: absent is optional (the composer seat); any other value is
+        R04's
+    peer-max, perms, usage_warn, profile-fallback, a group's effort, profile
+        and profile_dir, the delegate's subagent_type and agent_loc: absent
+        is optional
+
+  The cross-key rules (LOOP_CONFIG_RULES):                    spawn / wizard
+    R01 gates=executor needs high-auto=on — "an explicit `executor` beside
+        `off` is the preflight `config-conflict` MUST-PAUSE"; high-auto is
+        read as the line gives it, an absent or malformed one as `off` —
+        but on the reuse path an ABSENT one is R02's: it is asked, and no
+        conflict is reported until it has an answer
+                                                           conflict / conflict
+    R02 gates, cap-raise, high-auto absent on the reuse path — "absence means
+        the item is ASKED ... never silently resolved" (at a spawn the class
+        default stands)                                    silent / unresolved
+    R03 peer-max beside a cap-raise that is not `executor` — "never written,
+        read, or displayed"; "STALE-STRIPPED on reuse"         warn / warn
+    R04 peer-seat with any value but `executor`, or beside an executor
+        backend outside the in-executor peer-spawn route set (cursor-subagent,
+        live-session, claude-p — never codex) — "normalizes to the composer
+        seat ... the item re-confirmed on the reuse path only when it was
+        stored"                                              warn / unresolved
+    R05 merge=auto without isolation=worktree and autocommit=on — "`merge=auto`
+        is legal ONLY with `isolation=worktree` AND `autocommit=on`": no
+        reader has a value for it, and the answer is never rewritten to
+        `off`. The reuse path asks the item again ("RE-ASK the item on ... an
+        incompatible stored combination"); a spawn stops on it — the text
+        gives merge no mid-run exemption (persist has one, in words: R06). A
+        partner key with no value of its own leaves merge=auto not shown
+        legal, so unresolved beside it            unresolved / unresolved
+    R06 persist=on without isolation=worktree|branch and autocommit=on —
+        "RE-ASKED on any incompatible or ambiguous stored combination ...
+        NEVER silently normalized away (a mid-run resume reads the line
+        as-is)"                                            silent / unresolved
+    R07 perms beside an executor backend with no bypass rendering (any but
+        claude-p, codex) — "STALE and is normalized out"       warn / warn
+    R08 profile-fallback beside an executor that is not claude-p — "claude -p
+        executor/architect runs only"                          warn / warn
+    R09 router=on with a claude-p executor or peer group that carries no
+        profile_dir — "under `on` EVERY claude -p role group carries
+        profile_dir"; checked on the two groups the wrapper spawns (the
+        delegate carries no profile key; an advisor is not routed and a
+        native one stores no profile key)             unresolved / unresolved
+    R10 router absent on the reuse path — "an absent key is asked"
+                                                           silent / unresolved
+    R11 architect=on with no delegate group — "a `delegate=` group is
+        present"                                      unresolved / unresolved
+    R12 profile or profile_dir on the delegate group — "it carries no
+        profile key": ignored                                  warn / warn
+    R13 architect=on, a claude-p executor, and a delegate group with no
+        effort — "an ABSENT `effort=` marks a pre-v43.0 line and is the ONE
+        case the reuse path asks"; "effort has no safe default"
+                                                      unresolved / unresolved
+    R14 the same run with no subagent_type or no agent_loc on the delegate
+        group — "ALSO carries subagent_type + agent_loc", which reuse and
+        resume re-verify against                      unresolved / unresolved
+    R15 delegation absent beside architect=on reads `conservative`; beside
+        any other architect value an absent delegation is not a setting of
+        the run ("an `architect=off` run writes none")          warn / warn
+    R16 monitor-delivery beside an executor that is not a composer-owned CLI
+        (any but claude-p, codex) — "an inapplicable run persists none and a
+        stored key there is STALE-STRIPPED": a stored key is not read, an
+        absent one is nothing                                   warn / warn
+    R17 monitor-delivery beside cloud=on — "`cloud=on` persists none": a
+        stored key is not read, an absent one is nothing        warn / warn
+    R18 monitor-delivery absent or malformed on the reuse path, where it
+        applies — "ABSENCE means the item is ASKED" (at a spawn the class
+        default stands)                                    silent / unresolved
+
+  Read and not checked (LOOP_CONFIG_NOT_CHECKED — a clause the line alone
+  cannot decide, or one that states no reader outcome; each has an owner):
+    N01 every mid-run rewrite is recorded (`config-change`, in its order) —
+        a rule about records and acts; the Resume contract's cross-check.
+    N02 the line against the forward `ROLE: start` records, and against the
+        policy log — needs the logs; the Resume contract and `attest-check`.
+    N03 what an older parser keeps or drops (the delegate's `effort=`,
+        `delegation=`, `router=`, `perms=`, `advisor=`) — other readers.
+    N04 `profile=default` is stored with no profile_dir — the writer's
+        shape; a line holding both is read as stored (R09 owns router=on).
+    N05 the advisor's mechanism, and with it "effort=/profile= are
+        Mechanism-C-only" — the mechanism is derived at spawn time from the
+        advised backend, the advisor row and a native-support probe, and is
+        never stored: no line is decidably a native row. Optional advisor.
+    N06 a claude-p architect's delegate `model=` is a full model ID and the
+        definition file agrees with the recorded selector, location, tier
+        and effort pin — needs the definition file. Preflight step 5.
+    N07 a stored `router=on` against `--version` and the host; stored
+        `isolation=`/`merge=` against the run's registry and the base
+        checkout; `cloud=on` "like any stored item" — need the host, git
+        and the registry. The wizard's reuse path; Preflight step 15.
+    N08 `persist=on` honoured at the close only while compatible — the
+        close's own check, at the close (on the reuse path: R06).
+    N09 the "written ONLY when ..." clauses (peer-seat, peer-max,
+        profile-fallback, router, persist, usage_warn, liveness, cloud,
+        monitor-delivery, verify, delegation; the policy key set written
+        together) — the writer's side. Where the text gives a reader an
+        outcome for a key that should not be there it is a rule above; where
+        it gives none the key is read as stored.
+    N10 what a key's value then does (`notify=` rendered as LOOP_NOTIFY,
+        `monitor-delivery=` consumed by Preflight step 10, `caps=` never
+        rewritten by a raise, `high-auto` inert under `strict`, the
+        `profile-fallback` counter, `verify` superseded by a fresh probe) —
+        consumers, not the line.
+
 Exit codes: 0 = emitted; 2 = refused (nothing written); 3 = environment
-failure (unwritable log, git absent for --repo derivation).
+failure (unwritable log, git absent for --repo derivation); 4 = `config
+check` only — a conflict, or under `--context spawn` an unresolved setting.
 """
 
 import datetime
@@ -1604,7 +2360,9 @@ def parse_argv(argv):
                    "--grant", "--away-check",
                    # v47.0 (T1.4 / D7, D9): the read-only `records-delta`
                    # subcommand's seven flags — accepted by it alone
-                   "--worktree", "--base-ref", "--tip", "--range", "--alphabet", "--also", "--departure"}
+                   "--worktree", "--base-ref", "--tip", "--range", "--alphabet", "--also", "--departure",
+                   # v50.0 (D15): `config check`'s one flag of its own (--plan is reused)
+                   "--context"}
     allow_paths = []  # v33.0 D4: --allow-path <root>:<repo-relative>, repeatable (list, like --root)
     # v46.4 (D2): `--help` / `-h` at ANY token position prints the usage and
     # exits 0 — read here, before every refusal this parse or main() raises for
@@ -1660,8 +2418,10 @@ def parse_argv(argv):
             refuse("unknown flag %s" % tok, usage_hint())
         elif sub is None:
             sub = tok
-        elif sub in ("emit", "away") and etype is None and "=" not in tok:
-            # the TYPE rides `emit <TYPE>`; v34.0: the VERB rides `away <verb>`
+        elif sub in ("emit", "away", "config", "lanes") and etype is None and "=" not in tok:
+            # the TYPE rides `emit <TYPE>`; v34.0: the VERB rides `away <verb>`;
+            # v50.0 (D15): and `config <verb>`; v53.0: and `lanes <claim|start>`
+            # (the `lanes` read takes none)
             etype = tok
         elif "=" in tok:
             k, v = tok.split("=", 1)
@@ -2145,6 +2905,184 @@ PREAPPROVAL_GRANT_CLASSES = ("records-merge", "pr-fix-cycles", "ci-advisory-fix"
 PREAPPROVAL_CHOICES = ("allowed", "cleared")
 PREAPPROVAL_DEFAULT_LIMIT = 3     # a bare pr-fix-cycles (grant entry or record) — the effective limit
 PREAPPROVAL_PATH_RE = re.compile(r"\A[A-Za-z0-9._-]+\Z")
+# v52.0 (plan-loop-decide-in-place T1.1–T1.5 / Decisions 3, 4, 5, 8, 10, 11):
+# the word lists of the keys this release adds to the record grammar — ONE
+# owner each, here, as PREAPPROVAL_CLASSES is: helper-owned free lists, outside
+# the oracle-generated vocabulary (no enum, no subtype, no schema bump).
+# EVERY rule on these keys is the WRITER's — `emit` applies them through
+# writer_only_refusal, after validate_record and the away-start refusals, and
+# no validator the readers share names one of these keys (the smoke_by=
+# precedent, v46.4 D10):
+# a record written before this release, which carries none of them, reads
+# exactly as it did, and to an older helper the keys are ordinary extras.
+#   stop=   on OWNERSHIP:must-pause — the pause's KIND, REQUIRED. Table order
+#           is precedence: where two kinds fit, the earlier one is written.
+#   undo=   beside stop=undo only — which of the five costly-to-undo kinds.
+#   why=    on a finding's disposition record that carries reach=rare — why a
+#           rare finding at MED or below is being fixed, or `none` on a note.
+#   basis=  on a cap-raise=+1 record — what the raise rests on.
+#   alt=    on an away decision record — what was NOT chosen (`none` where
+#           there was no real alternative); the `decisions` reader's key.
+PAUSE_KINDS = ("crit", "scope", "irreversible", "usage", "reserved", "release", "task", "smoke", "undo", "blocked",
+               "word", "gate")
+PAUSE_KIND_MEANINGS = (
+    ("crit", "stop 1 — a verified CRIT"),
+    ("scope", "stop 2 — a scope expansion that is CRIT or production-impacting"),
+    ("irreversible", "stop 3 — an irreversible production data change"),
+    ("usage", "stop 4 — usage or auth exhaustion nothing resolves"),
+    ("reserved", "an always-the-operator's item, or a preflight config-conflict"),
+    ("release", "a release act that parks — a hold, the production hold, a failed, unbound or foreign step, spent fix cycles, a departure or permission park"),
+    ("task", "an [operator] task the run may not take, or a planned stop the operator kept"),
+    ("smoke", "the live smoke waits for the operator"),
+    ("undo", "a costly-to-undo choice — with undo=<kind>"),
+    ("blocked", "the run's own machinery or evidence cannot carry on"),
+    ("word", "the operator's own instruction — the stop command, a user stop, a decision given before it was asked"),
+    ("gate", "what the run's gates= or cap-raise= mode pauses for when no grant decides it"),
+)
+UNDO_KINDS = ("shape", "outside", "money", "security", "loss")
+RARE_FIX_REASONS = ("money", "security", "outside", "loss", "regression", "cover")
+RARE_NOTE_WORD = "none"            # why=none — the rare finding is a one-line note, not a fix
+RAISE_BASES = ("high", "crit", "normal-use", "consequence")
+ALT_NONE = "none"                  # alt=none — no real alternative; the decisions reader passes over it
+# The classes on which rec= and the away pair ride for a reason OTHER than a
+# decision the run took in the operator's place (Decision 5's exceptions,
+# taken from the classes the helper already tells apart): a release act
+# (AWAY_RELEASE_CLASSES — defined below, joined at use), a pre-approval, a set
+# refresh or re-baseline, a foreign clear or coordinated wait. A hold is a
+# subtype of its own and the operator's own answer carries no away pair, so
+# neither can be an away decision record in the first place.
+AWAY_DECISION_EXEMPT_CLASSES = ("pre-approval", "set-refresh", "foreign-merge")
+# Decision 10's record of a production step re-bound to a moved base tip —
+# a key class of its own beside the foreign clear, OUTSIDE AWAY_RELEASE_CLASSES
+# (a release-class record written after the latest CI verdict would void it).
+REBIND_CLASS = "rebind"
+REBIND_CHOICE = "rebound"
+REBIND_REC = "composer:rebind"
+# v53.0 (plan-loop-park-and-coordinate T1.1–T1.5 / Decisions 1, 2, 4, 6, 7, 10):
+# the word lists and numbers of what this release adds to the record grammar —
+# ONE owner each, here, as the v52.0 lists above are: helper-owned, outside the
+# oracle-generated vocabulary (no enum, no subtype, no schema bump). EVERY rule
+# on them is the WRITER's (`emit`, and the two `lanes` verbs, through
+# writer_only_refusal); no validator the readers share names one, so a record
+# written before v53.0 reads exactly as it did and an older helper reads the
+# new keys and key classes as extras.
+#   key class `lane`  — OWNERSHIP:auto-disposition `key=<runkey>-lane`: a run's
+#           claim on ONE production path (a dispatched workflow that cannot tag
+#           its release run), its wait behind another run's, its release, or
+#           its work carried by another run's deployment (Decision 1).
+#   key class `owed`  — OWNERSHIP:auto-disposition `key=<runkey>-owed`: the ONE
+#           obligation a path has — a release the run still owes — restated in
+#           full whenever it changes, and its settlement (Decision 6).
+#   continues=yes     — on OWNERSHIP:must-pause: a release park the run carries
+#           on past (Decision 4).
+#   regression= / touched= — on a finding's disposition that leaves the finding
+#           unfixed: is it a verified regression, and whose code is it in
+#           (Decision 7; the `prod-hold` reader's two keys).
+# Both key classes sit OUTSIDE AWAY_RELEASE_CLASSES — neither voids a CI
+# verdict — and outside the alt= rule (AWAY_COORD_CLASSES, joined at use in
+# away_decision_record; AWAY_DECISION_EXEMPT_CLASSES keeps its three words).
+LANE_CLASS = "lane"
+LANE_REC = "composer:lane"
+LANE_CHOICES = ("claimed", "waiting", "released", "carried")
+# A lane is matched ACROSS runs by path=, so it has ONE spelling: the workflow
+# file's repository-relative path (a lane exists only for a dispatched
+# workflow, and a workflow file lives nowhere else).
+# Peer round 11 (PR-MED-1103): any file name a repository may hold — a space among them — still has ONE spelling: a
+# direct child of .github/workflows/ ending .yml | .yaml, no `/`, no control character, quote or backslash in its name.
+LANE_PATH_RE = re.compile(r"\A\.github/workflows/[^/\x00-\x1f\x7f\"\\]+\.ya?ml\Z")
+LANE_STAGING_WORDS = ("passed", "not-passed")   # staging= on a `carried` record: had this run's own checklist passed on that work
+LANE_LAPSE_S = 20 * 60          # Decision 1 (6): a claim with no start stops holding other runs after 20 minutes
+LANE_WAIT_BOUND_S = 60 * 60     # Decision 2: a wait on another run parks at 60 minutes, counted from the close's first `waiting`
+LANE_STALL_S = 15 * 60          # Decision 2: no live leg and no advancement for 15 minutes — the watcher's default stall window, fixed here
+LANE_LOCK_NAME = "lanes.lock"   # `<base>/.cursor/loops/lanes.lock`: holds no data and belongs to no run (Critical Constraint 2)
+LANE_LOCK_WAIT_S = 30.0         # a verb's bounded wait for the lock (the seat gate's own bound)
+LANE_VERBS = ("claim", "start")
+OWED_CLASS = "owed"
+OWED_REC = "composer:owed"
+OWED_CHOICES = ("owed", "settled")
+OWED_KINDS = ("production", "staging")          # owes= — what delivery means for the path under the grant's scope
+OWED_STOPS = ("yes", "no")                      # stops= — ALWAYS stated on an `owed` record: does the run stop for it
+OWED_CHECK_WORD = "passed"                      # check=passed on a `settled` record of a path that owes production
+CONTINUES_WORD = "yes"
+CONTINUES_CLASSES = ("deploy-production", "deploy-staging", "staging-checklist")
+HOLD_REGRESSION_WORDS = ("yes", "no")
+HOLD_TOUCHED_WORDS = ("run", "other")
+# v54.0 (plan-loop-park-and-coordinate T6.1–T6.4 / Decisions 10–14): the word
+# lists and numbers of what Release 2 adds to the record grammar — ONE owner
+# each, here, as the v53.0 lists above are: helper-owned, outside the
+# oracle-generated vocabulary (no enum, no subtype, no schema bump). EVERY rule
+# on them is the WRITER's (`emit`, through writer_only_refusal); no validator
+# the readers share names one, so a record written before v54.0 reads exactly
+# as it did and an older helper reads the new keys and key classes as extras.
+#   key class `carry` — OWNERSHIP:auto-disposition `key=<runkey>-carry`: one
+#           run's work shipped by another run's release (Decision 11). The
+#           run whose release would carry the work writes `asked` (the writer
+#           mints its ask id, ask=<12-hex>, as it mints a hold's) and, once it
+#           holds the answer, `carrying`; the run that OWNS the work answers
+#           `confirmed` or `declined`, naming the ask it answers. path= is the
+#           lane's ONE spelling (LANE_PATH_RE), commits= the full shas named,
+#           foreign_run= the OTHER run.
+#   four key classes of their own, one choice= word each, for what Decisions
+#   12 and 14 add — so that NO rule is laid on a record of class
+#   staging-checklist, deploy-staging or foreign-merge, whatever its words:
+#     staging-recheck / recheck      a counted re-check of the path's staging
+#                                    checklist on a moved tip (Decision 12) —
+#                                    and ONLY a record that carries one of its
+#                                    two own words (choice=recheck,
+#                                    rec=composer:staging-recheck): the field
+#                                    holds a record under this class name with
+#                                    words of its own (staging_decision_owned)
+#     staging-fix     / next-group   a failed staging item's fix carried as
+#                                    the next group's first task (14, 1)
+#     staging-rerun   / rerun        the ONE re-run of a staging deploy that
+#                                    failed in its own checks and deployed
+#                                    nothing (14, 2)
+#     staging-unseen  / accepted     an item staging cannot show for want of
+#                                    data, accepted on named evidence (14, 3)
+# The carry class sits outside AWAY_RELEASE_CLASSES — it never voids a CI
+# verdict — and outside the alt= rule (AWAY_COORD_CLASSES). The four staging
+# classes are outside AWAY_RELEASE_CLASSES too, and each IS an away decision
+# record: its alt= names what was not chosen (the park), so `decisions` lists it.
+CARRY_CLASS = "carry"
+CARRY_REC = "composer:carry"
+CARRY_CHOICES = ("asked", "confirmed", "declined", "carrying")
+CARRY_ASK_BYTES = 6                 # secrets.token_hex(6) = the 12-hex ask id (HEX12_RE), the hold_id shape
+CARRY_COMMITS_MAX = 64              # how many commits one carry record may name
+CARRY_CONFIRM_MAX_AGE_S = 10 * 60   # Decision 11 (3): a confirmation is no more than 10 minutes old at use
+STAGING_RECHECK_CLASS = "staging-recheck"
+STAGING_RECHECK_MAX = 2             # Decision 12 / M28: at most two re-checks per close and path; a third moved tip parks
+STAGING_FIX_CLASS = "staging-fix"
+STAGING_RERUN_CLASS = "staging-rerun"
+STAGING_RERUN_DEPLOYED_WORD = "nothing"   # deployed=nothing — read from the failed deploy's own record; a doubt parks
+STAGING_UNSEEN_CLASS = "staging-unseen"
+STAGING_UNSEEN_EVIDENCE = ("smoke", "worktree")   # evidence= — the phase's own away live smoke, or an instance served from the run's worktree
+STAGING_DECISION_CLASSES = {       # class: (choice word, rec= word)
+    STAGING_RECHECK_CLASS: ("recheck", "composer:staging-recheck"),
+    STAGING_FIX_CLASS: ("next-group", "composer:staging-fix"),
+    STAGING_RERUN_CLASS: ("rerun", "composer:staging-rerun"),
+    STAGING_UNSEEN_CLASS: ("accepted", "composer:staging-unseen"),
+}
+AWAY_COORD_CLASSES = (LANE_CLASS, OWED_CLASS, CARRY_CLASS)
+# The build list (Decision 13): ONE committed file, read at a commit of the
+# fetched base, never in a worktree; its one parser is build_list_parse.
+BUILD_LIST_PATH = ".cursor/loop-release-inputs.md"
+BUILD_LIST_CAP = 256 * 1024         # a list larger than this is not read: every path, and the read says so
+BUILD_LIST_SOURCES = ("filters", "list", "every-path")
+# What a finding's disposition DID, read from its word (choice=, and on an away
+# decision record the recommendation followed, rec=): the triage vocabulary's
+# stems. A word is read by its hyphen-separated tokens, case folded: UNFIXED
+# when any token starts with an unfixed stem (accept, accept-with-record,
+# defer, deferred, exclude, excluded, retain, keep-as-built, kept-as-built);
+# else FIXED when the whole word is one of the documented fixing words
+# (FINDING_FIX_WORDS: fix, fixed, fix-now, fix-now-if-tied, include-in-plan —
+# the task is appended and built by this run — and their tense variants;
+# never by a stem: `fix-later` and `include-later` are deferrals — peer round
+# 11); else it is NOT KNOWN. The writer lays its rule on the unfixed words
+# alone, so a fix's record gains no requirement; the `prod-hold` reader counts
+# a word it does not know as the stricter case (Critical Constraint 3).
+FINDING_UNFIXED_STEMS = ("accept", "defer", "exclud", "retain", "keep", "kept")
+FINDING_FIX_WORDS = ("fix", "fixed", "fix-now", "fixed-now", "fix-now-if-tied", "include-in-plan", "included-in-plan",
+                     "include-in-the-plan", "included-in-the-plan")
 
 
 def validate_ci_verdict_record(kv):
@@ -2509,6 +3447,15 @@ def validate_record(family, kv, role=None, reader=False):
     OWNERSHIP:smoke-pass without smoke_by= (cmd_emit, directly after this
     call). It stays out of this function so that a paired smoke written
     before v46.4 without the key remains writer-valid to every reader.
+    v52.0 adds FIVE more of the same kind, for the same reason, behind
+    writer_only_refusal (called by cmd_emit alone, after this call): stop= /
+    undo= on a must-pause, alt= on an away decision record, why= beside
+    reach=rare, basis= on a raise, and the re-bind record's evidence. None is
+    owned here: to this function each of those keys is an ordinary extra.
+    v53.0 adds FOUR more behind the same entry: the lane record and the owed
+    record (two key classes), continues= on a must-pause, and regression= /
+    touched= on a finding left unfixed under the grant. None is owned here
+    either: a lane or owed record is an auto-disposition with extra keys.
 
     HISTORICAL CARVE-OUT (reader=True only, the one documented exception):
     leg= on a ROLE record is the whole-file --forward-legs duty — a legacy
@@ -2634,7 +3581,7 @@ def validate_record(family, kv, role=None, reader=False):
                "one of: %s, NOTIFY:<state>, OWNERSHIP:<subtype>" % ", ".join(sorted(EMIT_SPECS)))
     if family == "ROLE:start":
         if "profile_dir" in kv:
-            refuse("profile_dir lives in Loop config:, never as a start key (STICKY:51; observed F-07 adjunct)")
+            refuse("profile_dir lives in Loop config:, never as a start key (STICKY §3; observed F-07 adjunct)")
         if "profile" in kv and kv.get("backend") != "claude-p":
             refuse("profile= is admitted only on backend=claude-p (profile-on-non-claude-p)")
         # v33.0 D3: the per-pass cap keys on an orchestrated peer start —
@@ -2746,7 +3693,9 @@ def emittable_record(line, family, byte_only=False):
     v46.4 (D10): ONE record rule of the writer is outside this predicate, by
     decision — `emit` refuses an away-pair smoke-pass without smoke_by=, and a
     record without it (written before v46.4) still passes here, for every
-    reader."""
+    reader. v52.0: the five rules of writer_only_refusal are outside it the
+    same way — a pause with no stop=, an away decision record with no alt=,
+    a rare finding record with no why= all still pass here."""
     line = line.rstrip("\r\n")
     prefix, _sep, sub = family.partition(":")
     head = prefix + ":"
@@ -2926,7 +3875,1366 @@ def compute_mode(cls, severity):
     return "queued"
 
 
-def cmd_emit(flags, etype, kvs, sink):
+# --- v52.0 (plan-loop-decide-in-place, Phase 1): the WRITER-ONLY rules ---------
+# Every rule this release adds to the record grammar lives in the functions
+# below, and `emit` is their one caller (writer_only_refusal, after
+# validate_record and the away-start refusals — on the emit path for the
+# reason the smoke_by= rule is, v46.4 D10).
+# validate_record, emittable_record and every fold are unchanged: a record
+# that breaks one of these rules — every pause, away decision, rare finding
+# record and raise written before v52.0 among them — stays writer-valid to
+# every reader, and the keys ride an older helper's extras channel. So a rule
+# here can refuse a NEW write, and can never turn an old record invalid.
+# Each function returns None, or (message, EXPECTED line): the message says
+# what to write in the refused record's place (a refusal never strands a
+# legitimate stop — Critical Constraint 11).
+
+def _journal_names_folder(jkv, loops, iso, folder):
+    """Does the parsed journal `jkv` — read from `<loops>/<iso>-isolation` —
+    name this run AND name `folder` (a canonical path) as the run's log root
+    (journal_log_root)? THE one reading of that binding, for the two v52.0
+    readers that trust a log folder's journal: the `stop=gate` refusal
+    (pause_grant_reading) and the decisions list (decisions_text). It reads
+    no file; what it raises is its callers' to handle, each in its own way."""
+    if jkv.get("iso") != iso:
+        return False
+    root, how = journal_log_root(jkv, os.path.join(loops, iso))
+    return how != "unusable" and reason_of(canon_path, root) is None and canon_path(root) == folder
+
+
+def pause_grant_reading(log_path):
+    """Decision 4's ONE reading behind the `stop=gate` refusal: does the
+    helper ITSELF read the use-time check's two answers as passing for the
+    run this pause is being written to — the away grant BOUND (its departure
+    file digesting to the grant's departure=, as `away check` requires for
+    `state=bound`) and the `gates` attestation bound at `executor` (as
+    `attest-check --key gates` reads it)? Returns {iso, grant, policy_log}
+    when BOTH read so, else None.
+    The run is found the way seat_where finds it — from an ABSOLUTE `--log`
+    whose folder is `<loops>/<iso>` — and bound three ways before any log is
+    trusted: a journal `<loops>/<iso>-isolation` that reads, names this iso,
+    and names THIS folder as the run's log root (journal_log_root — the one
+    reading); its `plan=` as the identity both reads are made with (the
+    `--plan` every `away` verb and attest-check take); and the policy log
+    beside it, `<loops>/<iso>-policy.log`. None — the pause is then admitted
+    whatever its kind — wherever any link of that chain is missing or reads
+    otherwise: no `--log`, a relative one, a flat run (its logs sit in the
+    loops root: no folder of its own, no journal), a journal that cannot be
+    read or names another folder, a policy log that is unreadable, absent,
+    ended, malformed or wrong-identity, a departure file that is gone or
+    edited, a gates snapshot that is absent, malformed, of another mode, or
+    revoked. The journal and the policy log are each read through the
+    census's cap (AWAY_CENSUS_CAP): a file larger than it is not read, and
+    gives no reading. The departure file is digested whole, exactly as `away
+    check` digests it (_away_departure_digest — the two must hash the same
+    bytes, or they would disagree about one grant), so that one read has no
+    cap. A refusal never rests on a guess: only a positive reading of both
+    answers refuses."""
+    if not log_path or not os.path.isabs(log_path):
+        return None
+    try:
+        if reason_of(canon_path, log_path) is not None:
+            return None
+        folder = os.path.dirname(canon_path(log_path))
+        loops, iso = os.path.dirname(folder), os.path.basename(folder)
+        if not ISO_ID_RE.match(iso):
+            return None
+        jkv = _rc_parse_kv_lines(_away_read_bytes(os.path.join(loops, iso + "-isolation"), cap=AWAY_CENSUS_CAP)
+                                 .decode("utf-8").splitlines())[0]
+        if not _journal_names_folder(jkv, loops, iso, folder):
+            return None
+        plan = jkv.get("plan") or ""
+        if not plan.strip():
+            return None
+        pol = os.path.join(loops, iso + SEAT_POLICY_LOG_SUFFIX)
+        lines = _away_policy_lines(_away_read_bytes(pol, cap=AWAY_CENSUS_CAP))
+        st = away_state(lines, iso, plan)
+        g = st["open"] if st["state"] == "bound" else None
+        if g is None or _away_departure_digest(folder, g["n"]) != g["kv"]["departure"]:
+            return None
+        astate, info = read_authority(lines, iso, plan, "gates")
+        if astate != "bound" or info.get("value") != "executor":
+            return None
+        return {"iso": iso, "grant": g["n"], "policy_log": pol}
+    except (OSError, ValueError):
+        return None
+
+
+def pause_kind_refusal(kv, log_path):
+    """Decision 4 — the writer's rule on OWNERSHIP:must-pause: `stop=<kind>`
+    from PAUSE_KINDS is REQUIRED; `undo=<kind>` from UNDO_KINDS is required
+    beside `stop=undo` and refused beside any other kind; and `stop=gate` is
+    refused only where pause_grant_reading reads a bound grant and an
+    executor attestation for the run the pause is written to. A pause with a
+    valid kind is never refused for the text of its reason=."""
+    kinds, undos = "|".join(PAUSE_KINDS), "|".join(UNDO_KINDS)
+    expected = ("emit OWNERSHIP:must-pause … key=<gate key> reason=<the routing leg> stop=<%s> [undo=<%s> beside stop=undo] …"
+                % (kinds, undos))
+    meanings = "; ".join("%s — %s" % row for row in PAUSE_KIND_MEANINGS)
+    not_a_kind = ("A design question or a finding's disposition (fix, retain, defer, exclude, include in the plan) is not a kind: "
+                  "under a bound away grant the run decides it and records the decision — an auto-disposition (or the "
+                  "gate-disposition that closes an open pause) with rec=<executor|composer>:<choice> and alt=<what was not chosen> "
+                  "— and does not pause")
+    stop = kv.get("stop")
+    if stop is None:
+        return ("OWNERSHIP:must-pause names its kind: add stop=<kind> (missing-stop; the writer requires it on every pause "
+                "from v52.0, in every gates= mode). The kinds, the earlier one where two fit: %s. %s" % (meanings, not_a_kind),
+                expected)
+    if stop not in PAUSE_KINDS:
+        return ("stop=%s is not a pause kind (bad-stop) — write one of: %s. %s" % (stop[:40], meanings, not_a_kind), expected)
+    undo = kv.get("undo")
+    if stop == "undo":
+        if undo is None:
+            return ("stop=undo names which costly-to-undo kind the choice is: add undo=<%s> (missing-undo) — a stored-data "
+                    "shape, something sent or lodged outside the system, money, security, or permanent data loss" % undos, expected)
+        if undo not in UNDO_KINDS:
+            return ("undo=%s is not a costly-to-undo kind (bad-undo) — write one of %s" % (undo[:40], undos), expected)
+    elif undo is not None:
+        return ("undo= rides stop=undo only, not stop=%s (undo-on-kind) — drop undo=, or write stop=undo if the pause IS a "
+                "costly-to-undo choice (two kinds fit: the earlier row of the table wins)" % stop, expected)
+    # v53.0 (Decision 4): continues=yes — a park the run carries on past. Admitted only on a release park of a key class
+    # the run can build on beside (CONTINUES_CLASSES): never a parked merge, a rollback, or a pause of another kind.
+    cont = kv.get("continues")
+    if cont is not None:
+        _cont_expected = ("emit OWNERSHIP:must-pause … key=<runkey>-<%s> reason=<why the release parks> stop=release continues=%s "
+                          "path='<the production path>' … — or the same pause without continues=, which stops the run"
+                          % ("|".join(CONTINUES_CLASSES), CONTINUES_WORD))
+        if cont != CONTINUES_WORD:
+            return ("continues=%s is not a value (bad-continues) — a park the run carries on past says continues=%s; a pause the "
+                    "run stops for carries no continues= at all" % (cont[:40], CONTINUES_WORD), _cont_expected)
+        if stop != "release" or _away_act_class(kv.get("key")) not in CONTINUES_CLASSES:
+            return ("continues=%s rides a release park the run can build on beside — stop=release with key class %s — not "
+                    "stop=%s key=%s (continues-on-kind): a parked merge, a failure after a production act, one of the four stops "
+                    "and an always-the-operator's item stop the run, as before. Drop continues="
+                    % (CONTINUES_WORD, " | ".join(CONTINUES_CLASSES), stop, kv.get("key", "")[:60]), _cont_expected)
+    if stop == "gate":
+        reading = pause_grant_reading(log_path)
+        if reading is not None:
+            return ("stop=gate is refused for run %s: its policy log %s reads away grant %d BOUND and the gates attestation "
+                    "bound at executor (gate-under-grant) — under that grant the run decides what a gates= or cap-raise= mode "
+                    "would pause for, and does not ask. Decide it by the grant's table and record the decision: an "
+                    "auto-disposition (or the gate-disposition that closes an open pause) with rec=<executor|composer>:<choice>, "
+                    "alt=<what was not chosen> and the away pair. A stop that is still the operator's names its own kind, the "
+                    "earlier one where two fit: %s"
+                    % (reading["iso"], reading["policy_log"], reading["grant"],
+                       "; ".join("%s — %s" % row for row in PAUSE_KIND_MEANINGS if row[0] != "gate")),
+                    "emit OWNERSHIP:auto-disposition … key=<runkey>-<class> choice=<what was done> rec=<executor|composer>:<choice> "
+                    "alt=<what was not chosen|none> away=<n> away_check=<config_hash> detail=\"<why>\" — or the same pause with "
+                    "stop=<%s>" % "|".join(k for k in PAUSE_KINDS if k != "gate"))
+    return None
+
+
+def away_decision_record(st, kv):
+    """Decision 5's predicate — THE away decision record: an auto- or
+    gate-disposition that carries the away pair AND rec=, which is how a
+    decision the run took in the operator's place is recorded, EXCEPT on the
+    classes rec= rides for another reason: a release act
+    (AWAY_RELEASE_CLASSES), a pre-approval, a set refresh or re-baseline, a
+    foreign clear or coordinated wait (AWAY_DECISION_EXEMPT_CLASSES). Every
+    other record of that shape is one — a finding route, a `decision`, an
+    `operator` act, a `grant-add`, a `run-collision`, the record that closes
+    the smoke pause, a cap transition taken under the grant, a re-bound
+    production step: where there was no real alternative it says alt=none."""
+    if st not in ("auto-disposition", "gate-disposition"):
+        return False
+    if "away" not in kv or "away_check" not in kv or "rec" not in kv:
+        return False
+    # v53.0 (Decision 10): a lane record and an owed record carry rec= for their own reason too (AWAY_COORD_CLASSES)
+    return _away_act_class(kv.get("key")) not in AWAY_RELEASE_CLASSES + AWAY_DECISION_EXEMPT_CLASSES + AWAY_COORD_CLASSES
+
+
+def rebind_refusal(st, kv):
+    """Decision 10 — the writer's rule on the record of a production step
+    re-bound to a moved base tip (key class REBIND_CLASS): the away pair;
+    choice=rebound; rec=composer:rebind; staged= (the commit whose staging
+    checklist passed) and tip= (the fetched tip the step now releases), each
+    a full 40-hex sha, never equal; path= (the production path); firing= and
+    machinery= (the two sets compared — the path's firing set and the release
+    machinery); and alt= naming what was not chosen, never `none` — the
+    decisions reader lists it with the park. The comparison itself is the
+    composer's (Release work, Final admission): the helper checks that the
+    record carries its evidence, never the evidence."""
+    if _away_act_class(kv.get("key")) != REBIND_CLASS:
+        return None
+    expected = ("emit OWNERSHIP:auto-disposition … --epoch \"<activation id>\" key=<runkey>-%s choice=%s rec=%s staged=<40-hex> "
+                "tip=<40-hex> path='<production path>' firing='<the firing set compared, whole>' "
+                "machinery='<the release machinery compared, whole>' alt=park away=<n> away_check=<config_hash> "
+                "detail=\"the staged commit and the new tip compared over both sets: no listed path is in either\""
+                % (REBIND_CLASS, REBIND_CHOICE, REBIND_REC))
+    if os.environ.get(SEAT_ENV):
+        # Step H (round 25): the record says a step is carried on, and under a watcher takeover its start is always
+        # refused (takeover-production-start, above in cmd_emit) — so the record is refused first, and no log shows
+        # a step as re-bound that then parked. Its EXPECTED line is the park's shape, never the re-bind recipe: under a
+        # takeover that recipe is exactly what is refused (round 26).
+        return ("a %s record is refused under %s (takeover-rebind) — a watcher takeover never starts a production act, so it "
+                "never re-binds one: write the must-pause that parks the run for a composer the operator can see, stop=blocked"
+                % (REBIND_CLASS, SEAT_ENV),
+                "emit OWNERSHIP:must-pause … key=<runkey>-deploy-production reason=<why the step parks> stop=blocked …")
+    if st != "auto-disposition":
+        return ("a %s record is an OWNERSHIP:auto-disposition — written once the admission's later reads have passed, "
+                "immediately before the step's start, with no pause open (rebind-subtype); got OWNERSHIP:%s" % (REBIND_CLASS, st), expected)
+    if "away" not in kv or "away_check" not in kv:
+        return ("a %s record carries the away pair away=<n> away_check=<config_hash> — a production step is re-bound to a moved "
+                "tip only under the grant that covers it (missing-away-pair)" % REBIND_CLASS, expected)
+    if kv.get("choice") != REBIND_CHOICE:
+        return ("a %s record's choice= is %s (bad-rebind-choice) — a step that parks is the must-pause pair for key class "
+                "deploy-production, stop=release, never this record" % (REBIND_CLASS, REBIND_CHOICE), expected)
+    if kv.get("rec") != REBIND_REC:
+        return "a %s record's rec= is %s (bad-rebind-rec) — the comparison is the composer's own" % (REBIND_CLASS, REBIND_REC), expected
+    for k in ("staged", "tip"):
+        if not CI_TIP_RE.match(kv.get(k, "")):
+            return ("a %s record names both commits as full 40-hex shas: staged=<the commit whose staging checklist passed> "
+                    "tip=<the fetched base tip the step now releases> — %s= is missing or not 40 lowercase hex (bad-rebind-commit)"
+                    % (REBIND_CLASS, k), expected)
+    if kv["staged"] == kv["tip"]:
+        return ("a %s record's staged= and tip= are the same commit (rebind-not-moved) — the base did not move, so there is "
+                "nothing to re-bind: write no record and take the step" % REBIND_CLASS, expected)
+    for k, what in (("path", "the production path, as the departure file names it"),
+                    ("firing", "the firing set that was compared"), ("machinery", "the release machinery that was compared")):
+        if not kv.get(k, "").strip():
+            return "a %s record carries %s=<%s> (missing-rebind-%s)" % (REBIND_CLASS, k, what, k), expected
+    if kv.get("alt", "").strip() in ("", ALT_NONE):
+        return ("a %s record names what was not chosen — alt=park (rebind-alt): the step would have parked, and the decisions "
+                "list shows it so" % REBIND_CLASS, expected)
+    return None
+
+
+def lane_refusal(st, kv, via=None):
+    """v53.0 Decisions 1 and 10 — the writer's rule on a lane record (key
+    class LANE_CLASS): an OWNERSHIP:auto-disposition with the away pair,
+    rec=composer:lane, path= in the lane's ONE spelling (LANE_PATH_RE) and
+    choice= from LANE_CHOICES. `claimed` is written ONLY by `lanes claim`
+    (`via="claim"`) — the verb decides it under the base's lock, so a claim
+    typed through `emit` could outrank one already given; `waiting` may name
+    the run waited on in foreign_run=<iso>; `carried` names the deployment's
+    commit (commit=<40-hex>) and says whether this run's own staging
+    checklist had passed on that work (staging=passed|not-passed). Under a
+    watcher takeover a claim is refused: a takeover starts no production act,
+    so it has no use for the lane. The helper checks that the record carries
+    its words, never what they say about another run."""
+    if _away_act_class(kv.get("key")) != LANE_CLASS:
+        return None
+    choices = "|".join(c for c in LANE_CHOICES if c != "claimed")
+    expected = ("emit OWNERSHIP:auto-disposition … --epoch \"<activation id>\" key=<runkey>-%s choice=<%s> rec=%s "
+                "path=.github/workflows/<file> [foreign_run=<the other run's iso-id>] [commit=<40-hex> staging=<%s> on carried] "
+                "away=<n> away_check=<config_hash> detail=\"<why>\" — a claim itself: lanes claim --run <runkey> --role composer "
+                "--base </abs/base> --iso <iso-id> --log <probe-log> --epoch \"<activation id>\" path=.github/workflows/<file> "
+                "away=<n> away_check=<config_hash>" % (LANE_CLASS, choices, LANE_REC, "|".join(LANE_STAGING_WORDS)))
+    if st != "auto-disposition":
+        return ("a %s record is an OWNERSHIP:auto-disposition — a claim, a wait, a release of the lane or work carried is a record, "
+                "never a pause and never the answer to one (lane-subtype); got OWNERSHIP:%s" % (LANE_CLASS, st), expected)
+    if "away" not in kv or "away_check" not in kv:
+        return ("a %s record carries the away pair away=<n> away_check=<config_hash> — a run takes turns on a production lane only "
+                "under the grant that covers the path (missing-away-pair)" % LANE_CLASS, expected)
+    if kv.get("rec") != LANE_REC:
+        return "a %s record's rec= is %s (bad-lane-rec) — the lane is the composer's own" % (LANE_CLASS, LANE_REC), expected
+    if not LANE_PATH_RE.match(kv.get("path", "")):
+        return ("a %s record names its production path ONE way — path=.github/workflows/<file>.yml, the workflow file's "
+                "repository-relative path, as the departure file's item 7 spells it (bad-lane-path): two runs must name one lane "
+                "the same, and a lane exists only for a dispatched workflow; got path=%s"
+                % (LANE_CLASS, kv["path"][:80] if "path" in kv else "<absent>"), expected)
+    choice = kv.get("choice")
+    if choice not in LANE_CHOICES:
+        return ("a %s record's choice= is one of %s (bad-lane-choice) — got choice=%s. A step that parks is the must-pause pair for "
+                "key class deploy-production, written after choice=released"
+                % (LANE_CLASS, "|".join(LANE_CHOICES), choice[:40] if choice is not None else "<absent>"), expected)
+    if "foreign_run" in kv and not ISO_ID_RE.match(kv["foreign_run"]):
+        return ("foreign_run= on a %s record is the OTHER run's iso-id, as `lanes` prints it (bad-lane-foreign-run) — got %s"
+                % (LANE_CLASS, kv["foreign_run"][:60]), expected)
+    if choice == "claimed":
+        if os.environ.get(SEAT_ENV):
+            return ("a %s claim is refused under %s (takeover-lane-claim) — a watcher takeover never starts a production act, so it "
+                    "takes no lane: write the must-pause that parks the step for a composer the operator can see, stop=blocked"
+                    % (LANE_CLASS, SEAT_ENV),
+                    "emit OWNERSHIP:must-pause … key=<runkey>-deploy-production reason=<why the step parks> stop=blocked …")
+        if via != "claim":
+            return ("choice=claimed is written ONLY by `lanes claim` (lane-claim-not-via-verb) — the verb reads every run's claims "
+                    "on the path and writes this run's record under ONE lock on the base, so every claim is decided one at a time; "
+                    "a claim typed through emit could outrank one already given. Run the verb: it prints `claimed` or `waiting`",
+                    "lanes claim --run <runkey> --role composer --base </abs/base> --iso <iso-id> --log <probe-log> "
+                    "--epoch \"<activation id>\" path=.github/workflows/<file> away=<n> away_check=<config_hash>")
+    if choice == "carried":
+        if not CI_TIP_RE.match(kv.get("commit", "")):
+            return ("a carried %s record names the deployment that carried this run's work: commit=<the full 40-hex commit of the "
+                    "path's deployment the post-deploy check was bound to> (bad-lane-commit) — commit= is missing or not 40 lowercase hex"
+                    % LANE_CLASS, expected)
+        if kv.get("staging") not in LANE_STAGING_WORDS:
+            return ("a carried %s record says whether this run's OWN staging checklist had passed on a commit that holds that work: "
+                    "staging=passed, or staging=not-passed — its work then reached production on another run's release before its own "
+                    "check, and one notice says so (missing-lane-staging)" % LANE_CLASS, expected)
+    return None
+
+
+def owed_refusal(st, kv, log_path):
+    """v53.0 Decision 6 — the writer's rule on an owed record (key class
+    OWED_CLASS), the ONE obligation a production path has. Either choice is
+    an OWNERSHIP:auto-disposition naming its path=; with the away pair it
+    carries rec=composer:owed (the pair is NOT required: an obligation
+    outlives a grant, and its settlement must never be stranded by one that
+    ended).
+      choice=owed    — a FULL statement of how the obligation stands, written
+                       again whenever that changes: owes=<production|staging>
+                       (what delivery means under the grant's scope),
+                       stops=<yes|no> ALWAYS stated, reason=<why it waits>.
+      choice=settled — admitted ONLY on evidence of what the path's latest
+                       owed record owes, read from the stage logs beside
+                       --log (owed_settle_refusal).
+    The helper checks the record's words and, for a settlement, the evidence
+    in the log; what a path owes and whether the run stops for it are the
+    composer's to state."""
+    if _away_act_class(kv.get("key")) != OWED_CLASS:
+        return None
+    expected = ("emit OWNERSHIP:auto-disposition … --epoch \"<activation id>\" key=<runkey>-%s choice=owed path='<the production path>' "
+                "owes=<%s> stops=<%s> reason='<why the release waits>' [commit=<40-hex> where its deploy is already recorded "
+                "done] [rec=%s away=<n> away_check=<config_hash>] (with --log) — and, when "
+                "delivery completes: … key=<runkey>-%s choice=settled path='<the same path>' [commit=<40-hex> check=%s where it "
+                "owes production] [rec=%s away=<n> away_check=<config_hash>]"
+                % (OWED_CLASS, "|".join(OWED_KINDS), "|".join(OWED_STOPS), OWED_REC, OWED_CLASS, OWED_CHECK_WORD, OWED_REC))
+    if st != "auto-disposition":
+        return ("a %s record is an OWNERSHIP:auto-disposition — what a run still owes is a record, never a pause and never the "
+                "answer to one (owed-subtype); got OWNERSHIP:%s" % (OWED_CLASS, st), expected)
+    if "away" in kv and kv.get("rec") != OWED_REC:
+        return ("a %s record written under a grant carries rec=%s beside the away pair (bad-owed-rec) — the list of what is owed "
+                "is the composer's own" % (OWED_CLASS, OWED_REC), expected)
+    choice = kv.get("choice")
+    if choice not in OWED_CHOICES:
+        return ("a %s record's choice= is owed or settled (bad-owed-choice) — got choice=%s. A release that parks is the must-pause "
+                "pair of its own key class; the obligation is this record beside it"
+                % (OWED_CLASS, choice[:40] if choice is not None else "<absent>"), expected)
+    if not kv.get("path", "").strip():
+        return ("a %s record names the ONE path it is about: path=<the production path, as the departure file's item 7 names it> "
+                "(missing-owed-path) — there is one obligation per path, and its records are matched by this value" % OWED_CLASS,
+                expected)
+    if choice == "owed":
+        if kv.get("owes") not in OWED_KINDS:
+            return ("an owed record says what delivery means for the path under the grant's scope: owes=production where "
+                    "`production` is in scope for it, owes=staging where it is not (bad-owes) — got owes=%s"
+                    % (kv["owes"][:40] if "owes" in kv else "<absent>"), expected)
+        if kv.get("stops") not in OWED_STOPS:
+            return ("an owed record ALWAYS says whether the run stops for it: stops=yes for a failure after a production act the "
+                    "run must stop for, stops=no for a release that waits while the run builds on — a change of reason alone is "
+                    "stops=no (missing-stops) — got stops=%s" % (kv["stops"][:40] if "stops" in kv else "<absent>"), expected)
+        if not kv.get("reason", "").strip():
+            return ("an owed record says why the release waits: reason='<the park, the run waited on, the failure, the carried "
+                    "fix>' (missing-owed-reason) — each record is a full statement of how the obligation stands", expected)
+        if "commit" in kv:
+            # peer round 11 (PR-HIGH-1106; the composer's decision, 2026-11-28): commit= on an owed record names the ONE
+            # deployment already made for this obligation — a deploy recorded done with its check outstanding — which is
+            # the only delivery a settlement may take from before the obligation's first record
+            if not CI_TIP_RE.match(kv["commit"]):
+                return ("commit= on an owed record is the full 40-hex commit of the deployment already made for it — the deploy "
+                        "recorded done with its check outstanding (bad-owed-commit); a release that has not been deployed "
+                        "carries no commit=", expected)
+            if not (log_path and os.path.isabs(log_path)):
+                # peer round 12 (PR-MED-1206): the writer never approves a named deployment it could not look up
+                return ("an owed record that names a deployment in commit= is checked against the run's own stage logs: pass "
+                        "--log </abs/log-root>/stage-<N>-probe.log (owed-commit-needs-log) — or drop commit= where nothing has "
+                        "been deployed", expected)
+            _scan = _owed_scan(os.path.dirname(log_path), must_exist=True)
+            if _scan["problems"]:
+                # peer round 13 (PR-MED-1303): the floor — the path's previous settlement — may sit in the log that
+                # cannot be read, and the deployment named may be from before it: never certified on an incomplete read
+                return ("commit= on an owed record is checked against the run's stage logs, and they could not be read whole "
+                        "(owed-unreadable): %s — whether that deployment is from before the path's last settlement cannot be "
+                        "told. Write the owed record without commit= now (the release stays owed either way), and restate it "
+                        "with commit= once that log reads" % "; ".join(_scan["problems"])[:300], expected)
+            _floor = _scan["settled_at"].get(kv["path"])
+            if not any(x[2] == kv["path"] and x[3] == kv["commit"] and x[5] == "done"
+                       and (_floor is None or _scan["before"](_floor, x)) for x in _scan["delivered"]):
+                return ("commit=%s on this owed record names a deployment the run's logs do not hold for path=%s "
+                        "(owed-commit-no-deploy) — it is written only beside this run's deploy-production choice=done "
+                        "record with that path= and commit=, whose check is still outstanding. Record the deploy's "
+                        "outcome first, or drop commit= where nothing has been deployed"
+                        % (kv["commit"], kv["path"][:120]), expected)
+        if kv["owes"] == "staging" and not (log_path and os.path.isabs(log_path)):
+            # peer round 12 (PR-MED-1206): the check below reads the logs — a staging statement is never approved unread
+            return ("owes=staging is checked against the run's own stage logs — an obligation that owes production is never "
+                    "restated down: pass --log </abs/log-root>/stage-<N>-probe.log (owed-staging-needs-log)", expected)
+        if kv["owes"] == "staging":
+            # only delivery settles an obligation: one that owes production is never restated down to staging, where a
+            # passed checklist would then take a production release off the list. Read from the logs beside --log; a
+            # record printed to stdout, and a log that holds no such obligation, are written as stated. ONE scan serves
+            # both checks of this record (peer round 13, PR-MED-1303): a record that names a deployment has made it above.
+            _scan = _scan if "commit" in kv else _owed_scan(os.path.dirname(log_path), must_exist=True)
+            _open = _scan["open"].get(kv["path"])
+            # peer round 11 (PR-MED-1101): a weakening is never admitted on an incomplete read — a log that cannot be
+            # read, or a line that may be an owed record and follows the path's latest readable one (or any such line
+            # where the path has none), may hold the production obligation this record would restate down
+            # (peer round 12, PR-MED-1202: "follows" is in the line's OWN log — a lower-numbered stage file proves nothing)
+            _late = [text for order, text in _scan["doubts"]
+                     if _open is None or _doubt_stands(_scan["records"], _scan["records"][order][2], [o[3] for o in _open["era"]])]
+            if _scan["problems"] or _late:
+                return ("owes=staging is not written on an incomplete read of the run's logs (owed-downgrade-unreadable): %s — "
+                        "whether path=%s already owes its production release cannot be told, and an obligation is never "
+                        "restated down. Write it owes=production, the stricter statement, or — a line that cannot be read "
+                        "stays until the operator reconciles that log — record it after he has"
+                        % ("; ".join(_scan["problems"] + _late)[:300], kv["path"][:120]), expected)
+            if _open is not None and _open["owes"] == "production":
+                return ("path=%s already owes its production release (%s:%d) and is not yet settled — an obligation is never "
+                        "restated down to staging, where a passed checklist would settle a production release that has not gone "
+                        "out (owed-downgrade). Where production is no longer in the grant's scope the release still waits: restate "
+                        "it owes=production with that reason; it leaves the list on delivery — this run's deploy, or its carried "
+                        "record where another release shipped the work" % (kv["path"][:120], _open["loc"][0], _open["loc"][1]),
+                        expected)
+        return None
+    return owed_settle_refusal(kv, log_path, expected)
+
+
+def carry_commits(value):
+    """commits= of a carry record as a tuple of full shas in the order typed,
+    or None where the value is not `<40-hex>[,<40-hex>…]` — each a full
+    lowercase sha, none twice, at most CARRY_COMMITS_MAX of them."""
+    toks = value.split(",") if value else []
+    if not toks or len(toks) > CARRY_COMMITS_MAX or len(set(toks)) != len(toks) or not all(CI_TIP_RE.match(t) for t in toks):
+        return None
+    return tuple(toks)
+
+
+def carry_record_ok(sub, kv):
+    """Is this parsed record a carry record as this release's writer admits
+    its WORDS — the reader's test (carry_scan); a record of the class that
+    fails it is a doubt, never an ask or an answer. Round 75 (PR-HIGH-7504):
+    and as the writer admits its PAIR — a record that is not a decline
+    carries the away pair (missing-away-pair), and a record that carries the
+    pair carries rec=composer:carry beside it (bad-carry-rec); a decline
+    with no pair, and so no rec=, is still a decline. This is the carry
+    class's own fold: no carry record predates v54.0, and no validator the
+    readers share gains a rule (Critical Constraint 5)."""
+    pair = "away" in kv and "away_check" in kv
+    return (sub == "auto-disposition" and kv.get("choice") in CARRY_CHOICES and bool(LANE_PATH_RE.match(kv.get("path", "")))
+            and carry_commits(kv.get("commits", "")) is not None and bool(ISO_ID_RE.match(kv.get("foreign_run", "")))
+            and bool(HEX12_RE.match(kv.get("ask", "")))
+            and (pair or kv.get("choice") == "declined") and (not pair or kv.get("rec") == CARRY_REC))
+
+
+def carry_scan(log_root, must_exist=False, snap=None):
+    """ONE run's carry records, from its own stage logs (or from `snap`, a
+    `_coord_records` result the caller has already taken). A dict:
+      asked     this run's asks, in the run's order: `(kv, loc, order)` — one
+                per RECORD, so an ask written again under its id (a retry)
+                has several; the id is what ties them
+      answers   its `confirmed` and `declined` records, the same shape
+      carrying  its `carrying` records, the same shape
+      doubts    the lines that may be a carry record and cannot be read as
+                one, and the records of the class this release's writer
+                refuses — with any, a reader takes the run's carry state as
+                `unknown` (a doubt holds; it never clears)
+      of_class  True where one of those doubts is a line whose key reads as
+                the carry class (a line with no readable key may be any
+                record, and says nothing of whether the run holds one)
+      problems  the inputs that could not be read
+      records   the snapshot — its order relation is _coord_before."""
+    records, problems = snap if snap is not None else _coord_records(log_root, must_exist)
+    out = {"asked": [], "answers": [], "carrying": [], "doubts": [], "of_class": False, "problems": list(problems), "records": records}
+    events = []
+    for sub, kv, loc, order, text, why in records:
+        if kv is None:
+            known, cls = _coord_doubt_class(text, sub)
+            if not known or cls == CARRY_CLASS:
+                out["doubts"].append("%s:%d is a %s line the writer could not have emitted (%s)" % (loc[0], loc[1], sub, why))
+                out["of_class"] = out["of_class"] or known
+            continue
+        if _away_act_class(kv.get("key")) != CARRY_CLASS:
+            continue
+        if not carry_record_ok(sub, kv):
+            out["of_class"] = True
+            out["doubts"].append("%s:%d is a carry record this release's writer refuses (its subtype, choice=, path=, commits=, "
+                                 "foreign_run=, ask=, its away pair or the rec= beside it)" % loc)
+            continue
+        events.append((kv, loc, order))
+    for ev in _coord_sorted(records, events, lambda e: (e[1], e[2])):
+        out["asked" if ev[0]["choice"] == "asked" else "carrying" if ev[0]["choice"] == "carrying" else "answers"].append(ev)
+    return out
+
+
+def carry_current_ids(asks, records):
+    """Round 46 (PR-HIGH-4601) — which ask is CURRENT: `asks` are carry_scan's
+    `asked` records of one asking run to ONE run on ONE path, in the run's
+    order. An ask is one id, placed by its FIRST record; the current ask is
+    the id whose first record no other id's first record provably follows
+    (_coord_before). A later record of an earlier id — the same ask written
+    again — moves nothing. The set holds one id, or several where their
+    first records cannot be ordered: then none is known to be current."""
+    firsts = {}
+    for a in asks:
+        firsts.setdefault(a[0]["ask"], a)
+    return set(i for i, a in firsts.items() if not any(_coord_before(records, a[1], b[1]) for j, b in firsts.items() if j != i))
+
+
+def _carry_unordered(kv, mine, current, act):
+    """Round 49 (PR-MED-4903) — the carry-ask-not-current message where the
+    current set holds MORE than one ask: their first records cannot be
+    ordered (one sits in another stage log with no number — a host that
+    gives the helper no file lock leaves such a record), so none is known to
+    be current. An ask that is in the set is NOT called renewed — no later
+    ask is known; one that is not in it is renewed, by asks of which none is
+    known to be the current one. Either way a fresh ask is not offered — its
+    first record could not be ordered against the unnumbered one either — so
+    the way out is the park, naming the places, for the operator to
+    reconcile. `mine` — carry_scan's asked records of this run to that run on
+    that path; `act` — "written again" | "carried on"."""
+    firsts = {}
+    for a in mine:
+        firsts.setdefault(a[0]["ask"], a[1])
+    place = lambda ids: ", ".join("ask=%s (%s:%d)" % (i, firsts[i][0], firsts[i][1]) for i in sorted(ids))[:300]
+    if kv["ask"] in current:
+        head = ("ask=%s is not known to be this run's CURRENT ask to run %s on path=%s (carry-ask-not-current) — its first record "
+                "(%s:%d) cannot be ordered against the first record of %s"
+                % (kv["ask"], kv["foreign_run"], kv["path"][:120], firsts[kv["ask"]][0], firsts[kv["ask"]][1], place(current - {kv["ask"]})))
+    else:
+        head = ("ask=%s is not this run's CURRENT ask to run %s on path=%s (carry-ask-not-current) — later asks of this run have "
+                "renewed it, and which of them is the current one cannot be told: the first records of %s cannot be ordered"
+                % (kv["ask"], kv["foreign_run"], kv["path"][:120], place(current)))
+    return ("%s: they sit in different stage logs and one carries no number, so which ask is the later one cannot be told, and an ask "
+            "is %s only where it is known to be the current one. A fresh ask would not be ordered against that record either. The "
+            "release parks naming those lines, and the operator reconciles them" % (head, act))
+
+
+def _carry_forms():
+    """The carry record's four EXPECTED forms, by choice= — one text for the
+    carry rule and for the away pair's rule, which sends an owner's
+    confirmation it cannot admit to the decline (Round 49). The decline's
+    pair is in brackets: it needs none."""
+    _head = "emit OWNERSHIP:auto-disposition … --log </abs/log-root>/stage-<N>-probe.log --epoch \"<activation id>\" key=<runkey>-%s " % CARRY_CLASS
+    _tail = "path=.github/workflows/<file> commits=<40-hex>[,<40-hex>…] foreign_run=<the other run's iso-id>"
+    _pair = "rec=%s away=<n> away_check=<config_hash>" % CARRY_REC
+    return {
+        "asked": _head + "choice=asked %s %s [ask=<this ask's id, to write the SAME ask again>] detail=\"<why>\"" % (_tail, _pair),
+        "confirmed": _head + "choice=confirmed ask=<the id of the ask it answers> %s allows=<n> [allowed='<…>' where n is not 0] %s "
+                             "detail=\"<its own checks, each holding now>\"" % (_tail, _pair),
+        "declined": _head + "choice=declined ask=<the id of the ask it answers> %s reason='<which check does not hold>' [%s]" % (_tail, _pair),
+        "carrying": _head + "choice=carrying ask=<the id of this run's current ask> %s %s detail=\"<the confirmation read at use>\"" % (_tail, _pair),
+    }
+
+
+def carry_refusal(st, kv, log_path):
+    """v54.0 Decisions 10 and 11 — the writer's rule on a carry record (key
+    class CARRY_CLASS): an OWNERSHIP:auto-disposition written to this run's
+    own stage log, naming path= in the lane's ONE spelling, commits= (full
+    shas), foreign_run= (the OTHER run's iso-id) and choice= from
+    CARRY_CHOICES.
+      asked      the run whose release would carry another run's merged work
+                 asks that run. The away pair and rec=composer:carry. The ask
+                 id is the WRITER's: with no ask= it mints one (a FRESH ask);
+                 with ask=<id> it writes the same ask again (a RETRY) and
+                 admits it only where this run's own logs hold that ask for
+                 the same path, run and commits AND it is still this run's
+                 current ask there (carry_current_ids, Round 46): an ask a
+                 later one has renewed is not written again — and where
+                 this run's asks cannot be ORDERED (the current set holds
+                 more than one) none is written again or carried on: the
+                 refusal names them and their places and prints the park,
+                 never a fresh ask (Round 49).
+      confirmed  the run that owns the work answers yes: ask=<the id of the
+                 ask it answers>, the away pair it is given under, and the
+                 pre-approval reading it is given under, copied from its own
+                 `away:` line — allows=<n> and, where n is not 0,
+                 allowed='<…>'. Never on a reading of `unknown`; and never
+                 under an ask id this run's own log holds a decline for —
+                 a decline is final for its ask (Round 46,
+                 `carry-ask-declined`) — nor beside a line of that log
+                 that may be one.
+      declined   it answers no: ask=<id> and reason=<why>. The away pair is
+                 NOT required — a run whose grant has ended must still be able
+                 to withdraw a confirmation — and a decline is never refused
+                 for the state of a log.
+      carrying   the asking run, immediately before its start: ask=<the id of
+                 its own CURRENT ask to that run on that path>, whose commits
+                 hold every commit this record names — read from its own logs.
+    The helper checks the record's words and, for a retry, a confirmation
+    and a `carrying`, this run's own log; what another run's folder holds is the READER's
+    (`lanes`), never the writer's."""
+    if _away_act_class(kv.get("key")) != CARRY_CLASS:
+        return None
+    choice = kv.get("choice")
+    forms = _carry_forms()
+    fresh = forms["asked"].replace(" [ask=<this ask's id, to write the SAME ask again>]", "")     # the form of a FRESH ask: no ask=
+    expected = forms.get(choice) or "one of: " + " — or: ".join(forms[c] for c in CARRY_CHOICES)
+    park = ("emit OWNERSHIP:must-pause … key=<runkey>-deploy-production reason=<why the release parks> stop=release [continues=yes] "
+            "path=.github/workflows/<file> …")
+    if st != "auto-disposition":
+        return ("a %s record is an OWNERSHIP:auto-disposition — an ask, its answer and the carrying of another run's work are "
+                "records, never a pause and never the answer to one (carry-subtype); got OWNERSHIP:%s" % (CARRY_CLASS, st), expected)
+    if choice not in CARRY_CHOICES:
+        return ("a %s record's choice= is one of %s (bad-carry-choice) — got choice=%s. The asking run writes asked, then "
+                "carrying immediately before its start; the run that owns the work answers confirmed or declined. Work that "
+                "another run's release has already shipped is the lane record choice=carried, never this class"
+                % (CARRY_CLASS, "|".join(CARRY_CHOICES), choice[:40] if choice is not None else "<absent>"), expected)
+    if os.environ.get(SEAT_ENV) and choice != "declined":
+        if choice == "confirmed":
+            return ("a confirmation is refused under %s (takeover-carry) — a watcher takeover never lets a production act go, its "
+                    "own or another run's: write the decline, which is always admitted" % SEAT_ENV, forms["declined"])
+        return ("a %s %s record is refused under %s (takeover-carry) — a watcher takeover never starts a production act, so it "
+                "neither asks for nor carries another run's work: write the must-pause that parks the step for a composer the "
+                "operator can see, stop=blocked" % (CARRY_CLASS, choice, SEAT_ENV),
+                "emit OWNERSHIP:must-pause … key=<runkey>-deploy-production reason=<why the step parks> stop=blocked …")
+    pair = "away" in kv and "away_check" in kv
+    if choice != "declined" and not pair:
+        return ("a %s %s record carries the away pair away=<n> away_check=<config_hash> (missing-away-pair) — %s"
+                % (CARRY_CLASS, choice,
+                   "a confirmation is given under the grant that covers the path, and is read at use against that grant as it "
+                   "then stands; a run with no bound grant has nothing to confirm under and writes choice=declined, which "
+                   "needs no pair" if choice == "confirmed" else
+                   "a run asks for, and carries, another run's work only under the grant that covers the path"), expected)
+    if pair and kv.get("rec") != CARRY_REC:
+        return ("a %s record written under a grant carries rec=%s beside the away pair (bad-carry-rec) — the agreement is the "
+                "composer's own" % (CARRY_CLASS, CARRY_REC), expected)
+    if not LANE_PATH_RE.match(kv.get("path", "")):
+        return ("a %s record names its production path ONE way — path=.github/workflows/<file>.yml, the workflow file's "
+                "repository-relative path, as the departure file's item 7 spells it (bad-carry-path): the two runs must name one "
+                "path the same; got path=%s" % (CARRY_CLASS, kv["path"][:80] if "path" in kv else "<absent>"), expected)
+    commits = carry_commits(kv.get("commits", ""))
+    if commits is None:
+        return ("a %s record names the commits it is about: commits=<40-hex>[,<40-hex>…] — each a full lowercase sha, none twice, "
+                "at most %d (bad-carry-commits). A confirmation covers exactly the commits it names: a commit it does not name "
+                "is not confirmed, and a new commit needs a new ask; got commits=%s"
+                % (CARRY_CLASS, CARRY_COMMITS_MAX, kv["commits"][:90] if "commits" in kv else "<absent>"), expected)
+    if not ISO_ID_RE.match(kv.get("foreign_run", "")):
+        return ("a %s record names the OTHER run: foreign_run=<its iso-id, as `lanes` prints it> — the run asked on asked and "
+                "carrying, the run that asked on confirmed and declined (bad-carry-foreign-run); got foreign_run=%s"
+                % (CARRY_CLASS, kv["foreign_run"][:60] if "foreign_run" in kv else "<absent>"), expected)
+    if not (log_path and os.path.isabs(log_path) and PROBE_LOG_NAME_RE.match(os.path.basename(log_path))):
+        return ("a %s record is written to this run's own stage log: pass --log </abs/log-root>/stage-<N>-probe.log "
+                "(carry-needs-log) — the other run reads it there through `lanes`, and one printed to stdout asks and answers "
+                "nothing" % CARRY_CLASS, expected)
+    log_root = os.path.dirname(log_path)
+    if kv["foreign_run"] == os.path.basename(log_root):
+        return ("foreign_run=%s is this run's own iso-id (carry-self) — a %s record is between TWO runs: name the other one"
+                % (kv["foreign_run"], CARRY_CLASS), expected)
+    if "ask" in kv and not HEX12_RE.match(kv["ask"]):
+        return ("ask=%s is not an ask id (bad-carry-ask) — it is the 12-hex id the writer minted on the asked record, as `lanes` "
+                "prints it: copy it, never compose it" % kv["ask"][:40], expected)
+    if choice in ("confirmed", "declined", "carrying") and "ask" not in kv:
+        return ("a %s %s record names the ask it %s: ask=<the 12-hex id the asked record carries, as `lanes` prints it> "
+                "(missing-carry-ask) — an answer is tied to an ask by this id and by nothing else, never by the time it was "
+                "written" % (CARRY_CLASS, choice, "rests on" if choice == "carrying" else "answers"), expected)
+    if choice == "confirmed":
+        n = parse_count(kv.get("allows", ""))
+        if n is None:
+            return ("a confirmation carries the pre-approval reading it is given under, copied from this run's own `away:` line: "
+                    "allows=<n> and, where n is not 0, allowed='<the line's allowed=\"…\" value>' (missing-carry-allows) — got "
+                    "allows=%s. It is read again at use, and a confirmation whose reading has changed since is void. On a "
+                    "reading of `unknown` nothing is confirmed: write choice=declined with that reason"
+                    % (kv["allows"][:40] if "allows" in kv else "<absent>"), forms["confirmed"] + " — or: " + forms["declined"])
+        if (n > 0) != bool(kv.get("allowed", "").strip()):
+            return ("allows=%d and allowed= disagree (bad-carry-allowed) — copy both from the `away:` line as it prints them: "
+                    "allowed='<…>' is there exactly when allows= is not 0" % n, expected)
+    if choice == "declined" and not kv.get("reason", "").strip():
+        return ("a decline says why: reason='<which of its own checks does not hold — its use-time check, a Stop: line, a hold or "
+                "a park on the path, the Production hold, the repo's rules, its staging checklist>' (missing-carry-reason) — the "
+                "asking run's park names it", expected)
+    if choice == "confirmed":
+        # Round 46 (PR-HIGH-4602; Decision 11, point 3): a decline is FINAL for its ask id — it voids the confirmation
+        # "until the owner answers a fresh ask". A confirmation under an id this run has declined answers nothing, so it
+        # is not written; and it is not written beside a line of this run's log that may be that decline.
+        scan = carry_scan(log_root, must_exist=True)
+        if scan["problems"] or scan["doubts"]:
+            return ("this run's own answers could not be read whole (carry-unreadable): %s — whether this run has declined "
+                    "ask=%s cannot be told, and a decline is final for its ask: nothing is confirmed on a doubt. Write the decline, "
+                    "which is always admitted; confirm once the operator has reconciled that line or log"
+                    % ("; ".join(scan["problems"] + scan["doubts"])[:300], kv["ask"]), forms["declined"])
+        gone = [x for x in scan["answers"] if x[0]["choice"] == "declined" and x[0]["ask"] == kv["ask"]
+                and x[0]["foreign_run"] == kv["foreign_run"] and x[0]["path"] == kv["path"]]
+        if gone:
+            return ("this run has DECLINED ask=%s (%s:%d), and a decline is final for its ask (carry-ask-declined) — a "
+                    "confirmation under that id answers nothing: the asking run asks afresh. Write nothing now; when the asking "
+                    "run's fresh ask shows in `lanes` — a new ask= id addressed to this run — answer that one"
+                    % (kv["ask"], gone[-1][1][0], gone[-1][1][1]),
+                    "nothing under ask=%s — then, for the fresh ask: %s" % (kv["ask"], forms["confirmed"]))
+    if (choice == "asked" and "ask" in kv) or choice == "carrying":
+        scan = carry_scan(log_root, must_exist=True)
+        if scan["problems"] or scan["doubts"]:
+            return ("this run's own asks could not be read whole (carry-unreadable): %s — %s"
+                    % ("; ".join(scan["problems"] + scan["doubts"])[:300],
+                       "whether ask=%s is this run's own ask cannot be told. Write the ask WITHOUT ask= — a fresh ask, with a new "
+                       "id — and the run it is addressed to answers that one" % kv["ask"] if choice == "asked" else
+                       "whether ask=%s is this run's current ask cannot be told, and no other run's work is carried on a doubt: "
+                       "the release parks naming that line or log, and the operator reconciles it" % kv["ask"]),
+                    fresh if choice == "asked" else park)
+        mine = [a for a in scan["asked"] if a[0]["path"] == kv["path"] and a[0]["foreign_run"] == kv["foreign_run"]]
+        same = [a for a in mine if a[0]["ask"] == kv["ask"]]
+        if not same:
+            return ("ask=%s is not an ask of this run to run %s on path=%s (carry-ask-not-ours) — %s"
+                    % (kv["ask"], kv["foreign_run"], kv["path"][:120],
+                       "an asked record carries ask= only to write the SAME ask again, with the id its first record was given; "
+                       "for a fresh ask leave ask= off and the writer mints the id" if choice == "asked" else
+                       "a carrying record rests on this run's own ask: write the ask first (choice=asked), read the answer "
+                       "through `lanes`, and carry only on a confirmation that answers it"),
+                    fresh)
+        named = set(carry_commits(same[0][0]["commits"]))
+        if choice == "asked":
+            if set(commits) != named:
+                return ("ask=%s was asked for other commits (carry-ask-commits) — an ask is for ONE commit set, and its id stays "
+                        "with it: a changed set is a fresh ask. Leave ask= off and the writer mints a new id" % kv["ask"],
+                        fresh)
+            # Round 46 (PR-HIGH-4601): only the CURRENT ask is written again. An ask this run has since renewed stays
+            # renewed — a later record of its id would otherwise bring back the confirmation the fresh ask replaced
+            current = carry_current_ids(mine, scan["records"])
+            if len(current) > 1:
+                return _carry_unordered(kv, mine, current, "written again"), park
+            if current != {kv["ask"]}:
+                return ("ask=%s is not this run's CURRENT ask to run %s on path=%s (carry-ask-not-current) — a later ask of this run "
+                        "(ask=%s) has renewed it. An ask is one id from its first record on: writing an earlier one again does not "
+                        "make it current, and an answer to it answers nothing. Ask afresh — leave ask= off and the writer mints the id"
+                        % (kv["ask"], kv["foreign_run"], kv["path"][:120], sorted(current)[0]),
+                        fresh)
+            return None
+        if not set(commits) <= named:
+            return ("this carrying record names %d commit(s) that ask=%s did not ask for (carry-ask-commits) — a confirmation "
+                    "covers exactly the commits its ask named, and a commit it does not name is not confirmed: write a fresh ask "
+                    "for the whole set, and carry on its confirmation; or the release parks"
+                    % (len(set(commits) - named), kv["ask"]), fresh)
+        current = carry_current_ids(mine, scan["records"])
+        if len(current) > 1:
+            return _carry_unordered(kv, mine, current, "carried on"), park
+        if current != {kv["ask"]}:
+            return ("ask=%s is not this run's CURRENT ask to run %s on path=%s (carry-ask-not-current) — a later ask of this run "
+                    "(ask=%s) has renewed it, and an answer to an earlier ask answers nothing: carry only on a confirmation that "
+                    "answers the current ask, as `lanes` shows it; or the release parks"
+                    % (kv["ask"], kv["foreign_run"], kv["path"][:120], sorted(current)[0]),
+                    forms["carrying"] + " — or: " + park)
+    return None
+
+
+def log_policy_state(log_path):
+    """The away state of the run whose stage log `log_path` names — the one
+    state function's dict (away_state: state, grants, open, bad), with the
+    policy log's path under `policy_log` — or None wherever the run's policy
+    log is not POSITIVELY read from the log's own folder: no absolute path, a
+    folder that is not a run's own log folder as its journal names it, a
+    journal or a policy log that does not read. The chain is
+    pause_grant_reading's own (the folder's journal, the policy log, the one
+    state function). A caller refuses only on what a dict says, never on
+    None; and a dict whose state is `malformed` or `wrong-identity` is no
+    positive reading of the grants either."""
+    if not log_path or not os.path.isabs(log_path):
+        return None
+    try:
+        if reason_of(canon_path, log_path) is not None:
+            return None
+        folder = os.path.dirname(canon_path(log_path))
+        loops, iso = os.path.dirname(folder), os.path.basename(folder)
+        if not ISO_ID_RE.match(iso):
+            return None
+        jkv = _rc_parse_kv_lines(_away_read_bytes(os.path.join(loops, iso + "-isolation"), cap=AWAY_CENSUS_CAP)
+                                 .decode("utf-8").splitlines())[0]
+        if not _journal_names_folder(jkv, loops, iso, folder):
+            return None
+        plan = jkv.get("plan") or ""
+        if not plan.strip():
+            return None
+        pol = os.path.join(loops, iso + SEAT_POLICY_LOG_SUFFIX)
+        return dict(away_state(_away_policy_lines(_away_read_bytes(pol, cap=AWAY_CENSUS_CAP)), iso, plan), policy_log=pol)
+    except (OSError, ValueError):
+        return None
+
+
+def log_grant_scope(log_path):
+    """The scope= tokens of the grant BOUND for the run whose stage log
+    `log_path` names, as a tuple — or None wherever that is not positively
+    read (log_policy_state) or the state is not `bound`. A caller refuses
+    only on a tuple, never on None."""
+    st = log_policy_state(log_path)
+    if st is None or st["state"] != "bound":
+        return None
+    return tuple(t for t in st["open"]["kv"].get("scope", "").split(",") if t)
+
+
+def away_pair_refusal(st, kv, log_path, via=None):
+    """v54.0 (review round 44; Critical Constraint 9's third named exception)
+    — the writer's rule on the away pair of EVERY record that carries one
+    (AWAY_PAIR_SUBTYPES): `away=<n> away_check=<hash>` names a grant of the
+    run's own policy log — grant <n>, bound or ended, whose config_hash= is
+    that hash. Checked only where the helper itself POSITIVELY reads that log
+    from --log's own folder (log_policy_state) and reads its grants whole
+    (state absent | bound | ended): a record printed to stdout, one written
+    to a folder no journal names as a run's own, and one beside a policy log
+    that is malformed or another run's are written as before. The usual slip
+    is the grant's departure= hash in away_check=; the refusal says so where
+    it sees it, and prints the pair to copy — the pair of the grant the
+    record names by NUMBER where the log holds it, else the bound grant's;
+    and where no grant can serve, the way out of the record's own operation
+    (Round 46, Round 49: the way out it prints is one the writer admits, and
+    one the record's writer can take) — a pre-approval waits for a bound
+    grant; an owner's carry `confirmed` writes the decline; a start through
+    `lanes start` (`via`) parks as the lanes verbs park; a carry ask or
+    `carrying`, a lane record, a re-bind and a staging decision park; every
+    other record is told the unpaired form. Before v54.0 only an away merge
+    start was checked (grant-pair-mismatch, which keeps its text and its
+    place): every reader that binds a record to a grant by its pair — the
+    report's sections, the release pairing, the Production hold's reading —
+    passed over a record under a pair that is no grant's, silently."""
+    if st not in AWAY_PAIR_SUBTYPES or "away" not in kv or "away_check" not in kv:
+        return None
+    state = log_policy_state(log_path)
+    if state is None or state["state"] not in ("absent", "bound", "ended"):
+        return None
+    n = parse_count(kv["away"])
+    if any(g["n"] == n and g["kv"]["config_hash"] == kv["away_check"] for g in state["grants"]):
+        return None
+    bound = state["open"] if state["state"] == "bound" else None
+    listed = "; ".join("grant %d config_hash=%s%s" % (g["n"], g["kv"]["config_hash"], " (bound)" if g is bound else " (ended)")
+                       for g in state["grants"]) or "it holds no grant"
+    slip = next((g for g in state["grants"] if g["kv"].get("departure") == kv["away_check"]), None)
+    said = (" This away_check= is grant %d's departure= hash — the usual slip: the check value is the grant's config_hash=, never its "
+            "departure=." % slip["n"]) if slip is not None else ""
+    # Round 46 (PR-MED-4608; M20): the way out the refusal prints is one the writer admits. A record that names a grant of
+    # the log by NUMBER keeps that grant — its own pair, never the bound grant's (a record of an act under grant 1 is not
+    # moved to grant 2); a number that is no grant's is given the bound grant's pair; and with no usable grant a record of
+    # a class that REQUIRES the pair is told the step parks, where every other record is told the unpaired form.
+    # Round 49 (PR-MED-4902): with no grant that can serve, the way out follows the record's OWN operation — a class whose
+    # validator requires the pair is never told the unpaired form, and a record that parks nothing is never told to park:
+    # a pre-approval waits for a bound grant; an owner's carry `confirmed` is told the decline, which needs no pair
+    # (Decision 11); a start through `lanes start` is told the lanes park (the verb requires the pair); a carry ask or
+    # `carrying`, a lane record, a re-bind and a staging decision are told the park, as before.
+    named = next((g for g in state["grants"] if g["n"] == n), None)
+    cls = _away_act_class(kv.get("key"))
+    none_now = "no grant is bound on this run's policy log now" if state["grants"] else "this run's policy log holds no grant"
+    needs_pair = (cls in (LANE_CLASS, REBIND_CLASS) or staging_decision_owned(kv)
+                  or (cls == CARRY_CLASS and kv.get("choice") in ("asked", "carrying")))
+    if named is not None:
+        expected = "the same command with away=%d away_check=%s" % (named["n"], named["kv"]["config_hash"])
+    elif bound is not None:
+        expected = "the same command with away=%d away_check=%s" % (bound["n"], bound["kv"]["config_hash"])
+    elif cls == "pre-approval" and kv.get("choice") == "cleared":
+        expected = ("nothing — a pre-approval is honoured only under the grant it was written under, and %s: none is in force, so "
+                    "there is nothing to clear" % none_now)
+    elif cls == "pre-approval":
+        expected = ("nothing now — a pre-approval binds to the grant it is honoured under, and %s: keep the operator's instruction and "
+                    "its instr=, and write this same command once a grant is bound, with that grant's away=<n> "
+                    "away_check=<config_hash> as `away check` prints them" % none_now)
+    elif cls == CARRY_CLASS and kv.get("choice") == "confirmed":
+        expected = ("%s — %s, so this run has nothing to confirm under: it writes the decline, which needs no pair, and the "
+                    "asking run's release parks on its reason"
+                    % (_carry_forms()["declined"].rsplit(" [", 1)[0], none_now))
+    elif via == "start":
+        expected = ("%s — a release is started only under a bound grant, and %s: the step parks, after choice=released for the "
+                    "lane, written under the pair its claim was given under" % (LANES_PARK_EXPECTED, none_now))
+    elif needs_pair:
+        expected = ("emit OWNERSHIP:must-pause … key=<runkey>-<the step's key class> reason=<why the step parks> stop=release "
+                    "[continues=yes] path=<the path> … — a %s record is written only under a bound grant, and %s: the step parks"
+                    % (cls, none_now))
+    else:
+        expected = ("the same command without away=, away_check= and rec= — %s: a record is written under a pair only under a "
+                    "grant" % ("no grant is bound on this run's policy log now, and the pair names none of its grants"
+                               if state["grants"] else "this run's policy log holds no grant"))
+    return ("away=%s away_check=%s names no grant of this run's own policy log %s (away-pair-not-a-grant) — its grants: %s. The pair "
+            "is a grant's number and its config_hash=, as the `away:` line of `away check` prints them: copy both, never compose "
+            "them.%s A record under a pair that is no grant's is passed over by every reader that binds a record to its grant — "
+            "the report's sections, the release pairing, the Production hold's reading — so nothing is written"
+            % (kv["away"][:20], kv["away_check"][:20], state["policy_log"], listed, said), expected)
+
+
+def staging_decision_owned(kv):
+    """Is this record one of the four staging decision records — THE test of
+    whether the v54.0 rules, the writer's number and the scans below meet it?
+    Its key class is one of STAGING_DECISION_CLASSES; and, for
+    `staging-recheck` alone, it carries at least ONE of the counted
+    re-check's two own words (choice=recheck, rec=composer:staging-recheck).
+    Why the second half (review round 44; Critical Constraint 9): a field
+    record of 2026-11-26 holds that class name with words of its own —
+    `key=stage-6-staging-recheck choice=pass rec=composer:pass`, its path= a
+    checklist transcript — written by a composer that made the key up. A
+    record of that shape is NOT a counted re-check: no v54.0 rule meets it,
+    it is not numbered, and no scan counts it or doubts it; it is written
+    exactly as the v53.0 helper wrote it. A record that carries one of the
+    two words and not the other is the rule's own, and is refused for the
+    other. No field record holds one of the other three class names (the
+    composer's search of 2026-11-29), so those classes are owned whole."""
+    cls = _away_act_class(kv.get("key"))
+    if cls not in STAGING_DECISION_CLASSES:
+        return False
+    return cls != STAGING_RECHECK_CLASS or kv.get("choice") == STAGING_DECISION_CLASSES[cls][0] or kv.get("rec") == STAGING_DECISION_CLASSES[cls][1]
+
+
+def _staging_items(value):
+    """items= as a set of item names: `;`-separated, each stripped and case
+    folded; blank parts dropped."""
+    return set(t.strip().lower() for t in (value or "").split(";") if t.strip())
+
+
+def staging_decision_scan(log_root, must_exist=False, snap=None):
+    """ONE run's records of the four staging decision classes
+    (STAGING_DECISION_CLASSES), from its own stage logs: `(events, doubts,
+    problems, records)` — events `(class, kv, loc, order)` in the run's
+    order, for every record of such a class that carries its class's choice=
+    word and a path=; doubts — the lines that may be one and cannot be read
+    as one, and the records of such a class that carry another word or no
+    path. With a doubt or a problem a count is not known."""
+    records, problems = snap if snap is not None else _coord_records(log_root, must_exist)
+    events, doubts = [], []
+    for sub, kv, loc, order, text, why in records:
+        if kv is None:
+            known, cls = _coord_doubt_class(text, sub)
+            if not known or cls in STAGING_DECISION_CLASSES:
+                doubts.append("%s:%d is a %s line the writer could not have emitted (%s)" % (loc[0], loc[1], sub, why))
+            continue
+        if not staging_decision_owned(kv):
+            continue        # another class — or the field's own `staging-recheck` shape, which is no counted re-check (round 44)
+        cls = _away_act_class(kv.get("key"))
+        if sub != "auto-disposition" or kv.get("choice") != STAGING_DECISION_CLASSES[cls][0] or not kv.get("path", "").strip():
+            doubts.append("%s:%d is a %s record this release's writer refuses (its subtype, choice= or path=)" % (loc[0], loc[1], cls))
+            continue
+        events.append((cls, kv, loc, order))
+    return _coord_sorted(records, events, lambda e: (e[2], e[3])), doubts, list(problems), records
+
+
+def staging_decision_refusal(st, kv, log_path):
+    """v54.0 Decisions 10, 12 and 14 — the writer's rules on the four records
+    Release 2 adds for a re-check and for failed staging, each a key class OF
+    ITS OWN (STAGING_DECISION_CLASSES) so that no rule meets a record of class
+    staging-checklist, deploy-staging or foreign-merge. Each is an
+    OWNERSHIP:auto-disposition written to this run's own stage log with the
+    away pair, its class's choice= and rec= words, path=, and alt= naming what
+    was not chosen (never `none`: at v53.0 the step parked, and the decisions
+    list shows it so). A record of class staging-recheck that carries
+    NEITHER of the counted re-check's two words is not this rule's
+    (staging_decision_owned — a field shape, written as before). Beyond that:
+      staging-recheck  path= in the lane's ONE spelling (LANE_PATH_RE — Step
+                       HB: the count is per path, and a second spelling
+                       would open a second count; `bad-recheck-path`),
+                       staged=<40-hex> tip=<40-hex>, never equal, and
+                       count=<1|2> — the writer counts this key's earlier
+                       re-checks of the path in the run's logs: the record
+                       says the next number, a tip already on record is not
+                       written again, and a THIRD is refused (the step parks).
+                       count= is judged against the logs and never on its
+                       word (Round 49): with the allowance spent the refusal
+                       prints the park whatever count is stated; otherwise
+                       it prints this re-check's own number.
+      staging-fix      items='<the failed items; `;` between two>' and
+                       task=<the task appended to the next group's first
+                       phase>. Admitted only where the run's logs hold the
+                       path's UNSETTLED owed record — the debt is Decision
+                       6's one obligation, written first, so the record that
+                       lets the tail go on never stands without it — never
+                       while that obligation says the run STOPS for the path
+                       (stops=yes; Round 46, `staging-fix-behind-stop`), never
+                       while it says owes=staging under a bound
+                       grant the helper itself reads as having `production`
+                       in scope (log_grant_scope), and never for an item an
+                       earlier staging-fix of the path names (the same item
+                       failing again after its fix parks).
+      staging-rerun    failed_run=<the failed staging deploy run> and
+                       deployed=nothing — read from that run's own record; any
+                       other word is a doubt, and a doubt parks. ONE per key
+                       and path: a second is refused (a second failure parks).
+      staging-unseen   items=, evidence=<smoke|worktree>, seen='<where and
+                       when this run observed them>' and lacks='<the data
+                       staging does not hold>'. Never an item a staging-fix
+                       record of the path names as failed.
+    The helper checks that the record carries its evidence and the counts its
+    own logs give — never the evidence itself."""
+    cls = _away_act_class(kv.get("key"))
+    if not staging_decision_owned(kv):
+        return None
+    word, rec = STAGING_DECISION_CLASSES[cls]
+    head = ("emit OWNERSHIP:auto-disposition … --log </abs/log-root>/stage-<N>-probe.log --epoch \"<activation id>\" key=<runkey>-%s "
+            "choice=%s rec=%s path=%s " % (cls, word, rec, ".github/workflows/<file>.yml" if cls == STAGING_RECHECK_CLASS
+                                             else "'<the production path>'"))
+    own = {
+        STAGING_RECHECK_CLASS: "staged=<40-hex> tip=<40-hex> count=<1|2> alt=park",
+        STAGING_FIX_CLASS: "items='<the failed items; `;` between two>' task='<the task appended to the next group>' alt=park",
+        STAGING_RERUN_CLASS: "failed_run='<the failed staging deploy run>' deployed=%s alt=park" % STAGING_RERUN_DEPLOYED_WORD,
+        STAGING_UNSEEN_CLASS: "items='<the items staging cannot show; `;` between two>' evidence=<%s> seen='<where and when this run "
+                              "observed them>' lacks='<the data staging does not hold>' alt=park" % "|".join(STAGING_UNSEEN_EVIDENCE),
+    }[cls]
+    expected = head + own + " away=<n> away_check=<config_hash> detail=\"<why>\""
+    park = ("emit OWNERSHIP:must-pause … key=<runkey>-%s reason=<why it parks> stop=release [continues=yes] "
+            "path='<the production path>' …"
+            % ("deploy-production" if cls == STAGING_RECHECK_CLASS else "deploy-staging" if cls == STAGING_RERUN_CLASS
+               else "staging-checklist"))
+    if st != "auto-disposition":
+        return ("a %s record is an OWNERSHIP:auto-disposition — a decision the run took and recorded, never a pause and never "
+                "the answer to one (staging-decision-subtype); got OWNERSHIP:%s. A step that parks is the must-pause pair of "
+                "its own key class" % (cls, st), expected)
+    if "away" not in kv or "away_check" not in kv:
+        return ("a %s record carries the away pair away=<n> away_check=<config_hash> (missing-away-pair) — it is a decision "
+                "taken under the grant in the operator's place; with no grant bound the step parks, as before v54.0" % cls,
+                expected + " — or: " + park)
+    if kv.get("choice") != word:
+        return ("a %s record's choice= is %s (bad-staging-decision-choice) — got choice=%s. A staging checklist's outcome is the "
+                "staging-checklist record, a staging deploy's the deploy-staging record, and a step that parks is the must-pause "
+                "pair: none of them is this class" % (cls, word, kv["choice"][:40] if "choice" in kv else "<absent>"), expected)
+    if kv.get("rec") != rec:
+        return "a %s record's rec= is %s (bad-staging-decision-rec) — the decision is the composer's own" % (cls, rec), expected
+    if not kv.get("path", "").strip():
+        return ("a %s record names the ONE path it is about: path=<the production path, as the departure file's item 7 names "
+                "it> (missing-staging-decision-path)" % cls, expected)
+    if kv.get("alt", "").strip() in ("", ALT_NONE):
+        return ("a %s record names what was not chosen — alt=park (staging-decision-alt): before v54.0 the step parked, and the "
+                "decisions list shows it so" % cls, expected)
+    if cls == STAGING_RECHECK_CLASS:
+        # Step HB (plan round 71, LOW-7101): the count is per close and PATH, and a re-check is a DISPATCHED step's
+        # (Decision 12) — so its path is a lane, named the lane's ONE way. A second spelling of one workflow would open a
+        # second count, and a third and a fourth moved tip would be re-checked
+        if not LANE_PATH_RE.match(kv["path"]):
+            return ("a %s record names its production path ONE way — path=.github/workflows/<file>.yml, the workflow file's "
+                    "repository-relative path, as the lane and carry records spell it (bad-recheck-path): the re-checks of a "
+                    "path are counted by that spelling, and a second spelling would open a second count; got path=%s"
+                    % (cls, kv["path"][:80]), expected)
+        for k in ("staged", "tip"):
+            if not CI_TIP_RE.match(kv.get(k, "")):
+                return ("a %s record names both commits as full 40-hex shas: staged=<the commit this run's staging checklist "
+                        "passed on> tip=<the fetched base tip the checklist is taken again on> — %s= is missing or not 40 "
+                        "lowercase hex (bad-recheck-commit)" % (cls, k), expected)
+        if kv["staged"] == kv["tip"]:
+            return ("a %s record's staged= and tip= are the same commit (recheck-not-moved) — the base did not move, so there is "
+                    "nothing to check again: write no record and take the step" % cls, expected)
+        # Round 49 (PR-MED-4905): count= is NOT judged on its word here. It is judged below, against what the run's logs
+        # hold, AFTER the tip-on-record and the allowance-spent tests — so a third moved tip stated count=3 (or with no
+        # count at all) gets the park, and a wrong or missing count with a re-check still to spend gets its own number:
+        # the EXPECTED line never offers a count the writer then refuses
+    elif cls == STAGING_FIX_CLASS:
+        if not _staging_items(kv.get("items")):
+            return ("a %s record names the failed items: items='<each item of the staging checklist that failed; `;` between "
+                    "two>' (missing-staging-items)" % cls, expected)
+        if not kv.get("task", "").strip():
+            return ("a %s record names the task that carries the fix: task='<the task appended as the first task of the next "
+                    "group's first phase, marked [pending-hardening]>' (missing-staging-fix-task) — the fix is reviewed work "
+                    "of the next group, and the release goes out with that group's" % cls, expected)
+    elif cls == STAGING_RERUN_CLASS:
+        if not kv.get("failed_run", "").strip():
+            return ("a %s record names the staging deploy that failed: failed_run='<that deploy run, as its own record names "
+                    "it>' (missing-rerun-failed-run)" % cls, expected)
+        if kv.get("deployed") != STAGING_RERUN_DEPLOYED_WORD:
+            return ("a staging deploy is run again only where its OWN record shows that nothing was deployed: deployed=%s "
+                    "(rerun-doubt) — got deployed=%s. Anything else is a doubt, and a doubt parks: write the park, never this "
+                    "record" % (STAGING_RERUN_DEPLOYED_WORD, kv["deployed"][:40] if "deployed" in kv else "<absent>"),
+                    expected + " — or: " + park)
+    else:
+        if not _staging_items(kv.get("items")):
+            return ("a %s record names the items staging cannot show: items='<each such item of the staging checklist; `;` "
+                    "between two>' (missing-staging-items)" % cls, expected)
+        if kv.get("evidence") not in STAGING_UNSEEN_EVIDENCE:
+            return ("an item staging cannot show is accepted only on evidence this run already holds: evidence=smoke — the away "
+                    "live smoke of the phase that built it — or evidence=worktree — observed on an instance served from the "
+                    "run's worktree while that exists (unseen-no-evidence); got evidence=%s. With neither the checklist "
+                    "parks, as before v54.0" % (kv["evidence"][:40] if "evidence" in kv else "<absent>"),
+                    expected + " — or: " + park)
+        for k, what in (("seen", "where and when this run observed the items — the smoke's record, or the worktree instance"),
+                        ("lacks", "the data staging does not hold, which is why it cannot show them")):
+            if not kv.get(k, "").strip():
+                return "a %s record carries %s='<%s>' (missing-unseen-%s)" % (cls, k, what, k), expected
+    if not (log_path and os.path.isabs(log_path) and PROBE_LOG_NAME_RE.match(os.path.basename(log_path))):
+        return ("a %s record is checked against, and written to, this run's own stage log: pass --log "
+                "</abs/log-root>/stage-<N>-probe.log (staging-decision-needs-log)" % cls, expected)
+    log_root = os.path.dirname(log_path)
+    snap = _coord_records(log_root, must_exist=True)
+    events, doubts, problems, _records = staging_decision_scan(log_root, snap=snap)
+    owed = _owed_scan(log_root, snap=snap) if cls == STAGING_FIX_CLASS else None
+    unread = problems + doubts + ([text for _order, text in owed["doubts"]] if owed else [])
+    if unread:
+        return ("this run's stage logs could not be read whole (staging-decision-unreadable): %s — what this record must be "
+                "counted or checked against may sit in what does not read, and nothing is decided on a doubt: the step parks "
+                "naming that line or log, and the operator reconciles it" % "; ".join(unread)[:300], park)
+    mine = [e for e in events if e[1]["path"] == kv["path"]]
+    fixed = set()
+    for e in mine:
+        if e[0] == STAGING_FIX_CLASS:
+            fixed |= _staging_items(e[1].get("items"))
+    if cls == STAGING_RECHECK_CLASS:
+        prior = [e for e in mine if e[0] == cls and e[1].get("key") == kv["key"]]
+        if any(e[1].get("tip") == kv["tip"] for e in prior):
+            at = next(e[2] for e in prior if e[1].get("tip") == kv["tip"])
+            return ("a re-check on tip=%s is already on record for this close and path (%s:%d) (recheck-on-record) — a re-check "
+                    "is counted once per moved tip: write nothing, and take the checklist on that tip" % (kv["tip"], at[0], at[1]),
+                    "nothing — the re-check is on record")
+        tips = len(set(e[1].get("tip") for e in prior))
+        if tips >= STAGING_RECHECK_MAX:
+            return ("this close has already re-checked path=%s %d times (%s) (recheck-spent) — at most %d re-checks per close "
+                    "and path: a third moved tip parks the release" % (kv["path"][:120], tips, _lane_places([e[2] for e in prior]),
+                                                                        STAGING_RECHECK_MAX), park)
+        if parse_count(kv.get("count", "")) != tips + 1:
+            return ("count=%s is not this re-check's number (bad-recheck-count) — a %s record is counted, and the run's logs hold "
+                    "%d re-check(s) of path=%s under this key, so this one is count=%d. A third moved tip in one close and path parks"
+                    % (kv["count"][:20] if "count" in kv else "<absent>", cls, tips, kv["path"][:120], tips + 1),
+                    expected.replace("count=<1|%d>" % STAGING_RECHECK_MAX, "count=%d" % (tips + 1)))
+    elif cls == STAGING_FIX_CLASS:
+        again = sorted(_staging_items(kv["items"]) & fixed)
+        if again:
+            return ("the item%s %s of path=%s failed before and its fix was already carried once (staging-fix-again) — the same "
+                    "item failing again after its fix parks the release; a fix is carried for an item once"
+                    % ("" if len(again) == 1 else "s", ", ".join("'%s'" % a[:60] for a in again[:5]), kv["path"][:120]), park)
+        if kv["path"] not in owed["open"]:
+            return ("the run's logs hold no unsettled owed record for path=%s (staging-fix-no-owed) — a carried fix writes no "
+                    "debt of its own: the debt is the path's ONE obligation, and it is written FIRST, so that this record, "
+                    "which lets the group tail go on, never stands without it. Write the path's owed record — again, where "
+                    "it has one — with the carried fix as its reason and what the grant's scope requires as what is owed, "
+                    "then this record" % kv["path"][:120],
+                    "emit OWNERSHIP:auto-disposition … key=<runkey>-%s choice=owed path=%s owes=<production where `production` is in "
+                    "the grant's scope for the path|staging> stops=no reason='staging fix carried by the next group: <items>' "
+                    "rec=%s away=<n> away_check=<config_hash> — then: %s" % (OWED_CLASS, _shq(kv["path"]), OWED_REC, expected))
+        # Round 46 (PR-MED-4604): how the obligation STANDS. While its latest statement says the run stops for the path
+        # (stops=yes — a failure after a production act), the run builds nothing further, so no fix is carried past it:
+        # the record that lets the tail go on would stand beside a record that says it does not. What a writer cannot
+        # check is that the obligation's latest REASON is the carried fix — a reason is free text (the composer's own).
+        if owed["open"][kv["path"]]["stops"] == "yes":
+            at = owed["open"][kv["path"]]["loc"]
+            return ("path=%s's obligation says the run STOPS for it (stops=yes, %s:%d) (staging-fix-behind-stop) — a fix is not "
+                    "carried past a stop: that stop is answered first. Where the run no longer stops for the path, write its owed "
+                    "record again — stops=no, with the carried fix as its reason — then this record"
+                    % (kv["path"][:120], at[0], at[1]),
+                    "emit OWNERSHIP:auto-disposition … key=<runkey>-%s choice=owed path=%s owes=<production|staging> stops=no "
+                    "reason='staging fix carried by the next group: <items>' rec=%s away=<n> away_check=<config_hash> — then: %s"
+                    % (OWED_CLASS, _shq(kv["path"]), OWED_REC, expected))
+        # review round 42 (MED-4201; Decision 14, M30): under a grant with `production` in scope a carried fix makes the
+        # path owe its PRODUCTION release — the next group's passed checklist must not settle it. Where the helper itself
+        # reads this run's bound grant as having production in scope (log_grant_scope: a positive reading, or no check)
+        # and the path's obligation still says owes=staging, the record that lets the tail go on is refused until the
+        # obligation is restated: the writer never restates one down (owed-downgrade), so once up it stays up.
+        scope = log_grant_scope(log_path)
+        if scope is not None and "production" in scope and owed["open"][kv["path"]]["owes"] != "production":
+            at = owed["open"][kv["path"]]["loc"]
+            return ("path=%s owes only its staging checklist on the log (%s:%d), and this run's bound grant has `production` in "
+                    "scope (staging-fix-owes-staging) — once a fix is carried under such a grant the path owes its production "
+                    "release, and the next group's passed checklist must not settle it. Write the path's owed record again with "
+                    "owes=production and the carried fix as its reason, then this record" % (kv["path"][:120], at[0], at[1]),
+                    "emit OWNERSHIP:auto-disposition … key=<runkey>-%s choice=owed path=%s owes=production stops=no "
+                    "reason='staging fix carried by the next group: <items>' rec=%s away=<n> away_check=<config_hash> — then: %s"
+                    % (OWED_CLASS, _shq(kv["path"]), OWED_REC, expected))
+    elif cls == STAGING_RERUN_CLASS:
+        prior = [e for e in mine if e[0] == cls and e[1].get("key") == kv["key"]]
+        if prior:
+            return ("the staging deploy of path=%s was already re-run once in this close (%s:%d) (rerun-spent) — one re-run, and "
+                    "a second failure parks" % (kv["path"][:120], prior[0][2][0], prior[0][2][1]), park)
+    else:
+        failed = sorted(_staging_items(kv["items"]) & fixed)
+        if failed:
+            return ("the item%s %s of path=%s is on record as FAILED — a staging-fix record names it (unseen-item-failed): an "
+                    "item is accepted on evidence only for want of data, never after a failure. A failed item is fixed through "
+                    "reviewed work and staged again; name here only the items staging cannot show"
+                    % ("" if len(failed) == 1 else "s", ", ".join("'%s'" % a[:60] for a in failed[:5]), kv["path"][:120]), expected)
+    return None
+
+
+def finding_word_reading(word):
+    """One disposition word as FINDING_UNFIXED_STEMS / FINDING_FIX_WORDS read
+    it: `unfixed`, `fixed` or `unknown` (the block comment at the lists)."""
+    toks = [t for t in re.split(r"[^a-z0-9]+", (word or "").lower()) if t]
+    if any(t.startswith(FINDING_UNFIXED_STEMS) for t in toks):
+        return "unfixed"
+    # peer round 11 (PR-HIGH-1112): ONLY the documented fixing words — `fix-later` is a deferral in a fix's clothes
+    if "-".join(toks) in FINDING_FIX_WORDS:
+        return "fixed"
+    return "unknown"
+
+
+def finding_route_key(key):
+    """Is `key` a finding-route key — its last segment a finding ID (the
+    builder's `<runkey>/r<round>/<finding-ID>`)?"""
+    return bool(FINDING_ID_RE.match(re.split(r"[^A-Za-z0-9-]+", key or "")[-1] or ""))
+
+
+def finding_disposition_reading(kv):
+    """What a finding-route disposition did with its finding, by its words:
+    `unfixed`, `fixed` or `unknown`. Read: choice= (what was done) and — on an
+    away decision record only, where rec= is the recommendation FOLLOWED —
+    rec='s disposition. On the operator's own answer (no away pair) rec= is
+    the recommendation the ask LED with, never what he chose, so it is not
+    read there. Unfixed wins over fixed, and fixed over a word not known."""
+    words = [kv["choice"]] if "choice" in kv else []
+    if "away" in kv and "away_check" in kv and "rec" in kv:
+        words.append(kv["rec"].partition(":")[2])
+    readings = [finding_word_reading(w) for w in words]
+    if "unfixed" in readings:
+        return "unfixed"
+    return "fixed" if "fixed" in readings else "unknown"
+
+
+def hold_keys_refusal(st, kv):
+    """v53.0 Decision 7 — the writer's rule on the two keys the production
+    hold reads. regression=<yes|no> and touched=<run|other> are admitted on
+    any disposition and checked for their words wherever they ride; BOTH are
+    REQUIRED on a finding-route disposition that carries the away pair and
+    leaves the finding unfixed (finding_disposition_reading — a fix's record
+    gains no requirement). Such a record must also let a reader tell its
+    verified severity from the record alone: with neither severity= nor
+    verified= it is refused on the one subtype that does not already require
+    severity=, the gate-disposition that closes a pause — whatever class its
+    finding ID carries, because that class is the reviewer's label (peer
+    round 11)."""
+    if st not in ("auto-disposition", "gate-disposition"):
+        return None
+    expected = ("… choice=<accept|defer|…> rec=<executor|composer>:<the recommendation followed> regression=<%s> touched=<%s> "
+                "alt=<what was not chosen|none> away=<n> away_check=<config_hash> — both copied from the round's verified tuple"
+                % ("|".join(HOLD_REGRESSION_WORDS), "|".join(HOLD_TOUCHED_WORDS)))
+    if "regression" in kv and kv["regression"] not in HOLD_REGRESSION_WORDS:
+        return ("regression=%s is not one of %s (bad-regression) — yes where the executor's verified triage calls the finding a "
+                "regression, no where it does not" % (kv["regression"][:40], "|".join(HOLD_REGRESSION_WORDS)), expected)
+    if "touched" in kv and kv["touched"] not in HOLD_TOUCHED_WORDS:
+        return ("touched=%s is not one of %s (bad-touched) — run where a file the finding names was changed by this run (in one of "
+                "its own commits, or changed or new in its worktree when the finding was verified) or the finding names no file; "
+                "other where every file it names was changed only on the base"
+                % (kv["touched"][:40], "|".join(HOLD_TOUCHED_WORDS)), expected)
+    if not finding_route_key(kv.get("key")) or "away" not in kv or "away_check" not in kv:
+        return None
+    if finding_disposition_reading(kv) != "unfixed":
+        return None
+    missing = [k for k in ("regression", "touched") if k not in kv]
+    if missing:
+        return ("a finding's disposition that carries the away pair and leaves the finding unfixed says two things the production "
+                "hold reads: regression=<yes|no> — is it a verified regression — and touched=<run|other> — `run` where a file the "
+                "finding names was changed by this run (one of its own commits, or changed or new in its worktree when the finding "
+                "was verified) or the finding names no file, `other` where every file it names was changed only on the base "
+                "(missing-hold-keys: add %s). Both are the verifying leg's, stated on its tuple: copy them, never judge them — a "
+                "tuple without them is incomplete: take one verification leg for it. A record that FIXES the finding "
+                "(choice=fixed, rec=…:Fix-now, rec=…:Include-in-plan) needs neither"
+                % " and ".join("%s=" % k for k in missing), expected)
+    for k in ("severity", "verified"):
+        if k in kv and kv[k] not in ENUMS["SEVERITIES"]:
+            return ("%s=%s is not a severity (bad-hold-severity) — on a finding left unfixed under the grant it is one of %s: the "
+                    "production hold reads the verified class from this record"
+                    % (k, kv[k][:40], "|".join(sorted(ENUMS["SEVERITIES"]))), expected)
+    if st == "gate-disposition" and "severity" not in kv and "verified" not in kv:
+        # peer round 11 (PR-HIGH-1111): whatever the ID's class — that class is the REVIEWER's label, which the hold
+        # never reads (Decision 7). An auto-disposition already requires severity= (validate_auto_disposition).
+        return ("a finding left unfixed under the grant lets a reader tell its verified severity from the record alone, and the "
+                "class in a finding ID is the reviewer's label, which the production hold never reads: add severity=<%s> — the "
+                "finding's class — and, where the executor's verified class differs, verified=<class> beside it "
+                "(missing-hold-severity)" % "|".join(sorted(ENUMS["SEVERITIES"])), expected)
+    return None
+
+
+def disposition_keys_refusal(st, kv):
+    """Decisions 5, 8 and 11 — the writer's rules on the two disposition
+    subtypes: alt= REQUIRED on an away decision record (away_decision_record);
+    why= from RARE_FIX_REASONS (or `none`) required on a finding record that
+    carries reach=rare at an effective severity of MED or below, and refused
+    without reach=rare; basis= from RAISE_BASES on a cap-raise=+1 record that
+    carries one. A record with no reach= is not checked, a raise with no
+    basis= is admitted, and alt= is admitted on any disposition."""
+    if st not in ("auto-disposition", "gate-disposition"):
+        return None
+    reasons = "|".join(RARE_FIX_REASONS)
+    if "why" in kv:
+        if kv["why"] not in RARE_FIX_REASONS + (RARE_NOTE_WORD,):
+            return ("why=%s is not a rare-fix reason (bad-why) — write why=<%s> on a rare finding that is fixed (`cover` when a "
+                    "named Critical Constraint or policy line covers it, `regression` for a regression with none of the four "
+                    "consequences), or why=%s on one that is noted" % (kv["why"][:40], reasons, RARE_NOTE_WORD),
+                    "why=<%s|%s> beside reach=rare" % (reasons, RARE_NOTE_WORD))
+        if kv.get("reach") != "rare":
+            return ("why= rides a finding record that carries reach=rare only (why-without-rare) — got reach=%s; copy the tuple's "
+                    "own reach= and why=, or drop why=" % (kv["reach"][:40] if "reach" in kv else "<absent>"),
+                    "reach=rare why=<%s|%s>, or neither key" % (reasons, RARE_NOTE_WORD))
+    elif kv.get("reach") == "rare" and route_severity(kv) in ("med", "low"):
+        return ("a finding record that copies reach=rare at an effective severity of MED or below says why: add why=<%s> for a "
+                "fix, or why=%s for a note (missing-why). The reason is the verifying leg's, on its tuple — a tuple without it is "
+                "incomplete: take one verification leg for it; never edit the round, never re-sort the finding"
+                % (reasons, RARE_NOTE_WORD),
+                "reach=rare why=<%s|%s> — copied from the round's verified tuple" % (reasons, RARE_NOTE_WORD))
+    if "basis" in kv and "cap-raise" in kv and kv["basis"] not in RAISE_BASES:
+        return ("basis=%s is not a raise basis (bad-basis) — a cap-raise=+1 record says what the raise rests on in one word: %s "
+                "(a HIGH or a CRIT verified in the cap round; a normal-use fault in what production code does; a rare fix made "
+                "for money, security, data sent outside or data loss) — a word, never a finding id"
+                % (kv["basis"][:40], "|".join(RAISE_BASES)), "cap-raise=+1 … basis=<%s>" % "|".join(RAISE_BASES))
+    if "alt" in kv and not kv["alt"].strip():
+        return ("alt= is blank (blank-alt) — name what was not chosen, or write alt=%s where there was no real alternative: "
+                "a blank value would put an empty line on the decisions list" % ALT_NONE,
+                "alt=<what was not chosen|%s>" % ALT_NONE)
+    why = rebind_refusal(st, kv)
+    if why is not None:
+        return why
+    if away_decision_record(st, kv) and "alt" not in kv:
+        return ("an away decision record names what was NOT chosen: add alt=<the alternative> — or alt=%s where there was no real "
+                "alternative (missing-alt; the writer requires it from v52.0 on a disposition that carries the away pair and "
+                "rec=, release acts, pre-approvals, set refreshes and foreign clears excepted). The decisions list shown at the "
+                "end of the run is every record whose alt= is not %s" % (ALT_NONE, ALT_NONE),
+                "… rec=<executor|composer>:<choice> alt=<what was not chosen|%s> away=<n> away_check=<config_hash> …" % ALT_NONE)
+    return None
+
+
+def writer_only_refusal(st, kv, log_path, via=None):
+    """THE one entry to the v52.0 writer-only rules, called by cmd_emit alone
+    (never by validate_record or a reader): (message, EXPECTED) or None.
+    v53.0: the rules of the lane record, the owed record and the production
+    hold's two keys follow the v52.0 ones here, in that order — each returns
+    None for a record that is not its own, so every v52.0 refusal keeps its
+    text and its place. `via` is set by the two `lanes` verbs alone
+    (`claim` | `start`), which write through this same path.
+    v54.0: the rules of the carry record and of the four staging decision
+    records follow, after the owed record's and before the hold's two keys —
+    each, again, None for a record that is not its own. A record of one of
+    the four staging classes is asked for its own evidence BEFORE the generic
+    alt= rule, so its refusal names its whole shape; every other record meets
+    the v52.0 and v53.0 rules first, in the order it always has."""
+    if st == "must-pause":
+        return pause_kind_refusal(kv, log_path)
+    why = None
+    if st in ("auto-disposition", "gate-disposition") and staging_decision_owned(kv):
+        why = staging_decision_refusal(st, kv, log_path)
+    if why is None:
+        why = disposition_keys_refusal(st, kv)
+    if why is None:
+        why = lane_refusal(st, kv, via)
+    if why is None:
+        why = owed_refusal(st, kv, log_path)
+    if why is None:
+        why = carry_refusal(st, kv, log_path)
+    if why is None:
+        why = hold_keys_refusal(st, kv)
+    if why is None:
+        # review round 44: LAST, so every refusal above keeps its text and its place — only a record that every other
+        # rule admits meets it
+        why = away_pair_refusal(st, kv, log_path, via)
+    return why
+
+
+def away_notice_at_once(kv, runkey, log_root):
+    """Step HA (HA0 — the three notice items sent from Phase 3): does this
+    `auto-disposition`, whose tiering computes `queued`, carry a notice the
+    operator is owed AT THE TIME? Only the paired notice's computed mode
+    changes; no record gains a key. True for:
+      * an away decision record on a FINDING's route that leaves the finding
+        unfixed — the writer's own reading of its words, the one the hold's
+        keys rule uses — whatever its severity (Decision 7: one notice at the
+        time for a finding that does not hold production); a fix's record,
+        and a record with no away pair, keep their mode;
+      * a lane record `choice=carried` with `staging=not-passed` — the run's
+        work reached production before its own staging check (Decision 1,
+        point 7) — ONCE per path and commit: the same record written again
+        sends nothing;
+      * an owed record (`choice=owed`) written while a release pause of this
+        run is already open under the record's own run key or on its path —
+        no pause of the path's own will follow, so the record must carry the
+        notice itself (Decision 4: the withheld act; M8d's occupied key).
+        Every other owed record keeps `queued`.
+    `log_root` is the run's stage-log folder, read under the run's lock, or
+    None for a record printed to stdout. A read that is not whole takes the
+    louder answer."""
+    if finding_route_key(kv.get("key")):
+        return "away" in kv and "away_check" in kv and finding_disposition_reading(kv) == "unfixed"
+    cls = _away_act_class(kv.get("key"))
+    if cls == LANE_CLASS:
+        if kv.get("choice") != "carried" or kv.get("staging") != "not-passed":
+            return False
+        if log_root is None:
+            return True
+        records, problems = _coord_records(log_root)
+        return bool(problems) or not any(
+            k is not None and sub == "auto-disposition" and _away_act_class(k.get("key")) == LANE_CLASS and k.get("choice") == "carried"
+            and k.get("staging") == "not-passed" and k.get("path") == kv.get("path") and k.get("commit") == kv.get("commit")
+            for sub, k, _loc, _order, _text, _why in records)
+    if cls == STAGING_FIX_CLASS:
+        # v54.0 (Decision 14, 1): a failed staging item's fix carried by the next group is "recorded with alt= and one
+        # notice; it is not a pause" — the record carries the notice itself, at the time
+        return kv.get("choice") == STAGING_DECISION_CLASSES[STAGING_FIX_CLASS][0]
+    if cls == OWED_CLASS and kv.get("choice") == "owed" and log_root is not None:
+        records, problems = _coord_records(log_root)
+        strict = pause_strict(records)
+        return bool(problems or strict["problems"]) or any(
+            _away_act_class(pkv.get("key")) in AWAY_RELEASE_CLASSES
+            and (pair[0] == runkey or (pkv.get("path") and pkv.get("path") == kv.get("path")))
+            for pair, pkv, _loc in strict["all"])
+    return False
+
+
+def cmd_emit(flags, etype, kvs, sink, via=None, wrote=None):
+    # `via` (v53.0): set by the two `lanes` verbs alone — `claim` | `start` — which write through this one path
+    # `wrote` (Step HA, HA4): a list `lanes start` passes — the OWNERSHIP line is appended to it exactly as it was
+    # written, so the verb can find its own line in the logs afterwards (lane_start_overtaken)
+    # Step HA (HA0): this function is re-bound below, at the run's lock, to its wrapper (_emit_under_run_lock) — every
+    # caller reaches it through that wrapper, which lets go of whatever run lock the call took, on every way out
     runkey = flags["--run"]
     role = flags["--role"]
     if etype is None:
@@ -3302,6 +5610,117 @@ def cmd_emit(flags, etype, kvs, sink):
             # (round 10 LOW-4; Step H round 22 LOW).
             if any(raw_classify(t, "ci-verdict") is not None for t in _prior_raw()):
                 refuse("a merge start WITHOUT the away pair in a log that holds a ci-verdict line — an unattended merge start carries away=<n> away_check=<config_hash> (Decision 3, F2)")
+        # v52.0 (plan-loop-decide-in-place, Decisions 4, 5, 8, 10, 11): the
+        # WRITER-ONLY rules on the keys this release adds — stop= / undo= on a
+        # pause, alt= on an away decision record, why= beside reach=rare,
+        # basis= on a raise, the re-bind record's evidence. Here, on the emit
+        # path, for the reason the smoke_by= rule above is here: no reader
+        # re-applies them, so every record written before v52.0 reads as it
+        # did. AFTER the away-start refusals above, which keep their text and
+        # their order (a start under a key that is no release act is refused
+        # as that — D9 (d) — before it is asked for an alt=), and before the
+        # record is assembled, any notice and any write.
+        # v53.0 Step HA (task HA0; peer round 14, PR-HIGH-1401 and PR-HIGH-1402 — Decision 10, the sequence, point
+        # 5 (i)): a COORDINATION record aimed at a stage log is decided and appended as ONE step. The run's folder lock
+        # is taken HERE — before every state-dependent read below (a settlement's evidence, the downgrade and
+        # named-deployment checks of an owed record, the pause dedupe, the emit-start guard, an outcome's binding, the
+        # notice's mode) — and held through the append; the wrapper lets it go. Under a `lanes` verb it is already held
+        # and is re-entered, never taken twice. Not had: the record is written with NO number; a write that CERTIFIES is
+        # refused where the lock is merely busy — it says to ask again — and a pause is never refused for it.
+        _root = os.path.dirname(sink) if sink is not None else None
+        _coord = bool(_root is not None and seq_numbered(st, kv) and PROBE_LOG_NAME_RE.match(os.path.basename(sink)))
+        _lock = None
+        if _coord:
+            _lock = run_lock_take(_root)
+            if _lock == "held":
+                _EMIT_LOCK_FRAMES[-1]["held"].append(_root)
+            else:
+                _RUN_LOCK_MISSED.add(_run_lock_key(_root))
+                _EMIT_LOCK_FRAMES[-1]["missed"].append(_run_lock_key(_root))
+        _outcome = (st in ("auto-disposition", "gate-disposition") and _away_cls == "deploy-production"
+                    and kv.get("choice") in ("done", "failed"))
+        _certifies = _coord and (
+            via is not None or (_outcome and "answers" in kv)
+            or (st == "auto-disposition" and _away_cls == OWED_CLASS
+                and (kv.get("choice") == "settled" or (kv.get("choice") == "owed" and (kv.get("owes") == "staging" or "commit" in kv))))
+            # v54.0: a staging decision record is counted or checked against the run's logs; so is an ask written again
+            # under its id, a `carrying` record and (Round 46) a confirmation, which reads this run's own declines. A
+            # fresh ask and a decline read no log and are never refused for the lock
+            or (st == "auto-disposition" and (
+                staging_decision_owned(kv)
+                or (_away_cls == CARRY_CLASS and (kv.get("choice") in ("carrying", "confirmed")
+                                                  or (kv.get("choice") == "asked" and "ask" in kv))))))
+        if _certifies and _lock == "busy":
+            refuse("another writer of this run holds its log folder's lock, and it was not had inside %d seconds (run-lock-busy) — "
+                   "this record CERTIFIES something read from the run's stage logs (a settlement's evidence, what an owed "
+                   "record may state, a start, an outcome's attempt), and that read and the append are one locked step: "
+                   "nothing was decided and nothing written. Ask again — the same command; a pause is never refused for the lock"
+                   % SEQ_LOCK_WAIT_S, "the same command again")
+        _wo = writer_only_refusal(st, kv, flags.get("--log"), via)
+        if _wo is not None:
+            refuse(*_wo)
+        # v54.0 (Decisions 10 and 11): the ask id is the WRITER's — minted here on a fresh `asked` record, after every
+        # rule has admitted it, as a hold's id is minted; an ask written again carries the id its first record was given
+        # (carry_refusal has verified it against this run's own log). The id is printed once the record is written.
+        _ask_minted = (st == "auto-disposition" and _away_cls == CARRY_CLASS and kv.get("choice") == "asked" and "ask" not in kv)
+        if _ask_minted:
+            kv["ask"] = secrets.token_hex(CARRY_ASK_BYTES)
+        # v53.0 (Decision 10, the sequence): seq= is assigned by this writer at the write, under the run's lock; a
+        # caller never types it
+        if seq_numbered(st, kv) and "seq" in kv:
+            refuse("seq= is the writer's own: the helper numbers every coordination record it appends to a stage log, under "
+                   "the run's lock (seq-is-the-writers) — a typed number could place a record before one already written",
+                   "the same command without seq=")
+        # Step HA (HA0; peer round 14, PR-HIGH-1403 — Decision 10, the sequence, point 5 (ii)): an outcome names its
+        # attempt. The writer binds a production deploy's outcome to its start by itself wherever ONE reading is
+        # possible; an outcome that REPEATS one already on record for its identity cannot be told from a redelivery, so
+        # there the caller names the start — answers=<the number `lanes start` printed> — and the writer verifies it.
+        _bound = None
+        if _outcome:
+            _usage_out = ("emit OWNERSHIP:%s … key=%s choice=%s path=%s … answers=<the number `lanes start` printed for the "
+                          "start this outcome is of>" % (st, kv.get("key"), kv.get("choice"), _shq(kv.get("path", "<path>"))))
+            _bind = act_outcome_binding(_root, dict(kv, run=runkey)) if _coord and kv.get("path") else None
+            _opens = [n for n in (_bind["open"] if _bind else ()) if n is not None and n not in _bind["shared"]]
+            if "answers" in kv:
+                # (Step HA, HA1 — LOW-2704: a read that is not whole goes on to the verification below, which says so —
+                # the binding reads `repeat` as false there, and this test used to answer first, with the wrong word)
+                if _bind is None or _lock != "held" or not (_bind["repeat"] or _bind["problems"]):
+                    refuse("answers= on a production deploy's outcome is the writer's own: the helper binds the outcome to the one "
+                           "start it answers — the earliest start of its run key, key, grant and path with no outcome "
+                           "(answers-is-the-writers). A caller types it in ONE case — an outcome that repeats one already on "
+                           "record for that identity, written with --log to a stage log on a host that has a file lock — and "
+                           "this is not it", "the same command without answers=")
+                if _bind["problems"] or parse_count(kv["answers"]) not in _opens:
+                    refuse("answers=%s names no open start of this outcome's identity (answers-no-open-start) — the writer verifies "
+                           "it: that start exists, is of the outcome's run key, key, grant and path, and has no outcome. %s"
+                           % (kv["answers"][:20],
+                              ("The run's stage logs could not be read whole (%s): write the outcome without answers= once they do"
+                               % "; ".join(_bind["problems"])[:200]) if _bind["problems"] else
+                              ("The open start%s of that identity: seq=%s" % ("" if len(_opens) == 1 else "s", ", ".join(str(n) for n in _opens)))
+                              if _opens else
+                              "No start of that identity is open: an outcome already on record needs no second record — write "
+                              "nothing; the lane is freed by the claim's choice=released record"),
+                           _usage_out if _opens else
+                           "the same command without answers=, once the run's stage logs read whole" if _bind["problems"] else
+                           "nothing — the outcome is already on record")
+            elif _bind is not None and _lock == "held" and _bind["repeat"] and _opens:
+                refuse("this outcome repeats one already on record for its run key, key, grant and path — the same choice= and "
+                       "commit= — while a start of that identity is open (outcome-repeats): the writer cannot tell a redelivery "
+                       "of the recorded outcome from the open start's own. An outcome already on record needs no second record: "
+                       "if this is that one, write nothing. If it is the outcome of the start still open, name it — add "
+                       "answers=%s, the number `lanes start` printed for that start (open: seq=%s)"
+                       % (_opens[0], ", ".join(str(n) for n in _opens)), _usage_out)
+            elif _bind is not None and _lock == "held" and not _bind["repeat"]:
+                _bound = _bind["bind"]
+        # v53.0 (Decision 1, point 4): the claim's last check and the step's start are ONE transition — `lanes start`
+        # makes both under the base's lock. A production start typed through emit for a path on which THIS run's logs
+        # hold a claim that has no start is refused; a step on the correlation route holds no claim and is written as
+        # before, and so is every start of a log that holds no lane record.
+        if (via is None and st in ("auto-disposition", "gate-disposition") and kv.get("choice") == "start"
+                and _away_cls == "deploy-production" and "--log" in flags):
+            _ls = lane_emit_start_refusal(os.path.dirname(flags["--log"]), kv.get("path"))
+            if _ls is not None:
+                refuse(*_ls)
         # v35.0 A9 / D8: the record-before-act guard — read the prior log BEFORE
         # the write; the warning is printed after it and never refuses.
         _no_start_warn = (st in ("auto-disposition", "gate-disposition") and "--log" in flags
@@ -3358,6 +5777,7 @@ def cmd_emit(flags, etype, kvs, sink):
 
         # the writer's OWN serializer (R15: shared with the selftest's generated corpus)
         _line, _tokens = assemble_ownership_record(st, ts, logged, runkey, ownership_required(st, kv), kv, kvs)
+        _own_at = len(lines)
         lines.append(_line)
         token_lists.append(_tokens)
 
@@ -3409,6 +5829,9 @@ def cmd_emit(flags, etype, kvs, sink):
                 refuse("class= must be one of %s" % ", ".join(sorted(ENUMS["NOTIFY_CLASSES"])))
             # (a caller mode= token is refused by validate_record — mode is COMPUTED)
             mode = compute_mode(cls, route_sev)
+            if st == "auto-disposition" and mode == "queued" and away_notice_at_once(kv, runkey, _root if _coord else None):
+                # Step HA (HA0; from Phase 3 — Decisions 1, 4 and 7): a notice the operator is owed at the time
+                mode = "immediate"
             # v33.0 D5 (PR-MED-005): the must-pause RE-FIRE dedupe runs BEFORE
             # any notice or write — with --log present, the same qualified key
             # already owning a must-pause with NO later gate-disposition, whose
@@ -3423,11 +5846,31 @@ def cmd_emit(flags, etype, kvs, sink):
                 if "--log" in flags and _lv is not None:
                     _open_age = must_pause_open_owner_age(flags["--log"], runkey, kv["key"])
                     if _open_age is not None and _open_age < _lv * 60:
+                        if _away_act_class(kv["key"]) in CONTINUES_CLASSES:
+                            # v53.0 Phase 5 (Round 32, LOW-3202 — Decision 4, one open pause per key; M8d; M20's first
+                            # half): under a RELEASE key this refusal is also where ANOTHER path's need for a pause
+                            # lands, and there the composer owes a record — so the refusal says what is written in the
+                            # pause's place and prints it. Its first words are the ones it has always had; under every
+                            # other key the message below keeps its bytes.
+                            refuse("OWNERSHIP:must-pause key=%s already has an OPEN owner %d s old (no later gate-disposition) inside the %d-min liveness window — the re-fire is REFUSED as a whole pair; the open gate keeps its existing owner and notice (D5, PR-MED-005). A release key holds ONE open pause: where this is the same question again, write nothing; where it is ANOTHER path's need for a pause, that path is recorded as owed in the pause's place — stops=yes where the need is a failure after a production act, else stops=no — and when the open pause closes, a path owed with stops=yes opens its own pause first"
+                                   % (kv["key"], _open_age, _lv),
+                                   "emit OWNERSHIP:auto-disposition … key=%s-%s choice=owed path=%s owes=<production|staging> stops=<yes|no> reason=<why this path waits> rec=%s [away=<n> away_check=<config_hash>]"
+                                   % (runkey, OWED_CLASS, _shq(kv["path"]) if kv.get("path") else "<the path>", OWED_REC))
                         refuse("OWNERSHIP:must-pause key=%s already has an OPEN owner %d s old (no later gate-disposition) inside the %d-min liveness window — the re-fire is REFUSED as a whole pair; the open gate keeps its existing owner and notice (D5, PR-MED-005); narrate in chat only"
                                % (kv["key"], _open_age, _lv))
             _paused = kv.get("detail") or kv.get("reason") or ("%s %s" % (st, kv["key"]))
             if mode == "immediate":
                 summary = _paused
+                if (st == "auto-disposition" and _away_cls == LANE_CLASS and kv.get("choice") == "carried"
+                        and kv.get("staging") == "not-passed"):
+                    # Step HA (HA4; peer round 30, PR-MED-3002 — Must-handle M8b: the run "says so, in the record and in
+                    # one notice"): this ONE notice says what happened from the record's own fields — the path, the
+                    # deployment, and that the work went out before this run's own staging check — whatever the caller's
+                    # detail= holds (an observation's begins `observed only`); the detail is kept after it. Every other
+                    # notice keeps its body.
+                    summary = ("%s: this run's work reached production on another run's release (deployment %s) before this "
+                               "run's own staging check passed" % (kv.get("path", "<path>"), kv.get("commit", "<commit>"))
+                               + (" — %s" % kv["detail"] if kv.get("detail") else ""))
                 if "rec" in kv:
                     summary = "%s [rec=%s]" % (summary, kv["rec"])  # D6: the recommendation rides the body
                 state = "sent" if fire_notice(runkey, summary, cls, kv.get("reason")) else "failed"
@@ -3446,14 +5889,48 @@ def cmd_emit(flags, etype, kvs, sink):
                        fmt_kv("epoch", epoch), fmt_kv("mode", mode), fmt_kv("class", cls)]
             lines.append("NOTIFY: " + " ".join(nparts))
             token_lists.append(["NOTIFY:"] + nparts)
+        # v53.0 (Decision 10, the sequence; peer round 13): the record's place in the run's ONE order is assigned here,
+        # at the write — read-then-append under an exclusive lock on the run's own log folder. Only a record appended to
+        # a stage log is numbered (the names every coordination reader reads); a number that cannot be established (a
+        # stage log that does not read) is left off, which reads as the stricter case — the record is never refused.
+        # Step HA (HA0; point 5 (i)): a number is issued ONLY under the held lock — taken above, before this record's
+        # own checks — and never past the highest a reader reads; with no lock the record carries none.
+        _n, _why_none = (None, None)
+        if _coord:
+            if _lock == "held":
+                _n, _why_none = _seq_next(_root)
+            _extra = ([fmt_kv("seq", str(_n))] if _n is not None else []) + ([fmt_kv("answers", str(_bound))] if _bound else [])
+            if _extra:
+                lines[_own_at] += " " + " ".join(_extra)
+                token_lists[_own_at] = token_lists[_own_at] + _extra
         write_lines(sink, lines, token_lists=token_lists)
+        if wrote is not None:
+            wrote.append(lines[_own_at])
+        if st == "auto-disposition" and _away_cls == CARRY_CLASS and kv.get("choice") == "asked":
+            # v54.0: the ask's id, for the composer — the one line this emission prints (`lanes` prints it too)
+            sys.stdout.write("carry: asked ask=%s%s path=%s foreign_run=%s commits=%d\n"
+                             % (kv["ask"], " (a fresh ask)" if _ask_minted else " (the same ask, written again)",
+                                _lane_show(kv["path"]), kv["foreign_run"], len(carry_commits(kv["commits"]))))
+        if _coord and _lock == "busy":
+            sys.stderr.write("warning: this record is written with no seq= — the run's folder lock was not had inside %d seconds "
+                             "(another writer of this run holds it); it has only the same-log rules\n" % SEQ_LOCK_WAIT_S)
+        elif _why_none == "exhausted":
+            sys.stderr.write("warning: this record is written with no seq= — the run's sequence is exhausted (the highest number "
+                             "a reader reads, %d, is on record) and no further number is issued; it has only the same-log rules\n"
+                             % SEQ_MAX)
+        if _outcome and _bind is not None and _bind["repeat"] and _bind["open"] and not _opens and "answers" not in kv:
+            # (Step HA, HA4 — peer round 30, PR-HIGH-3002, kept as a note: "for the lane" — the lane fold resolves no start
+            # with it; the grant's release reader, unchanged since v52.1, pairs it as it always did)
+            sys.stderr.write("warning: %s outcome repeats one already on record and its open start carries no number — it is "
+                             "written unbound and resolves no start for the lane; the lane is freed by the claim's choice=released record\n"
+                             % kv["key"])
         if _no_start_warn:
             sys.stderr.write("warning: %s%s outcome recorded with no start before it — record starts before the act\n"
                              % (kv["key"], " path=%s" % kv["path"] if "path" in kv else ""))
         if st == "must-pause" and sink is not None:
             # v34.1 D11: the paste-ready ask — after the pair, file sink only.
             _print_pause_ask(kv["key"], epoch, state, _paused, kv.get("rec"), kv.get("options"))
-        return
+        return _n       # the number the record was written with, or None — `lanes start` prints it (Step HA, HA0)
 
     # ---- NOTIFY standalone ----
     if etype.startswith("NOTIFY:"):
@@ -6952,7 +9429,8 @@ AWAY_VERBS = ("grant", "end", "check", "report", "ci-verdict", "census", "lint")
 # AWAY_END_REASONS) — refused while a release act is in flight
 AWAY_AUTO_END_REASONS = ("release-done", "run-stop")
 # v40.0 Phase 1 (plan-one-run-per-plan D5): the journal states on which an
-# `away end reason=release-done` WITH --log-root is admitted — the run has
+# `away end reason=release-done` is admitted (from v50.3 that end always
+# carries --log-root; before, the test ran only with it) — the run has
 # CLOSED (the final group's verified merge, its teardown, or its green close).
 # A PURPOSE-SPECIFIC set, never _TERMINAL_STATES (whose close-idempotency
 # readers deliberately include the interrupted outcomes paused /
@@ -6971,8 +9449,11 @@ AWAY_VERB_GRAMMAR = {
     "grant":  {"flags": {"--policy-log", "--iso", "--plan", "--log-root"},
                "required": ("--policy-log", "--iso", "--plan", "--log-root"),
                "kvs": {"scope", "allows", "widens"}, "kvs_required": ("scope",)},
-    # v35.0 A11: --log-root is OPTIONAL on end (never required) — it fills the
-    # printed report recipe; a legacy end without it writes the same record.
+    # v35.0 A11: --log-root fills the printed report recipe. v50.3 (D3): it is
+    # REQUIRED with an automatic reason (release-done | run-stop — refused
+    # inside cmd_away with the command to fill in, so that end's checks always
+    # run) and stays optional with back | autonomy-off, whose end without it
+    # writes the same record.
     # v40.0 D5: --base — REQUIRED with reason=release-done and --log-root (the
     # closed-run gate reads <base>/.cursor/loops/<iso>-isolation), refused on
     # every other end (the total-argv contract); registered at value_flags,
@@ -7689,7 +10170,7 @@ def _marker_in(text, sub):
     return text is not None and _marker_re(sub).search(text) is not None
 
 
-def raw_record_lines(path, missing_is_error=False):
+def raw_record_lines(path, missing_is_error=False, tail=None):
     """Decision 5's RAW probe-log reader, shared by every reader that admits,
     parks, or clears (the hold fold, the CI-history classifier, the late-start
     exemption, the post-verdict scan). The input is BYTES split on LF only; a
@@ -7724,6 +10205,11 @@ def raw_record_lines(path, missing_is_error=False):
         out.append(_strict_decode(p))
     if last:
         out.append(_strict_decode(last))
+    if tail is not None:
+        # v53.0 (peer round 12): whether the last line returned is an UNTERMINATED fragment — known here, from the one
+        # byte snapshot the lines were cut from, and handed on only to a caller that asks (every other caller's
+        # interface is as it was)
+        tail.append(bool(last))
     return out, None
 
 
@@ -8218,7 +10704,7 @@ def ci_late_start_refusal(lines, runkey, kv, event_ts):
 
 
 # --- the folds' RAW input path (Decision 5; v44.0 D2 / D17 share it) ---
-def _away_raw_probe_lines(log_root, problems):
+def _away_raw_probe_lines(log_root, problems, tails=None):
     """THE raw input path every fail-closed fold reads — the hold fold (v35.1),
     the pre-approval fold (v44.0 D2) and the strict production-park fold
     (v44.0 D17): every `stage-<N>-probe.log` directly under the root in stage
@@ -8234,10 +10720,14 @@ def _away_raw_probe_lines(log_root, problems):
     logs, listing = _away_probe_log_names(log_root)
     problems.extend(listing)
     for _num, nm in logs:
-        lines, err = raw_record_lines(os.path.join(log_root, nm), missing_is_error=True)
+        _tail = []
+        lines, err = raw_record_lines(os.path.join(log_root, nm), tail=_tail, missing_is_error=True)
         if lines is None:
             problems.append("probe log %s could not be read (%s)" % (nm, err))
             continue
+        if tails is not None:
+            # v53.0 (peer round 12): the line number of this log's unterminated last line, or None — from the same read
+            tails[nm] = len(lines) if _tail and _tail[0] else None
         for i, text in enumerate(lines, 1):
             yield nm, i, text
 
@@ -9154,10 +11644,68 @@ def _census_probe_age(log_root):
         _dir_close(root_fd)
 
 
+# --- v50.3 (plan-loop-fast-start D3): the filled `away end` command — ONE
+# builder and ONE reason-by-scope rule, behind the census's `recipe:` line,
+# `away check`'s owed-end line and the refusal of an automatic end that left
+# out --log-root. A printed command is pasted as printed, never retyped.
+
+def away_end_reason(scope):
+    """The automatic end's reason= by SCOPE (the belated end's rule):
+    `release-done` with `merge` in scope=, `run-stop` without."""
+    return "release-done" if "merge" in scope.split(",") else "run-stop"
+
+
+def away_run_journal(base, iso):
+    """The run's isolation journal, <base>/.cursor/loops/<iso>-isolation, as
+    `away end`'s closed-run gate reads it — and, from v50.3, as `away check`
+    reads it for the owed end, so the line is printed on the bytes the end
+    will be judged by: (first-wins key/values, path, None), or (None, path,
+    the exception) when the file cannot be read or decoded. The identity
+    bind (iso=) and the state test stay with each caller.
+    The bytes come through _away_read_bytes, the away family's one reader
+    (its permissive profile: a pathname, symlinks followed, no cap) — a
+    non-blocking open and a regular file required, so a named pipe, a
+    device or a directory at the journal's path is an OSError here, never
+    a stalled open. Round 12 PR-REG-001: the check reads this on every
+    call for a run under a grant, and a plain open() of a pipe with no
+    writer never returns; the end's gate, which read it that way before
+    v50.3, is covered by the same change. The lines are the census's
+    (_census_one): strict UTF-8, then splitlines()."""
+    jpath = os.path.join(base, ".cursor", "loops", "%s-isolation" % iso)
+    try:
+        return _rc_parse_kv_lines(_away_read_bytes(jpath).decode("utf-8").splitlines())[0], jpath, None
+    except (OSError, UnicodeDecodeError) as e:
+        return None, jpath, e
+
+
+def away_closing_runkey(jkv):
+    """The --run of a closed run's end: the LAST `stage-<N>` of the journal's
+    phases=, `stage-1` when it names none (or there is no journal)."""
+    nums = re.findall(r"stage-([0-9]+)", (jkv.get("phases") if jkv else None) or "")
+    n = parse_count(nums[-1]) if nums else None
+    return "stage-%d" % n if n is not None else "stage-1"
+
+
+def away_end_recipe(runkey, pol, iso, plan, log_root, base, grant, reason):
+    """The `away end` command for one grant, as ONE line with no terminator:
+    every value shell-quoted, --log-root always given, and --base beside it
+    with reason=release-done only (v40.0 D5: the closed-run gate reads that
+    base's journal; every other end refuses --base). A `log_root` or `base`
+    of None prints the literal placeholder for the caller to fill — the
+    refusal of an automatic end that left --log-root out names the command
+    this way."""
+    import shlex
+    q = shlex.quote
+    return ("python3 scripts/loop-journal.py away end --run %s --role composer --policy-log %s"
+            " --iso %s --plan %s --log-root %s%s grant=%s reason=%s"
+            % (q(runkey), q(pol), q(iso), q(plan), q(log_root) if log_root is not None else "</abs/log-root>",
+               " --base %s" % (q(base) if base is not None else "</abs/base>") if reason == "release-done" else "",
+               grant, reason))
+
+
 def _census_one(dir_fd, base, names, iso):
     """(census line, recipe line or None, bound?) for one `<iso>-policy.log`.
     Raises on nothing it can classify; the caller catches the rest per log."""
-    import shlex
     loops = os.path.join(base, ".cursor", "loops")
     reasons = []
     # the run's journal — best-effort, first-wins (_rc_parse_kv_lines)
@@ -9240,18 +11788,11 @@ def _census_one(dir_fd, base, names, iso):
         parts += ["grant=%d" % g["n"], "scope=%s" % scope, "ts=%s" % g["kv"]["ts"],
                   fmt_kv("plan", plan_used), fmt_kv("log_root", log_root)]
         if journal in AWAY_CENSUS_RECIPE_STATES:
-            nums = re.findall(r"stage-([0-9]+)", jkv.get("phases") or "")
-            n = parse_count(nums[-1]) if nums else None
-            runkey = "stage-%d" % n if n is not None else "stage-1"
-            q = shlex.quote
-            reason = "release-done" if "merge" in scope.split(",") else "run-stop"
-            # v40.0 D5: the release-done end REQUIRES --base (the closed-run
-            # gate reads this base's journal — cleaned or merged here, so the
-            # printed recipe is admitted); run-stop takes no --base.
-            recipe = ("recipe: python3 scripts/loop-journal.py away end --run %s --role composer --policy-log %s"
-                      " --iso %s --plan %s --log-root %s%s grant=%d reason=%s"
-                      % (q(runkey), q(os.path.join(loops, "%s-policy.log" % iso)), q(iso), q(plan_used), q(log_root),
-                         " --base %s" % q(base) if reason == "release-done" else "", g["n"], reason))
+            # the command is away_end_recipe's (v50.3: the one builder, shared
+            # with `away check`'s owed-end line) — its bytes here are v50.2's
+            recipe = "recipe: " + away_end_recipe(
+                away_closing_runkey(jkv), os.path.join(loops, "%s-policy.log" % iso), iso, plan_used, log_root, base,
+                g["n"], away_end_reason(scope))
     parts += ["journal=%s" % journal, "marker=%s" % marker, "probe_age_min=%s" % ("none" if age is None else age)]
     if plan_self:
         parts.append("plan_source=self")
@@ -9322,7 +11863,8 @@ def _away_report_recipe(runkey, pol, iso, plan, log_root, grant):
     canonical --out file under the log root (the literal `<log-root>`
     placeholder, for the composer to fill, when --log-root was not given).
     Printed by `away end` and (v47.0 D22) by a widening, for the grant it
-    ended."""
+    ended — and, from v50.3, by `away check` beside the owed end, for the
+    grant that end will end (away_owed_end_lines)."""
     import shlex
     q = shlex.quote
     lr = q(log_root) if log_root is not None else "<log-root>"
@@ -9347,6 +11889,254 @@ def away_release_open(log_root, grants, g):
     release = _away_classify(records, grants, g)[3]
     open_idx = away_release_pairing([rkv for rkv, _loc in release])[0]
     return [(rkv, loc) for idx, (rkv, loc) in enumerate(release) if idx in open_idx], []
+
+
+# --- v50.3 (plan-loop-fast-start D3 / D5): what `away check` prints AFTER its
+# `away:` line — the owed end of a closed run's bound grant, and the `Waiting
+# for you:` line of a bound grant with a stop open. Read-only, and additive:
+# the `away:` line and the exit status are what they were, and a read that
+# fails prints nothing here (away_check_extras).
+AWAY_OWED_END_PREFIX = "away-end-owed: "
+AWAY_WAITING_PREFIX = "Waiting for you: "
+AWAY_WAITING_NAMED = 5   # stops named on the line; the rest are counted
+
+
+def away_owed_end(scope, journal_state):
+    """D3's matrix — the ONE statement of when a run's bound grant owes its
+    end, by the grant's scope= and the journal's state: (reason, when), or
+    None while no end is owed.
+      - `merge` in scope → `release-done`, only once the journal reads
+        `merged` or `cleaned` (the census's recipe states) — never at
+        `retained-green`, where the merge is still to come. `when` is `now`
+        with neither `staging` nor `production` in scope, else
+        `after-release`: release steps follow the merge and the teardown, and
+        no journal state says they have finished.
+      - no `merge` in scope → `run-stop`, at the loop's own close: any of the
+        three closed states (`retained-green` included), `when` `now`.
+    Every other state — `active` after a group close that is not the final
+    one, a park, a state that cannot be read — owes none."""
+    reason = away_end_reason(scope)
+    closed = AWAY_CENSUS_RECIPE_STATES if reason == "release-done" else AWAY_RELEASE_DONE_STATES
+    if journal_state not in closed:
+        return None
+    tokens = scope.split(",")
+    later = reason == "release-done" and ("staging" in tokens or "production" in tokens)
+    return reason, "after-release" if later else "now"
+
+
+def away_owed_end_lines(st, pol, iso, plan, log_root):
+    """The owed end, for `away check`: [] while none is owed or anything on
+    the way cannot be read, else THREE lines — the statement (whose step it
+    is, and when), then the filled `away end` command and the filled `away
+    report` command, each on a `recipe: ` line of its own, pasted as printed.
+    Printed on every call until the end is written (the log then reads
+    `ended`). The grant is the policy log's OPEN one, whatever the `away:`
+    line's state token (a `departure-mismatch` read still has a grant to
+    end — the belated end's rule). The journal is the one the end's own gate
+    will read: <base>/.cursor/loops/<iso>-isolation, <base> the checkout the
+    policy log sits under (`<base>/.cursor/loops/<iso>-policy.log`) — a
+    policy log anywhere else names no base, and nothing is printed. A run
+    with no journal (`branch` | `none`) prints nothing: no record says it has
+    closed; its `run-stop` end is the skill's rule, and the end admits it.
+    The DIRECTORY read for an act in flight, and printed in both commands, is
+    the journal's own (journal_log_root — the census's directory), and the
+    caller's `log_root` must name that same directory or nothing is printed
+    (round 13 PR-MED-001; the comment at the read says why). What the reader
+    runs is the command AFTER each `recipe: ` label, never the line."""
+    if st["state"] != "bound":
+        return []
+    g = st["open"]
+    loops = os.path.dirname(pol)
+    dot = os.path.dirname(loops)
+    if os.path.basename(loops) != "loops" or os.path.basename(dot) != ".cursor":
+        return []
+    base = os.path.dirname(dot)
+    # every value that reaches a command line is one physical line's worth
+    if any(reason_of(check_value_safety, k, v) is not None
+           for k, v in (("policy-log", pol), ("log-root", log_root), ("base", base))):
+        return []
+    jkv, _jpath, err = away_run_journal(base, iso)
+    if err is not None or jkv.get("iso") != iso:
+        return []
+    jstate = jkv.get("state", "")
+    owed = away_owed_end(g["kv"]["scope"], jstate)
+    if owed is None:
+        return []
+    reason, when = owed
+    # Round 13 PR-MED-001: the run's directory is the JOURNAL's, never the
+    # caller's unchecked --log-root — journal_log_root, the one reading of a
+    # journal's log_root= (for a usable value, and for a journal with no such
+    # key, exactly the directory the census prints: trailing slashes dropped,
+    # the <loops>/<iso> fallback). It is the directory read for an act in
+    # flight and the one both commands carry, so the check's end command is
+    # the census's line whatever spelling the caller used. And the cue is
+    # printed only when the caller's --log-root names that SAME directory
+    # (physical paths: a trailing slash or a link is the same one). Where they
+    # differ, or the journal's log_root= is there and cannot be used, nothing
+    # is printed: the `away:` line was computed on the caller's directory —
+    # there it reads departure-mismatch for want of the departure file — and
+    # a cue would join one directory's state to another's evidence (before
+    # this a merge-only grant read "due now" on an empty directory while the
+    # run's own held a release start with no outcome).
+    # Round 14 PR-LOW-001: the SPELLING of the loops folder and of the policy
+    # log is the census's too — joined from the base as _census_one joins
+    # them, never the caller's argument copied through. On a POSIX host the
+    # two are one string for the usual path; on a Windows host the shipped
+    # spelling is forward-slashed (canon_path) and the host's join puts a
+    # backslash, so the check's commands and the census's line differed in
+    # their bytes while naming one file. The census's spelling is used only
+    # when it names the SAME file as the --policy-log that was checked
+    # (physical paths); otherwise the caller's argument stands, so the end
+    # always names the policy log this check read. The fallback log folder is
+    # joined onto the same derived loops folder, and the report command takes
+    # the same policy-log argument as the end, so it is the line the end
+    # prints after it runs.
+    loops_c = os.path.join(base, ".cursor", "loops")
+    pol_c = os.path.join(loops_c, "%s-policy.log" % iso)
+    if (reason_of(check_value_safety, "policy-log", pol_c) is None and reason_of(canon_path, pol) is None
+            and reason_of(canon_path, pol_c) is None and canon_path(pol) == canon_path(pol_c)):
+        pol = pol_c
+    run_root, how = journal_log_root(jkv, os.path.join(loops_c, iso))
+    if how == "unusable" or reason_of(check_value_safety, "log_root", run_root) is not None:
+        return []
+    if (reason_of(canon_path, log_root) is not None or reason_of(canon_path, run_root) is not None
+            or canon_path(log_root) != canon_path(run_root)):
+        return []
+    log_root = run_root
+    acts, problems = away_release_open(log_root, st["grants"], g)
+    if problems:
+        return []
+    release = ("once every release step the scope covers (%s) has finished; a parked step keeps the grant bound"
+               % g["kv"]["scope"])
+    # Round 13 PR-LOW-001: what is run is the COMMAND after the `recipe: `
+    # label, never the line — a line run whole starts with `recipe:`
+    close = "To end it, run the command after `recipe: ` on each of the two lines below, as printed, the end first."
+    if acts:
+        # Round 12 PR-MED-001: an act in flight is the FIRST condition, never
+        # the only one. The line sends the composer back to this check once
+        # the outcome is recorded — the next read says when the end is due —
+        # and, where the scope reaches staging or production, carries that
+        # release condition here too: recording the staging outcome does not
+        # make the end due while production is still to run. The commands
+        # stay printed, and the closing sentence stops telling the composer
+        # to run them now.
+        say = ("Not yet: %s — record each outcome from the real state first, then run this check again; the end is"
+               " refused until then%s"
+               % ("; ".join("%s%s started and has no outcome (%s:%d)"
+                            % (_census_esc(rkv.get("key", "?"), 80),
+                               " path=%s" % _census_esc(rkv["path"], 80) if rkv.get("path") else "", loc[0], loc[1])
+                            for rkv, loc in acts),
+                  (". Recording it does not make the end due: it is due only %s." % release) if when == "after-release"
+                  else ", and the next read says when it is due."))
+        when = "after-act"
+        close = ("The two lines below carry the end's commands, each after `recipe: `, for that later read: run them, the"
+                 " end first, only when the condition it states holds.")
+    elif when == "after-release":
+        say = "It is due %s." % release
+    else:
+        say = "It is due now."
+    runkey = away_closing_runkey(jkv)
+    return [
+        "%siso=%s grant=%d reason=%s journal=%s when=%s — run %s has closed and its away grant %d is still bound."
+        " Ending it is the step of THIS run's composer; a session that reads another run's line does not take it."
+        " %s %s"
+        % (AWAY_OWED_END_PREFIX, iso, g["n"], reason, jstate, when, iso, g["n"], say, close),
+        "recipe: " + away_end_recipe(runkey, pol, iso, plan, log_root, base, g["n"], reason),
+        "recipe: " + _away_report_recipe(runkey, pol, iso, plan, log_root, str(g["n"])).rstrip("\n"),
+    ]
+
+
+def away_shared_log_root(pol, log_root):
+    """Is `log_root` the folder the policy log itself sits in — the loops
+    root, which a `branch` | `none` run logs into and shares with every other
+    such run of the checkout? (A run with a log folder of its own keeps its
+    policy log one level above it.) Canonical paths (canon_path, as the owed
+    end compares its directories); False where either cannot be made
+    canonical or no policy log is named."""
+    if not pol or not log_root:
+        return False
+    loops = os.path.dirname(pol)
+    if reason_of(canon_path, loops) is not None or reason_of(canon_path, log_root) is not None:
+        return False
+    return canon_path(loops) == canon_path(log_root)
+
+
+def away_waiting_line(log_root, iso, pol=None):
+    """D5's `Waiting for you:` line, for `away check` under a bound grant: []
+    with no stop open — or with any input unread (the stops are then not
+    known, and the `away:` line's own holds= / reason= already say so) — else
+    ONE line the composer ends every reply with, above the reminder line. It
+    COUNTS every open stop and NAMES the first AWAY_WAITING_NAMED of them
+    (the rest are "and <n> more"), each from the stop's OWN record: a
+    must-pause by its key= and reason=, a hold by its id, class and path —
+    through the one reader the watcher counts stops with
+    (run_open_stop_records). What is counted: every open must-pause under
+    `log_root`, and the open holds whose iso= is this run's (away_hold_fold
+    passes over another run's hold). For a run with a log folder of its own
+    both are the run's. For a `branch` | `none` run, whose log root is the
+    loops root, the must-pauses are those of every flat run recorded there
+    and the holds are still this run's alone — the watcher ties a flat
+    root's must-pauses to one run before it notifies (its flat_waiting), and
+    this line does not. So the line SAYS which it is (peer round 35
+    PR-MED-001): with a log folder of its own the stops are "open on run
+    <iso>"; where `log_root` is the folder `pol` sits in
+    (away_shared_log_root) they are open "in the log folder run <iso> shares
+    with this checkout's other branch or none runs", and the line ends by
+    saying that a hold named is this run's and a must-pause may be another
+    of those runs' — the count, the names and the prefix are the same."""
+    stops, problems = run_open_stop_records(log_root, iso)
+    if problems or not stops:
+        return []
+    names = []
+    for kind, _text, kv in stops[:AWAY_WAITING_NAMED]:
+        if kind == "hold":
+            names.append("hold %s on %s%s" % (_census_esc(kv.get("hold_id", "?"), 40),
+                                               _census_esc(_away_act_class(kv.get("key")) or "?", 40),
+                                               " path=%s" % _census_esc(kv["path"], 80) if kv.get("path") else ""))
+        else:
+            names.append("%s%s" % (_census_esc(kv.get("key", "?"), 80),
+                                   " (%s)" % _census_esc(kv["reason"], 80) if kv.get("reason") else ""))
+    if len(stops) > AWAY_WAITING_NAMED:
+        names.append("and %d more" % (len(stops) - AWAY_WAITING_NAMED))
+    n = len(stops)
+    if away_shared_log_root(pol, log_root):
+        # the loops root, shared by the checkout's `branch` | `none` runs: a must-pause there names no run, so the line
+        # does not claim it for this one (peer round 35 PR-MED-001); a hold is this run's by its iso=
+        return ["%s%s in the log folder run %s shares with this checkout's other branch or none runs — %s. %s for an answer: "
+                "a hold named here is this run's, and a must-pause may be another of those runs'."
+                % (AWAY_WAITING_PREFIX, "1 stop is open" if n == 1 else "%d stops are open" % n, iso, "; ".join(names),
+                   "It waits" if n == 1 else "Each waits")]
+    return ["%s%s on run %s — %s. %s for your answer."
+            % (AWAY_WAITING_PREFIX, "1 stop is open" if n == 1 else "%d stops are open" % n, iso, "; ".join(names),
+               "It waits" if n == 1 else "Each waits")]
+
+
+def away_check_extras(st, state, pol, iso, plan, log_root):
+    """Every line `away check` prints after its `away:` line (v50.3): the owed
+    end (D3) whenever the policy log holds an open grant, then the `Waiting
+    for you:` line (D5) only while the check itself reads `bound`. Each part
+    is all-or-nothing and never fails the check: a refusal, an exit or an
+    exception inside a part prints nothing for it on stdout and changes
+    nothing else the check prints or returns. (The readers the parts call
+    report what they could not read and do not exit, and a refusal is
+    captured, so nothing reaches stderr either on the paths the suite
+    stages; an exit some reader made would be caught here after its own
+    stderr line.)"""
+    out = []
+    parts = [lambda: away_owed_end_lines(st, pol, iso, plan, log_root)]
+    if state == "bound":
+        parts.append(lambda: away_waiting_line(log_root, iso, pol))
+    prev = _CAPTURE_REFUSALS[0]
+    _CAPTURE_REFUSALS[0] = True
+    try:
+        for part in parts:
+            try:
+                out += part()
+            except (Exception, SystemExit):
+                pass
+    finally:
+        _CAPTURE_REFUSALS[0] = prev
+    return out
 
 
 # v47.0 (plan-loop-autonomy-group-2 T1.8 / D22): widening in one step.
@@ -9557,8 +12347,14 @@ def cmd_away(flags, verb, kvs):
                          % (_hs, _ps, _as, _away_q(err)[:160], "; " + _tail if _tail else ""))
         sys.exit(3)
     if verb == "check":
-        state, out = _away_check_line(away_state(lines, iso, plan), log_root, iso)
+        st = away_state(lines, iso, plan)
+        state, out = _away_check_line(st, log_root, iso)
         sys.stdout.write(out + "\n")
+        # v50.3 (plan-loop-fast-start D3 / D5): the owed end and the
+        # `Waiting for you:` line, AFTER the `away:` line — which, like the
+        # exit status, is exactly what it was
+        for _extra in away_check_extras(st, state, pol, iso, plan, log_root):
+            sys.stdout.write(_extra + "\n")
         if state != "bound":
             sys.exit(3)
         return
@@ -9752,30 +12548,43 @@ def cmd_away(flags, verb, kvs):
             refuse("away end refused: grant=%s is not the open grant %d" % (kv_in["grant"], st["open"]["n"]))
         if kv_in["reason"] not in AWAY_END_REASONS:
             refuse("reason= must be one of %s (bad-away-reason)" % "|".join(sorted(AWAY_END_REASONS)))
-        if log_root is not None and kv_in["reason"] == "release-done":
+        if log_root is None and kv_in["reason"] in AWAY_AUTO_END_REASONS:
+            # v50.3 (plan-loop-fast-start D3 / T2.1): an automatic end never
+            # skips its checks by leaving --log-root out. Before v50.3 both
+            # checks below ran only when the flag was given: the open-release
+            # check on both reasons, which reads the probe logs under it, and
+            # the closed-run check on release-done, which reads the journal
+            # under --base (a `branch` or `none` run has no journal and ends
+            # by run-stop). The refusal names the command, built by the
+            # census's own builder (away_end_recipe) with its placeholder for
+            # the log root — and for a --base that release-done was not
+            # given — left for the caller to fill; nothing is written. `back` and
+            # `autonomy-off` — the operator's own word — still end a grant
+            # without it.
+            refuse("away end refused: reason=%s REQUIRES --log-root </abs/log-root> — an automatic end always runs its checks: no release act in flight, read from the probe logs under it%s; nothing written (the operator's \"back\" still ends it)"
+                   % (kv_in["reason"], ", and the run closed, read from the journal under --base" if kv_in["reason"] == "release-done" else ""),
+                   away_end_recipe(runkey, pol, iso, plan, None, flags.get("--base"), want, kv_in["reason"]))
+        if kv_in["reason"] == "release-done":
             # v40.0 Phase 1 (D5 — the helper's half of "release-done after the
-            # LAST group"): the modern end REQUIRES --base and is admitted only
+            # LAST group"): the end REQUIRES --base and is admitted only
             # while the run's isolation journal reads one of exactly three
             # closed states (AWAY_RELEASE_DONE_STATES); every other state —
             # `active` (a group closed, the next unstarted; a park at the final
             # group), `merging`, `paused`, `crashed/recovery-needed`,
             # `merge-failed` — refuses `run-not-closed state=<s>`, nothing
-            # written. A missing or unreadable journal is fail-closed. The
-            # legacy end without --log-root (the v37.0 shape) is untouched.
+            # written. A missing or unreadable journal is fail-closed. From
+            # v50.3 this check always runs: the end without --log-root (the
+            # v37.0 shape) is refused above.
             base = flags.get("--base")
             if base is None:
                 refuse("away end reason=release-done with --log-root REQUIRES --base </abs/base> (v40.0 D5: the end is admitted only once the run has closed — the helper reads <base>/.cursor/loops/<iso>-isolation)",
                        "away end --run <runkey> --role composer --policy-log </abs> --iso <iso-id> --plan <plan> --log-root </abs> --base </abs/base> grant=<n> reason=release-done")
             if not os.path.isabs(base):
                 refuse("--base must be an absolute path")
-            jpath = os.path.join(base, ".cursor", "loops", "%s-isolation" % iso)
-            try:
-                with open(jpath, encoding="utf-8") as jf:
-                    jraw = jf.read().splitlines()
-            except (OSError, UnicodeDecodeError) as e:
+            jkv_end, jpath, e = away_run_journal(base, iso)
+            if e is not None:
                 refuse("away end refused: run-not-closed state=%s — the run's journal %s could not be read (%s); reason=release-done ends a grant only after the final close — nothing written (the operator's \"back\" still ends it)"
                        % ("absent" if isinstance(e, FileNotFoundError) else "unreadable", jpath, e))
-            jkv_end = _rc_parse_kv_lines(jraw)[0]
             if jkv_end.get("iso") != iso:
                 # the identity bind every journal reader applies (run-close:
                 # "journal iso missing or mismatched") — a --base pointing at
@@ -9790,13 +12599,14 @@ def cmd_away(flags, verb, kvs):
         elif flags.get("--base") is not None:
             refuse("--base is accepted by `away end` only with reason=release-done and --log-root (the closed-run gate) — got reason=%s%s"
                    % (kv_in["reason"], "" if log_root is not None else " without --log-root"))
-        if log_root is not None and kv_in["reason"] in AWAY_AUTO_END_REASONS:
+        if kv_in["reason"] in AWAY_AUTO_END_REASONS:
             # v37.0 Decision 2 (the helper's half): an automatic end never
             # strips a grant mid-release. The open grant's release acts are
             # read through the report's own join (_away_classify →
             # away_release_pairing); evidence that cannot be read refuses
-            # (fail-closed). `back` / `autonomy-off` and the legacy end
-            # without --log-root are untouched. Nothing is written above.
+            # (fail-closed). `back` / `autonomy-off` are untouched; from
+            # v50.3 --log-root is always there on an automatic end (refused
+            # above without it). Nothing is written above.
             _open_acts, problems = away_release_open(log_root, st["grants"], st["open"])
             if problems:
                 refuse("away end refused: reason=%s reads every probe log under --log-root to find an act in flight, and %s"
@@ -10910,6 +13720,405 @@ def cmd_records_delta(flags):
                    % (p if repo_rel_path_ok(p) else "<unprintable>", alphabet if inside else "other",
                       " both_sides=yes" if p in both else "", " marker=yes" if p in marked else ""))
     sys.stdout.write("".join(l + "\n" for l in out))
+
+
+# ---- v52.0 (plan-loop-decide-in-place T1.2 / Decision 5): the `decisions`
+# subcommand — the list of the choices a run made on its own that had a real
+# alternative. READ-ONLY (the records-delta pattern: a top-level subcommand,
+# never an `away` verb — a run with no grant has a list too): it reads the
+# stage probe logs directly under ONE log root, the run's journal beside that
+# folder and, for its count line, the policy log there; it writes no record,
+# and no file but the one --out names. The list is EVERY writer-valid auto- or
+# gate-disposition record whose alt= is not `none` — the writer requires alt=
+# on an away decision record (away_decision_record) and admits it on any
+# disposition, so what goes on the list is decided where the record is
+# written, never here. The line shape is stated in the module docstring and is
+# STABLE: the master plan's status reader calls this command.
+DECISIONS_HEAD = "decisions:"
+DECISIONS_NONE = "none — no recorded choice of this run had a real alternative"
+DECISIONS_NOT_MERGED = "not merged"
+DECISIONS_NOTHING_RELEASED = "nothing released on this run's record"
+DECISIONS_NO_JOURNAL = "merge state not known — no journal was read for this log folder"
+DECISIONS_PAUSE_COUNT = "pauses of kind gate or of no kind written while a grant was bound"
+DECISIONS_NO_MERGE_TIME = "merged; released paths not known — the journal holds no merge time"
+DECISIONS_OUT_NAME = "decisions.md"     # the ONE file --out writes: <log-root>/decisions.md (Decision 5: where the list is kept)
+DECISIONS_HEAD_READ = 4096              # the bound on the read of an existing list's first line (decisions_write_out)
+DECISIONS_CONTROL_SUFFIXES = ("-isolation", "-active", "-policy.log")   # the last is SEAT_POLICY_LOG_SUFFIX (defined below)
+DECISIONS_OWED_NONE = "owed: none — no release is owed and no release pause is open"   # v53.0 (Decision 6): the owed block's one line
+# peer round 11 (PR-MED-1104; the composer's decision, 2026-11-28): what every `owed: not complete` line ends with
+DECISIONS_OWED_RECOVERY = "this list is not `none` until the operator reconciles that input, and no grant's end is taken from it"
+
+
+def decisions_shared_root(log_root, names):
+    """Is `log_root` a loops root — the flat folder a `branch` | `none` run
+    logs into and shares with every other such run of the checkout? Two
+    tests, either one enough: the folder is `.cursor/loops` by name, or it
+    holds a run's control file (a journal, a marker — live or retired — or a
+    policy log: those sit in the loops root, never in a run's own folder).
+    A record there names no run, so no list is built from it."""
+    parent = os.path.dirname(log_root)
+    if os.path.basename(log_root) == "loops" and os.path.basename(parent) == ".cursor":
+        return True
+    return any(n.endswith(DECISIONS_CONTROL_SUFFIXES) or "-active.complete-" in n for n in names)
+
+
+def _decisions_stage(kv):
+    if not RUNKEY_RE.match(kv.get("run", "")):
+        return None
+    try:
+        return int(kv["run"][len("stage-"):])
+    except ValueError:
+        # a digit string past the interpreter's int conversion limit: RUNKEY_RE bounds no length, and one such
+        # record must not end the whole list in a traceback — it reads as a record with no stage (the final group)
+        return None
+
+
+def decisions_groups(jkv):
+    """The run's release groups as the journal names them, each with whether
+    it is merged and when: [(last stage or None, tag, merged?, merge time or
+    None)] in plan order. A non-final group is merged when the journal holds
+    its `merged_stage_<N>` key (the group close's first write); the FINAL
+    group — the last `groups=` entry, or the whole run where the journal has
+    no such key — when the journal holds `merged=`, reads `state=merged`, or
+    reads `state=cleaned` without a `reconciled=` key (the verified-merge
+    teardown; a record-only reconcile proves no merge). The merge time is the
+    key's first token where it parses, else None. Refuses on a malformed
+    `groups=` (_rc_groups) — the caller reads that as an unreadable journal."""
+    def _when(val):
+        toks = (val or "").split()
+        return parse_iso(toks[0]) if toks else None
+    final_merged = ("merged" in jkv or jkv.get("state") == "merged"
+                    or (jkv.get("state") == "cleaned" and "reconciled" not in jkv))
+    groups = _rc_groups(jkv)
+    if not groups:
+        return [(None, "run", final_merged, _when(jkv.get("merged")))]
+    out = []
+    for i, (n, tag) in enumerate(groups):
+        if i == len(groups) - 1:
+            out.append((n, tag, final_merged or ("merged_stage_%d" % n) in jkv,
+                        _when(jkv.get("merged")) or _when(jkv.get("merged_stage_%d" % n))))
+        else:
+            out.append((n, tag, ("merged_stage_%d" % n) in jkv, _when(jkv.get("merged_stage_%d" % n))))
+    return out
+
+
+def decisions_group_of(groups, stage):
+    """The index of the release group a record written under `stage-<stage>`
+    belongs to — the first group whose last stage is not below it; the final
+    group for a stage past every listed one (the close's own records) and
+    for a record with no stage."""
+    for i, g in enumerate(groups):
+        if g[0] is None or (stage is not None and stage <= g[0]):
+            return i
+    return len(groups) - 1
+
+
+def decisions_text(log_root):
+    """The whole of what `decisions` prints for one log root, as (text,
+    entries) — or (the one line, None) for a shared flat log folder. Raises
+    OSError naming what could not be read (the caller exits 3). The reads are
+    bounded: every stage log through the watcher's cap (WATCH_LOG_CAP), the
+    journal and the policy log through the census's (AWAY_CENSUS_CAP) — a
+    file over its cap is an input that was not read, never one read in part.
+    A stage log's last line with no terminator yet is a write in progress
+    and is not a record (the watcher's rule, watch_read)."""
+    try:
+        names = os.listdir(log_root)
+    except OSError as e:
+        raise OSError("the log root %s could not be listed (%s)" % (log_root, e))
+    folder = canon_path(log_root)
+    loops, iso = os.path.dirname(folder), os.path.basename(folder)
+    if decisions_shared_root(folder, names):
+        return ("%s not available — %s is a log folder this checkout's branch or none runs share, and a record there names no "
+                "run; the list needs a run's own log folder (isolation=worktree)\n" % (DECISIONS_HEAD, log_root)), None
+    # --- the journal: read → bound to this folder, or absent (never guessed) ---
+    jkv, jpath = None, os.path.join(loops, iso + "-isolation")
+    if ISO_ID_RE.match(iso):
+        try:
+            got = _rc_parse_kv_lines(_away_read_bytes(jpath, cap=AWAY_CENSUS_CAP).decode("utf-8").splitlines())[0]
+        except FileNotFoundError:
+            got = None
+        except (OSError, ValueError) as e:
+            raise OSError("the journal %s could not be read (%s)" % (jpath, e))
+        if got is not None and _journal_names_folder(got, loops, iso, folder):
+            jkv = got
+    groups = None
+    if jkv is not None:
+        why = reason_of(decisions_groups, jkv)
+        if why is not None:
+            raise OSError("the journal %s: %s" % (jpath, why))
+        groups = decisions_groups(jkv)
+    # --- the stage logs: one bounded read, a line number per record ---
+    logs, problems = _away_probe_log_names(log_root)
+    if problems:
+        raise OSError("; ".join(problems))
+    entries, pauses, deploys, doubtful = [], [], [], []
+    for _num, name in logs:
+        try:
+            data = _away_read_bytes(os.path.join(log_root, name), cap=WATCH_LOG_CAP)
+        except OSError as e:
+            raise OSError("probe log %s could not be read (%s)" % (name, e))
+        for lineno, piece in enumerate(data.split(b"\n")[:-1], 1):
+            raw = (piece[:-1] if piece.endswith(b"\r") else piece).decode("utf-8", "replace")
+            if not raw.startswith("OWNERSHIP:"):
+                continue
+            kv, bare = parse_kv(raw[len("OWNERSHIP:"):])
+            sub = bare[0] if bare else ""
+            loc = (name, lineno)
+            if sub == "must-pause":
+                if emittable_record(raw, "OWNERSHIP:must-pause")[2] is None:
+                    pauses.append(kv)
+                continue
+            if sub not in ("auto-disposition", "gate-disposition"):
+                continue
+            listed = "alt" in kv and kv["alt"] != ALT_NONE
+            deploy = _away_act_class(kv.get("key")) == "deploy-production" and kv.get("choice") == "done"
+            if not listed and not deploy:
+                continue
+            if emittable_record(raw, "OWNERSHIP:" + sub)[2] is not None:
+                if listed:
+                    doubtful.append(loc)
+                continue
+            if listed:
+                entries.append((kv, loc))
+            if deploy:
+                deploys.append(kv)
+    # --- how far each group has gone: merged, and its released production paths ---
+    # A path is named ONLY on a receipt at or after the group's merge TIME. A group merged with no merge time on
+    # the journal (a state-only merge, or a merged= whose first token is not a clock read) names no path: a receipt
+    # cannot be placed against a merge the journal does not date (round 8 PR-MED-010).
+    released = {}
+    if groups is not None:
+        for kv in deploys:
+            gi = decisions_group_of(groups, _decisions_stage(kv))
+            merged_at, t = groups[gi][3], parse_iso(kv.get("ts"))
+            if not groups[gi][2] or merged_at is None or t is None or t < merged_at:
+                continue
+            path = kv.get("path") or "(no path= on the record)"
+            if path not in released.setdefault(gi, []):
+                released[gi].append(path)
+    out = ["%s run=%s entries=%d journal=%s" % (DECISIONS_HEAD, iso, len(entries), "read" if jkv is not None else "none")]
+    for kv, loc in entries:
+        if groups is None:
+            far = DECISIONS_NO_JOURNAL
+        else:
+            gi = decisions_group_of(groups, _decisions_stage(kv))
+            if not groups[gi][2]:
+                far = DECISIONS_NOT_MERGED
+            elif groups[gi][3] is None:
+                far = DECISIONS_NO_MERGE_TIME
+            elif released.get(gi):
+                far = "merged; released: %s" % ", ".join(released[gi])
+            else:
+                far = "merged; %s" % DECISIONS_NOTHING_RELEASED
+        parts = [kv.get("ts", "?"), kv.get("run", "?"), kv.get("key", "?")]
+        parts += ["%s=%s" % (k, kv[k]) for k in ("choice", "rec") if k in kv]
+        parts += ["not chosen: %s" % kv["alt"], far]
+        out.append("- %s%s (%s:%d)" % (" · ".join(parts), " — %s" % kv["detail"] if kv.get("detail") else "", loc[0], loc[1]))
+    if not entries:
+        out.append(DECISIONS_NONE)
+    for name, lineno in doubtful:
+        out.append("%s not listed — %s:%d carries alt= but is not a record the writer could have emitted" % (DECISIONS_HEAD, name, lineno))
+    # --- v53.0 (Decision 6): the owed block — after the list, before the count line, which stays the last line. Every
+    # line above and the count line below keep their bytes.
+    out += owed_block_lines(log_root, iso)
+    # --- the count line: pauses a bound grant should have decided ---
+    pol = os.path.join(loops, iso + SEAT_POLICY_LOG_SUFFIX)
+    count, unknown = None, None
+    if not ISO_ID_RE.match(iso):
+        unknown = "the log folder's name is not a run id, so no policy log can be found from it"
+    else:
+        try:
+            plines = _away_policy_lines(_away_read_bytes(pol, cap=AWAY_CENSUS_CAP))
+        except FileNotFoundError:
+            plines, unknown = None, "no policy log at %s" % pol
+        except OSError as e:
+            plines, unknown = None, "the policy log %s could not be read (%s)" % (pol, e)
+        if plines is not None:
+            st = away_state(plines, iso, (jkv.get("plan") if jkv is not None else None) or _census_self_plan(plines) or "")
+            if st["state"] in ("malformed", "wrong-identity"):
+                unknown = "the policy log %s reads %s" % (pol, st["state"])
+            else:
+                count = sum(1 for kv in pauses if kv.get("stop", "gate") == "gate"
+                            and any(_away_in_window(watch_record_time(kv), g) for g in st["grants"]))
+    out.append("%s %s: %s" % (DECISIONS_HEAD, DECISIONS_PAUSE_COUNT, count if count is not None else "not known — %s" % unknown))
+    return "".join(l + "\n" for l in out), len(entries)
+
+
+def decisions_summary_line(line, iso):
+    """Is `line` (bytes, no terminator) the summary line `decisions` prints
+    for the run `iso` — `decisions: run=<iso> entries=<n> journal=<read|none>`,
+    the whole line? The one test `--out` makes of a file it is asked to
+    replace: a file that opens with THIS run's summary line is a list an
+    earlier call wrote for this run, whatever its entry count or count line."""
+    return re.match(br"\A%s run=%s entries=[0-9]+ journal=(read|none)\Z"
+                    % (re.escape(DECISIONS_HEAD.encode("ascii")), re.escape(iso.encode("utf-8"))), line) is not None
+
+
+def decisions_write_out(log_root, text, usage):
+    """Write the list to `<log_root>/decisions.md` — the ONE destination
+    `--out` admits (round 8 PR-HIGH-002 / PR-MED-007). The test of what is at
+    the destination and the write share ONE descriptor, opened relative to the
+    held log-root directory and never through a link, so nothing can be
+    swapped in between the two:
+      * no file there — it is created exclusively (O_CREAT | O_EXCL, no-follow);
+      * a file there — it is opened no-follow, must be a regular file, and its
+        first line must be this run's own summary line (decisions_summary_line);
+        then it is truncated and written through that same descriptor.
+    Anything else at the name — a link, a folder, a special file, a file that
+    opens any other way — is refused `out-exists` (exit 2) with its bytes as
+    they were, on every host: where the host answers a folder and a file it
+    may not open alike ("Permission denied" — Windows), the name is looked at
+    without following a link and a folder is still that refusal, an access
+    failure on anything else still exit 3 (_open_failed). The first line is read through a bound (DECISIONS_HEAD_READ): a
+    summary line is short, and a file whose first line does not end inside it
+    is not a list. An OS failure is exit 3. Called only once a list exists."""
+    name = DECISIONS_OUT_NAME
+    shown = os.path.join(log_root, name)
+    iso = os.path.basename(canon_path(log_root))
+
+    def _not_a_list(why):
+        refuse("--out %s exists and is not this run's decisions list — %s (out-exists). The list replaces ONLY the list an "
+               "earlier `decisions --out` wrote for this run (first line `%s run=%s entries=<n> journal=<read|none>`): "
+               "move that file away, then run the command again" % (shown[:200], why, DECISIONS_HEAD, iso), usage)
+
+    def _open_failed(e):
+        """An open of the name failed with `e`: the refusal `out-exists`
+        (exit 2) where the failure says WHAT is at the name — a link, a
+        folder, a special file — and exit 3 for anything else. A Windows host
+        cannot open a folder as a file and answers "Permission denied", which
+        is also what a file this user may not open answers (round 9
+        PR-LOW-008): on that error the name is looked at through the held
+        directory, without following a link, and a folder is refused like any
+        other thing that is no list. The look only chooses between two
+        refusals — no write follows it."""
+        if isinstance(e, _AtIdentityError):
+            _not_a_list("what is at the name changed while it was being opened")
+        if e.errno in (errno.ELOOP, errno.EMLINK):
+            _not_a_list("it is a link, which is never followed")
+        if isinstance(e, IsADirectoryError) or e.errno == errno.ENXIO:
+            _not_a_list("it is not a regular file")
+        if isinstance(e, PermissionError):
+            try:
+                at_name = _stat_at(dirh, name, follow=False)
+            except OSError:
+                at_name = None
+            if at_name is not None and stat.S_ISDIR(at_name.st_mode):
+                _not_a_list("it is not a regular file (a folder)")
+        envfail("cannot write --out %s: %s" % (shown, e))
+
+    data = text.encode("utf-8")
+    try:
+        dirh = _open_at(None, log_root, os.O_RDONLY | getattr(os, "O_CLOEXEC", 0), follow=True, directory=True)
+    except OSError as e:
+        envfail("cannot write --out %s: the log root could not be opened (%s)" % (shown, e))
+    fd = -1
+    try:
+        try:
+            fd = _open_at(dirh, name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_CLOEXEC", 0), follow=False)
+        except FileExistsError:
+            pass
+        except OSError as e:
+            _open_failed(e)
+        if fd < 0:
+            try:
+                fd = _open_at(dirh, name, os.O_RDWR | getattr(os, "O_CLOEXEC", 0), follow=False, nonblock=True)
+            except OSError as e:
+                _open_failed(e)
+            try:
+                fst = os.fstat(fd)
+                if not stat.S_ISREG(fst.st_mode):
+                    _not_a_list("it is not a regular file (%s)" % _away_file_kind(fst.st_mode))
+                head = b""
+                while len(head) < DECISIONS_HEAD_READ and b"\n" not in head:
+                    b = os.read(fd, DECISIONS_HEAD_READ - len(head))
+                    if not b:
+                        break
+                    head += b
+                if b"\n" not in head or not decisions_summary_line(head.split(b"\n", 1)[0], iso):
+                    _not_a_list("its first line is not this run's summary line")
+                os.lseek(fd, 0, os.SEEK_SET)
+                os.ftruncate(fd, 0)
+            except OSError as e:
+                envfail("cannot write --out %s: %s" % (shown, e))
+        total = 0
+        while total < len(data):
+            try:
+                n = os.write(fd, data[total:])
+            except OSError as e:
+                envfail("cannot write --out %s: write failed after %d/%d bytes (%s)" % (shown, total, len(data), e))
+            if n <= 0:
+                envfail("cannot write --out %s: the write made no progress after %d/%d bytes" % (shown, total, len(data)))
+            total += n
+    finally:
+        if fd >= 0:
+            os.close(fd)
+        _dir_close(dirh)
+
+
+def cmd_decisions(flags):
+    """v52.0 (T1.2 / Decision 5) — `decisions`: READ-ONLY; prints the list of
+    the run's own choices that had a real alternative and, with --out, writes
+    the same text to that file.
+      decisions --log-root </abs run log folder> [--out <that folder>/decisions.md]
+    Output (the STABLE shape — the module docstring states it): one summary
+    line `decisions: run=<iso> entries=<n> journal=<read|none>`; one line per
+    listed record, in stage-log then append order —
+    `- <ts> · <run> · <key>[ · choice=<c>][ · rec=<r>] · not chosen: <alt> ·
+    <how far>[ — <detail>] (<log>:<line>)`, where <how far> is `not merged`,
+    `merged; released: <path>[, <path>…]`, `merged; nothing released on this
+    run's record`, `merged; released paths not known — the journal holds no
+    merge time`, or `merge state not known — no journal was read for this
+    log folder`; with no entry the line `none — no recorded choice of this
+    run had a real alternative`; then one `decisions: not listed — …` line
+    per record that carries alt= and is not writer-valid; then the count line
+    `decisions: pauses of kind gate or of no kind written while a grant was
+    bound: <n>` — or `…: not known — <why>` where the run's policy log cannot
+    be found from the log root or does not read. On a log folder the
+    checkout's `branch` | `none` runs share: ONE line, `decisions: not
+    available — …`, and nothing is written, --out or not.
+    --out admits ONE destination, `<log-root>/decisions.md`; any other value
+    is refused by name. The file is created if it is not there; a file that
+    IS there is replaced only when it is a regular file whose first line is
+    this run's own summary line — the list an earlier call wrote — and is
+    refused otherwise with its bytes kept (out-exists). The test and the
+    write are made on one descriptor, never through a link, and only once
+    there is a list to write (decisions_write_out).
+    Exit 0 whenever the log folder was read and, with --out, the list written;
+    2 on a usage refusal — a refused --out destination (out-exists) is one;
+    3 when the folder, a stage log in it, or a journal that IS there cannot be
+    read, or the --out write fails — nothing is printed then."""
+    log_root = flags.get("--log-root")
+    usage = "decisions --run <runkey> --role <role> --log-root </abs run log folder> [--out <that folder>/decisions.md]"
+    if log_root is None:
+        refuse("decisions REQUIRES --log-root </abs run log folder> — the list is read from one run's own stage logs", usage)
+    if not os.path.isabs(log_root):
+        refuse("--log-root must be an absolute path", usage)
+    why = reason_of(canon_path, log_root)
+    if why is not None:
+        refuse("--log-root %s" % why, usage)
+    out_path = flags.get("--out")
+    if out_path is not None:
+        if not os.path.isabs(out_path):
+            refuse("--out must be an absolute path", usage)
+        # ONE destination (round 8 PR-HIGH-002 (a)): the list file in the log root itself. The test is on the argument
+        # alone — the name, and the folder it is in — and touches no file at the destination.
+        _out_dir = os.path.dirname(out_path)
+        if (os.path.basename(out_path) != DECISIONS_OUT_NAME or reason_of(canon_path, _out_dir) is not None
+                or canon_path(_out_dir) != canon_path(log_root)):
+            refuse("--out %s is not this run's list file — `decisions --out` writes ONE file, %s in the log root (here %s). "
+                   "Name that file, or leave --out off and read the printed list"
+                   % (out_path[:200], DECISIONS_OUT_NAME, os.path.join(log_root, DECISIONS_OUT_NAME)), usage)
+    if not os.path.isdir(log_root):
+        envfail("decisions: --log-root %s is not a directory" % log_root)
+    try:
+        text, entries = decisions_text(log_root)
+    except OSError as e:
+        envfail("decisions: %s — nothing printed: an unread input never becomes a list" % e)
+    if out_path is not None and entries is not None:
+        # only now, with a list in hand, is the destination touched (PR-HIGH-002 (c)): never on the shared-folder line
+        decisions_write_out(log_root, text, usage)
+    sys.stdout.write(text)
 
 
 # --- v45.0 (T1.5 — D9 / D27 / D15): the process-group / Job primitive and the
@@ -12365,14 +15574,19 @@ SEAT_CLASSES = ("gated", "open", "read")
 SEAT_SUBCOMMANDS = {
     "emit": "by-role", "escape-check": "open", "flush": "by-dry-run", "idle-check": "gated",
     "run-close": "gated", "fold-delegation": "gated", "attest-check": "read", "away": "by-verb",
-    "records-delta": "read", "quoted-block": "read",
+    "records-delta": "read", "config": "read", "decisions": "read", "quoted-block": "read",
+    # v53.0: `lanes` is read-only but for its two verbs, which write the caller's own records (by-verb, its own table)
+    "lanes": "by-verb", "prod-hold": "read",
+    # v54.0: `inputs` reads git objects at one commit of the base and writes nothing
+    "inputs": "read",
 }
 SEAT_AWAY_VERBS = {"grant": "gated", "end": "gated", "ci-verdict": "gated",
                    "check": "read", "report": "read", "census": "read", "lint": "read"}
+SEAT_LANES_VERBS = {None: "read", "claim": "gated", "start": "gated"}
 # where a gated subcommand's run is read from: the folder of --log, --base
 # with --iso, or the policy log's folder with --iso
 SEAT_WHERE = {"emit": "log", "flush": "log", "idle-check": "log",
-              "run-close": "base", "fold-delegation": "base", "away": "policy"}
+              "run-close": "base", "fold-delegation": "base", "away": "policy", "lanes": "log"}
 SEAT_POLICY_LOG_SUFFIX = "-policy.log"   # `<loops>/<iso>-policy.log`: a `--log` sink of this name is the run's policy log
 
 
@@ -12400,7 +15614,7 @@ def seat_class(sub, etype=None, role=None, dry_run=False):
     if cls == "by-role":
         return "gated" if role == "composer" else "open"
     if cls == "by-verb":
-        return SEAT_AWAY_VERBS.get(etype, "gated")
+        return (SEAT_LANES_VERBS if sub == "lanes" else SEAT_AWAY_VERBS).get(etype, "gated")
     if cls == "by-dry-run":
         return "read" if dry_run else "gated"
     return cls
@@ -12645,15 +15859,23 @@ def watch_line_class(raw):
     return "activity" if raw.startswith(WATCH_ACTIVITY_PREFIXES) else None
 
 
-def watch_line_time(raw):
-    """The line's own write time — a valid `logged_ts=`, else a valid `ts=`
-    (the idle clock's rule; an impossible-future stamp is no time) — or None:
-    a canonical `Wake:` line carries no clock."""
-    kv = parse_kv(raw)[0]
+def watch_record_time(kv):
+    """A record's own write time, from its parsed fields — a valid
+    `logged_ts=`, else a valid `ts=` (the idle clock's rule; an
+    impossible-future stamp is no time) — or None. THE one reading of when a
+    record was written: watch_line_time takes a raw line through it, and the
+    watcher takes an open stop's own record through it (v50.3: when the stop
+    opened, for the waiting notice's schedule)."""
     t = parse_iso(kv.get("logged_ts"))
     if t is None or future_instant(t):
         t = parse_iso(kv.get("ts"))
     return None if t is None or future_instant(t) else t
+
+
+def watch_line_time(raw):
+    """The line's own write time (watch_record_time over its fields), or
+    None: a canonical `Wake:` line carries no clock."""
+    return watch_record_time(parse_kv(raw)[0])
 
 
 def watch_read(log_root):
@@ -12710,20 +15932,34 @@ def run_advancement(records, since=None, base=None):
     return _watch_any(records, "advancement", since, base)
 
 
+def run_open_stop_records(log_root, iso):
+    """The run's open stops WITH their records: `(stops, problems)`. stops:
+    one `(kind, text, kv)` per open stop — kind `must-pause` (an open
+    must-pause in any stage log, by must_pause_fold exactly as the notice
+    dedupe and the away report read it) or `hold` (an open hold, by
+    away_hold_fold as it is); text the stop's one-line name; kv the stop's
+    own record. problems: what could not be read (a hold count of `unknown`
+    included) — never an empty answer. v50.3: the reader behind
+    run_open_stops and behind `away check`'s `Waiting for you:` line."""
+    records, problems = _away_probe_records(log_root)
+    folded = must_pause_fold(records)
+    stops = [("must-pause", "must-pause %s %s" % pair, folded[pair][0]) for pair in sorted(folded)]
+    count, opens, _clears, hold_problems = away_hold_fold(log_root, iso)
+    if count is None:
+        problems = problems + ["holds unknown: " + "; ".join(hold_problems)]
+    else:
+        stops += [("hold", "hold %s %s" % (hid, cls), kv) for hid, cls, _path, kv, _loc in opens]
+    return stops, problems
+
+
 def run_open_stops(log_root, iso):
     """Is the run parked: `(stops, problems)`. stops: one text per open stop —
     an open must-pause in any stage log, by must_pause_fold exactly as the
     notice dedupe and the away report read it, and an open hold, by
     away_hold_fold as it is. problems: what could not be read (a hold count
     of `unknown` included) — never an empty answer."""
-    records, problems = _away_probe_records(log_root)
-    stops = ["must-pause %s %s" % pair for pair in sorted(must_pause_fold(records))]
-    count, opens, _clears, hold_problems = away_hold_fold(log_root, iso)
-    if count is None:
-        problems = problems + ["holds unknown: " + "; ".join(hold_problems)]
-    else:
-        stops += ["hold %s %s" % (hid, cls) for hid, cls, _path, _kv, _loc in opens]
-    return stops, problems
+    stops, problems = run_open_stop_records(log_root, iso)
+    return [text for _kind, text, _kv in stops], problems
 
 
 def away_takeover_word(data):
@@ -12739,10 +15975,20 @@ def away_takeover_word(data):
     return "on" if words and all(w == "on" for w in words) else "off"
 
 
-def watch_away(pol, iso, plan, log_root):
+def watch_away(pol, iso, plan, log_root, release=True):
     """The run's away state as the watcher needs it, through the one state
-    function: a dict —
+    function: a dict (`release=False` — v50.3, the watcher's read of a CLOSED
+    run, made for every closed run at every tick — leaves `release` empty and
+    reads no stage log: the policy log and, for a bound grant, its departure
+    file are all it opens; `plan=None` — v50.3, a run with NO JOURNAL, which
+    names no plan — reads the log by its own identity, the plan= of its first
+    writer-valid grant: the census's rule for the same case) —
       state      absent | bound | ended | malformed | wrong-identity | unreadable
+      since      the ts= of the log's FIRST grant, as written, or None with
+                 no grant (v50.3: the floor under a flat run's must-pauses)
+      last_end   the ts= of the log's LAST away-end, as written, or None
+                 with none (v50.3: until when an ended flat run's composer
+                 could still have written under a grant)
       grant      the bound grant's number (bound only), else None
       check      its config_hash (bound only), else None
       takeover   on | off | malformed — the bound grant's departure file, read
@@ -12753,14 +15999,20 @@ def watch_away(pol, iso, plan, log_root):
                  outcome, over EVERY grant of the policy log (away_release_open
                  as `away end` reads it)
       problems   every input that could not be read"""
-    out = {"state": "unreadable", "grant": None, "check": None, "takeover": None, "release": [], "problems": []}
+    out = {"state": "unreadable", "since": None, "last_end": None, "grant": None, "check": None, "takeover": None, "release": [],
+           "problems": []}
     lines, err = _away_read_policy(pol)
     if lines is None:
         out["problems"].append("policy log unreadable: %s" % err)
         return out
+    if plan is None:
+        plan = _census_self_plan(lines) or ""
     st = away_state(lines, iso, plan)
     out["state"] = st["state"]
-    for g in st["grants"]:
+    out["since"] = st["grants"][0]["kv"]["ts"] if st["grants"] else None
+    ends = [g["end_kv"]["ts"] for g in st["grants"] if g["end_kv"] is not None]
+    out["last_end"] = ends[-1] if ends else None
+    for g in (st["grants"] if release else []):
         acts, problems = away_release_open(log_root, st["grants"], g)
         out["problems"] += [p for p in problems if p not in out["problems"]]
         out["release"] += [(kv.get("key", "?"), loc[0], loc[1]) for kv, loc in acts]
@@ -12963,13 +16215,3359 @@ def watch_runs(base):
     return runs, None
 
 
+# =============================================================================
+# v53.0 (plan-loop-park-and-coordinate, Phase 1 — Decisions 1, 2, 4, 6, 7, 10):
+# THE COORDINATION RECORDS' READERS — the owed fold and its settlement check,
+# the lane fold and the cross-run `lanes` reader with its two verbs, the
+# reading of a run's open stops (which it continues past, which it does not),
+# and `prod-hold`. Every reader here takes a record written before v53.0 as it
+# stands; none writes into another run's folder, and a lapsed claim is a
+# verdict, never a record (Critical Constraint 2). A doubt holds: `unknown`
+# from any of them is the stricter case (Critical Constraint 3).
+# =============================================================================
+_COORD_FAR = datetime.datetime.max.replace(tzinfo=datetime.timezone.utc)
+
+
+def _coord_records(log_root, must_exist=False):
+    """Every auto- / gate-disposition line of a run's stage logs, on the
+    fail-closed folds' RAW input path (_away_raw_probe_lines + raw_classify):
+    `(records, problems)` — records a _CoordSnapshot, the ONE read every
+    coordination reader works from: a list of `(subtype, kv or None, (log
+    name, line), reading order, text, why)`, kv None for a DOUBTFUL line
+    (torn, merged, undecodable, a missing or malformed identity, an
+    unterminated last line) with `why` its cause; its `.pauses` — every
+    must-pause line and gate-disposition in physical order — its `.holds`,
+    and the numbers its `.span` places a line by (Decision 10, the
+    sequence). problems names every input that could not be read, and is
+    always handed to the caller. Each stage log is read once.
+    Peer round 11 (PR-HIGH-1104, PR-HIGH-1107) — two things a clean read must
+    establish, never assume:
+      * the folder. Only a log root that is POSITIVELY absent — its own name
+        not there, under a parent that lists — holds no record (a run that has
+        written nothing yet), and only where the caller has not just read it:
+        with `must_exist` any absence is a problem, and so is every other
+        failure to reach it (an unsearchable ancestor, a file in the path).
+        A lost record store is never an empty one.
+      * the last line. A stage log's last physical line with no terminator is
+        a write in progress or one cut short: where it reads as a record it
+        is handed on as a DOUBT, whatever grammar the fragment satisfies.
+        Its termination is known from the SAME read that classified it
+        (peer round 12: raw_record_lines' `tail`), never from a second one."""
+    problems, out = [], _CoordSnapshot()
+    try:
+        os.lstat(log_root)
+    except OSError as e:
+        absent = False
+        if isinstance(e, FileNotFoundError) and not must_exist:
+            try:
+                absent = os.path.basename(log_root) not in os.listdir(os.path.dirname(log_root))
+            except OSError:
+                absent = False
+        if absent:
+            return out, problems
+        return out, ["the log root %s could not be read (%s) — no record of it was read" % (log_root, e)]
+    # Peer round 12 — ONE snapshot: each stage log is read ONCE (tails comes from that same read), and from it every
+    # disposition line (`out`) and every pause line (`out.pauses`: must-pause lines and gate-dispositions, in physical
+    # order) with its file, line, termination and classification.
+    tails, cut = {}, "an unterminated last line — a write in progress, or one cut short"
+    for nm, i, text in _away_raw_probe_lines(log_root, problems, tails):
+        torn = tails.get(nm) == i
+        for sub in ("auto-disposition", "gate-disposition"):
+            r = raw_classify(text, sub)
+            if r is None:
+                continue
+            kv, why = (None, cut) if torn and r[0] is not None else r
+            out.append((sub, kv, (nm, i), len(out), text, why))
+            # Step HA (HA0, PR-MED-1402): a number is honoured only on a record the WRITER numbers — seq= on any other
+            # disposition (a merge act, an operator task) is a caller's extra and orders nothing
+            out._number(kv if kv is not None and seq_numbered(sub, kv) else None, (nm, i))
+            if sub == "gate-disposition":
+                out.pauses.append((sub, kv, (nm, i), text, why))
+            break      # one record per physical line (a line carrying both markers is one doubt)
+        r = raw_classify(text, "must-pause")
+        if r is not None:
+            kv, why = (None, cut) if torn and r[0] is not None else r
+            out.pauses.append(("must-pause", kv, (nm, i), text, why))
+            out._number(kv, (nm, i))
+        # peer round 13 (PR-MED-1302): the hold lines too, from this same read — an unterminated last one is a doubt
+        r = raw_classify(text, "hold")
+        if r is not None:
+            kv, why = (None, cut) if torn and r[0] is not None else r
+            out.holds.append((kv, (nm, i), why))
+    return out, problems
+
+
+_SEQ_INF = float("inf")
+SEQ_LOCK_WAIT_S = 30                        # a write's bounded wait for the run's lock — above a notice's own 10-second bound, which a holder may spend
+SEQ_MAX = 10 ** COUNT_MAX_DIGITS - 1        # the highest number a reader reads (parse_count): none above it is ever issued
+
+
+def seq_numbered(st, kv):
+    """Is this OWNERSHIP record a COORDINATION record — one the writer numbers
+    (Decision 10, the sequence)? Exactly the records a coordination reader
+    orders: every pause and every answer to one (`must-pause`,
+    `gate-disposition`), and an `auto-disposition` of the lane or owed class,
+    of a production deploy or a staging checklist, or on a finding's route.
+    Every other record (a merge act, an operator task, a cap transition) is
+    read by no coordination rule and keeps the bytes it has always had."""
+    if st in ("must-pause", "gate-disposition"):
+        return True
+    # v54.0: and of the carry class and the four staging decision classes — an owner's LATEST answer under an ask id,
+    # and a close's count of re-checks, are read across the run's stage logs by this order and by no timestamp
+    return st == "auto-disposition" and (
+        _away_act_class(kv.get("key")) in (LANE_CLASS, OWED_CLASS, "deploy-production", "staging-checklist", CARRY_CLASS)
+        or staging_decision_owned(kv)
+        or bool(finding_route_key(kv.get("key"))))
+
+
+class _CoordSnapshot(list):
+    """_coord_records' records, with what the one read also knows: `pauses` —
+    every pause line of the stage logs, in physical order, as `(subtype, kv
+    or None, (log name, line), text, why)`; `holds` — every hold line, as
+    `(kv or None, (log name, line), why)`; and `seqs` — per log, the `(line,
+    seq)` of every writer-valid record that carries the writer's `seq=`
+    (Decision 10, the sequence), from which `span` places ANY line of a log."""
+    def __init__(self):
+        list.__init__(self)
+        self.pauses, self.holds, self.seqs, self._spans = [], [], {}, {}
+
+    def _number(self, kv, loc):
+        n = parse_count(kv.get("seq", "")) if kv is not None else None
+        if n:
+            self.seqs.setdefault(loc[0], []).append((loc[1], n))
+            self._spans.clear()
+
+    def span(self, loc):
+        """`(lo, hi)` — where the line at `loc` = `(log name, line)` lies in
+        the run's sequence: its own number where it has one; else between
+        the highest number before it in its log and the lowest after it (0
+        and infinity where that side holds none). A log whose numbers do not
+        rise with its lines gives the wider reading."""
+        got = self._spans.get(loc)
+        if got is None:
+            lo, hi = 0, _SEQ_INF
+            for line, n in self.seqs.get(loc[0], ()):
+                if line <= loc[1]:
+                    lo = max(lo, n)
+                if line >= loc[1]:
+                    hi = min(hi, n)
+            got = self._spans[loc] = (lo, hi) if lo <= hi else (hi, lo)
+        return got
+
+    def virtual(self, name, n):
+        """The place of a record about to be APPENDED to the stage log `name`
+        with seq `n` (None: with no number) — for the writer's own question
+        "will what I write provably follow this?"."""
+        loc = (name, 10 ** 12)
+        if n:
+            self.seqs.setdefault(name, []).append((loc[1], n))
+            self._spans.clear()
+        return loc
+
+
+def _coord_before(snapshot, a, b):
+    """THE one order relation of the coordination readers (peer round 12;
+    its footing replaced after peer round 13 — Decision 10, the sequence): is
+    the line at `a` PROVABLY before the line at `b`? Each is `(log name,
+    line)`. In the same log the line order is the order. In different logs
+    `a` is before `b` only where the writer's sequence says so — the highest
+    place `a` can hold is below the lowest `b` can (snapshot.span). No
+    timestamp is read. Otherwise the two are NOT ORDERED, which every rule
+    reads as the stricter case (Critical Constraint 3): a record counts as
+    later, as evidence, or as setting a doubt aside only where this says so."""
+    if a[0] == b[0]:
+        return a[1] < b[1]
+    return snapshot.span(a)[1] < snapshot.span(b)[0]
+
+
+def _coord_sorted(snapshot, events, loc_order):
+    """A linear order of `events` that never contradicts _coord_before: by
+    the lowest place each can hold in the sequence, then by reading order.
+    `loc_order(e)` gives `((log name, line), reading order)`."""
+    return sorted(events, key=lambda e: (snapshot.span(loc_order(e)[0])[0], loc_order(e)[1]))
+
+
+# --- the run's lock (Step HA, task HA0 — peer round 14, PR-HIGH-1401 / PR-HIGH-1402; Decision 10, the sequence,
+# point 5 (i)). ONE exclusive lock on the run's own log folder — the folder itself is locked, so no file is added to it —
+# makes a coordination write's state-dependent reads, its number and its append ONE step. A write takes it BEFORE it reads
+# anything it decides on and holds it through the append; the two `lanes` verbs take it after the base's lock, always in
+# that order, and the emitter under them re-enters it — it is never taken twice. A `seq=` number is issued ONLY while it
+# is held: a writer that stalls either holds the lock or has no number, so it can never publish a number older than a
+# record already written. With no lock — a host that has none, or the lock not had inside its bound — the record is
+# written with NO number, the stricter reading; a write that CERTIFIES is refused where the lock is merely busy.
+_RUN_LOCKS = {}          # the log folders THIS process holds the lock on: {real path: [descriptor, depth]}
+_RUN_LOCK_MISSED = set()  # the folders a write of this process asked the lock of and did not get: no number is issued there
+_EMIT_LOCK_FRAMES = []   # one frame per cmd_emit call in progress: what that call took, let go by its wrapper
+
+
+def _run_lock_key(log_root):
+    """The table's key for a log folder: its canonical physical spelling (canon_path — the one owner of that form), or
+    the path as given where that form cannot be had."""
+    box = []
+    try:
+        if reason_of(lambda: box.append(canon_path(log_root))) is None and box:
+            return box[0]
+    except (OSError, ValueError):
+        pass
+    return log_root
+
+
+def run_lock_take(log_root, wait_s=None):
+    """Take the run's lock on `log_root`: `held` (this process now holds it —
+    or already did: the hold is counted, and run_lock_release lets go one
+    count), `busy` (another writer holds it and it was not had inside
+    `wait_s` seconds — SEQ_LOCK_WAIT_S by default), or `none` (the host
+    gives the helper no file lock, or the folder cannot be opened or locked
+    at all: there is no lock to be had here)."""
+    key = _run_lock_key(log_root)
+    held = _RUN_LOCKS.get(key)
+    if held is not None:
+        held[1] += 1
+        return "held"
+    if _fcntl is None:
+        return "none"
+    try:
+        # Step HA (HA3, SEC-2902): a FOLDER, opened without blocking, through the one primitive that owns those flags — a
+        # name that is not a folder (a named pipe planted where a log folder is named) is `none` at once, never an open
+        # that stalls the writer ahead of its own append. A linked folder is followed, as the sink's own name is. On the
+        # fallback leg the primitive hands back the PATH of a directory it has just stat-proved: that is opened here.
+        got = _open_at(None, log_root, os.O_RDONLY, follow=True, directory=True, nonblock=True)
+        fd = got if isinstance(got, int) else os.open(got, os.O_RDONLY)
+    except (OSError, ValueError):
+        return "none"
+    deadline = time.monotonic() + (SEQ_LOCK_WAIT_S if wait_s is None else wait_s)
+    while True:
+        try:
+            _fcntl.flock(fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+            _RUN_LOCKS[key] = [fd, 1]
+            return "held"
+        except OSError as e:
+            if not _seat_lock_busy(e):
+                os.close(fd)
+                return "none"
+            if time.monotonic() >= deadline:
+                os.close(fd)
+                return "busy"
+            time.sleep(0.05)
+
+
+def run_lock_release(log_root):
+    key = _run_lock_key(log_root)
+    held = _RUN_LOCKS.get(key)
+    if held is None:
+        return
+    held[1] -= 1
+    if held[1] <= 0:
+        del _RUN_LOCKS[key]
+        try:
+            os.close(held[0])
+        except OSError:
+            pass
+
+
+def _emit_under_run_lock(fn):
+    """cmd_emit's wrapper: whatever run lock the call took, and whatever
+    folder it marked as missed, is let go on EVERY way out — a write, a
+    refusal, an environment failure. A hold the caller already had (a
+    `lanes` verb's) is counted, never dropped."""
+    def wrapped(*args, **kwargs):
+        frame = {"held": [], "missed": []}
+        _EMIT_LOCK_FRAMES.append(frame)
+        try:
+            return fn(*args, **kwargs)
+        finally:
+            _EMIT_LOCK_FRAMES.pop()
+            for root in frame["held"]:
+                run_lock_release(root)
+            for key in frame["missed"]:
+                _RUN_LOCK_MISSED.discard(key)
+    wrapped.__wrapped__, wrapped.__name__, wrapped.__doc__ = fn, fn.__name__, fn.__doc__
+    return wrapped
+
+
+cmd_emit = _emit_under_run_lock(cmd_emit)
+
+
+def _seq_next(log_root, snap=None):
+    """The next `seq=` of the run whose stage logs sit in `log_root`, as
+    `(n, None)` — one more than the highest `seq=` on a PARSED coordination
+    record there (Step HA, PR-MED-1402: the snapshot's own numbers — a number
+    quoted inside some value, and one typed on a record the writer does not
+    number, are no field of the sequence) — or `(None, why)`: a stage log
+    that cannot be listed or read, or a sequence that has reached the highest
+    number a reader reads (SEQ_MAX), past which none is ever issued. The
+    record is then written with no number. `snap` — a `_coord_records` result
+    the caller's own decision was made on: the number comes from that read."""
+    records, problems = snap if snap is not None else _coord_records(log_root, must_exist=True)
+    if problems:
+        return None, "a stage log could not be read"
+    top = max([n for numbers in records.seqs.values() for _line, n in numbers] or [0])
+    if top >= SEQ_MAX:
+        return None, "exhausted"
+    return top + 1, None
+
+
+def _shq(text):
+    """A value as ONE shell argument, for the lines that say what to run (peer round 12, PR-MED-1207): a workflow
+    path that holds a space is quoted; a plain one is returned as it is, so those lines keep their bytes."""
+    import shlex
+    return shlex.quote(text)
+
+
+def _doubt_stands(snapshot, dloc, locs):
+    """Peer round 12 (PR-MED-1202) — does a line that cannot be read, at
+    `dloc` = `(log name, line)`, still stand against the records at `locs`? It
+    is set aside only by a record PROVABLY after it (_coord_before): a later
+    line of its own log, or — the line lying below some numbered record of
+    its log — a record of another log with a higher number. A record that
+    cannot be ordered against it proves nothing about it."""
+    return not any(_coord_before(snapshot, dloc, l) for l in locs)
+
+
+def _act_identity(kv):
+    """Peer round 12 (PR-HIGH-1202) — a release act's identity, as
+    away_release_pairing has it: run key, key, grant number, grant hash,
+    path. A start and its outcome are matched by all five."""
+    return (kv.get("run"), kv.get("key"), parse_count(kv.get("away", "")), kv.get("away_check"), kv.get("path"))
+
+
+def _coord_doubt_class(text, sub):
+    """What a DOUBTFUL disposition line may be: `(known, class)`. `known` is
+    True only when its ONE intact key= is attributable to this record
+    (_away_doubtful_key's rule); `class` is then that key's `<runkey>-<class>`
+    class, or None for a key that names none (a finding route, a topology
+    gate). With `known` False the line may be a record of ANY class."""
+    k = _away_doubtful_key(text, sub)
+    return (False, None) if k is None else (True, _away_act_class(k))
+
+
+def _coord_key(t, order):
+    """Sort key: the record's own write time, then reading order; a record
+    with no usable time sorts last, in reading order."""
+    return (t if t is not None else _COORD_FAR, order)
+
+
+# --- the owed fold (Decision 6) ----------------------------------------------
+def _owed_scan(log_root, must_exist=False, snap=None):
+    """ONE pass over the run's stage logs for everything the owed fold and the
+    settlement check read (`snap` — a `_coord_records` result a caller has
+    already taken: a reader that makes several folds makes them over ONE read).
+    A dict:
+      open       {path: obligation} — the UNSETTLED obligations, in the order
+                 of their first record. An obligation: path, since (its
+                 first record's ts=, as written) and first_loc; kv, loc and
+                 reason of its last record; era — its owed records since
+                 the path's last settlement, each `(time, order, kv, loc)`;
+                 floor — the records of the era that none of it provably
+                 precedes (evidence must provably follow every one); owes
+                 and stops — the STRICTEST statement among the era's
+                 records that no other provably follows; commit — the
+                 deployment those name, where they all name the same one.
+      settled_at {path: the event} of the path's last settlement
+      staging    [(time, order, path, loc, choice)] — staging checklist
+                 outcomes recorded choice=passed | failed with a path=
+      delivered  [(time, order, path, commit, loc, how)] — deploy-production
+                 choice=done records and lane choice=carried records that
+                 name path= and commit=<40-hex>
+      doubts     [(order, text)] — lines that may be an owed record and cannot
+                 be read as one (`records[order]` has the line's place);
+                 checklist_doubts — the same for a staging checklist line;
+                 problems — inputs that could not be read
+      before     the scan's order test over these tuples (_coord_before);
+                 records — the snapshot it was made from.
+    The fold (peer round 12) is over the ONE order relation, never over
+    wall-clock time alone: the first `owed` record of a path opens its
+    obligation, each later one restates it in full, and a `settled` record
+    closes it only where it provably follows EVERY record of it — one it
+    cannot be ordered against (a record with no seq= in another log, with no
+    numbered record after it there) leaves the obligation standing. An `owed`
+    record after a settlement opens a new obligation. A record that lacks
+    owes= or stops= — one this release's writer refuses — reads as the
+    stricter case: production, and a stop."""
+    records, problems = snap if snap is not None else _coord_records(log_root, must_exist)
+    events, staging, delivered, doubts, checklist_doubts = [], [], [], [], []
+    for sub, kv, loc, order, text, why in records:
+        if kv is None:
+            known, cls = _coord_doubt_class(text, sub)
+            if not known or cls == OWED_CLASS:
+                doubts.append((order, "%s:%d is a %s line the writer could not have emitted (%s)" % (loc[0], loc[1], sub, why)))
+            elif cls == "staging-checklist":
+                # peer round 11 (PR-HIGH-1108): it may be a failed outcome of any path's checklist
+                checklist_doubts.append((order, "%s:%d is a staging-checklist line the writer could not have emitted (%s)"
+                                         % (loc[0], loc[1], why)))
+            continue
+        cls, t, path = _away_act_class(kv.get("key")), watch_record_time(kv), kv.get("path")
+        if cls == OWED_CLASS:
+            if sub != "auto-disposition" or kv.get("choice") not in OWED_CHOICES or not (path or "").strip():
+                doubts.append((order, "%s:%d is an owed record this release's writer refuses (its subtype, choice= or path=)" % loc))
+                continue
+            events.append((t, order, kv, loc))
+        elif not path:
+            continue
+        elif cls == "staging-checklist" and kv.get("choice") in ("passed", "failed"):
+            staging.append((t, order, path, loc, kv["choice"]))
+        elif cls == "deploy-production" and kv.get("choice") == "done" and CI_TIP_RE.match(kv.get("commit", "")):
+            delivered.append((t, order, path, kv["commit"], loc, "done"))
+        elif (cls == LANE_CLASS and sub == "auto-disposition" and kv.get("choice") == "carried"
+              and CI_TIP_RE.match(kv.get("commit", ""))):
+            delivered.append((t, order, path, kv["commit"], loc, "carried"))
+    # Peer round 12 — the fold over the ONE order relation (_coord_before). An obligation is its ERA: the owed
+    # records of the path since its last settlement. What it owes and whether the run stops is the STRICTEST statement
+    # among the era's records that no other record of it provably follows; a `settled` record closes the era only where
+    # it provably follows EVERY record of it — a record it cannot be ordered against leaves the obligation standing.
+    events = _coord_sorted(records, events, lambda e: (e[3], e[1]))
+
+    def before(a, b):
+        """Over this scan's tuples — anything that carries a `(log, line)`; no time is read (Decision 10, the sequence)."""
+        return _coord_before(records, _loc(a), _loc(b))
+
+    def _loc(x):
+        return next(v for v in x[2:] if isinstance(v, tuple) and len(v) == 2 and isinstance(v[1], int))
+
+    def _strict(kv, key, words, strict):
+        return kv[key] if kv.get(key) in words else strict
+
+    def _tops(era):
+        return [o for o in era if not any(before(o, q) for q in era if q is not o)]
+
+    eras, settled_at = {}, {}
+    for ev in events:
+        _t, order, kv, loc = ev
+        era = eras.setdefault(kv["path"], [])
+        if kv["choice"] == "owed":
+            era.append(ev)
+            continue
+        if not era or not all(before(o, ev) for o in era):
+            continue        # nothing owed, or not provably after every record of the obligation: it stands (rule 6)
+        if (any(_strict(o[2], "owes", OWED_KINDS, "production") == "production" for o in _tops(era))
+                and not (CI_TIP_RE.match(kv.get("commit", "")) and kv.get("check") == OWED_CHECK_WORD)):
+            # peer round 11 (PR-HIGH-1107): a settlement the writer would refuse — one cut short, or not the helper's
+            # — settles nothing; the obligation stands and the line is a doubt
+            doubts.append((order, "%s:%d is a settled record without commit=<40-hex> check=%s for a path that owes its "
+                                  "production release — it settles nothing" % (loc[0], loc[1], OWED_CHECK_WORD)))
+            continue
+        eras[kv["path"]] = []
+        settled_at[kv["path"]] = ev
+    open_ = {}
+    for path, era in _coord_sorted(records, [(p, e) for p, e in eras.items() if e], lambda pe: (pe[1][0][3], pe[1][0][1])):
+        top, last = _tops(era), era[-1]
+        commits = set(o[2].get("commit") for o in top)
+        open_[path] = {
+            "path": path, "since": era[0][2].get("ts", "?"), "first_loc": era[0][3], "kv": last[2], "loc": last[3],
+            "reason": last[2].get("reason", ""),
+            "owes": "production" if any(_strict(o[2], "owes", OWED_KINDS, "production") == "production" for o in top) else "staging",
+            "stops": "yes" if any(_strict(o[2], "stops", OWED_STOPS, "yes") == "yes" for o in top) else "no",
+            # the deployment the obligation names (M8c): only where every latest statement names the same one
+            "commit": commits.pop() if len(commits) == 1 and CI_TIP_RE.match(next(iter(commits)) or "") else None,
+            "era": era,
+            # the records nothing of the era provably precedes — evidence must provably follow EVERY one of them
+            "floor": [o for o in era if not any(before(q, o) for q in era if q is not o)]}
+    return {"open": open_, "settled_at": settled_at, "staging": staging, "delivered": delivered, "doubts": doubts,
+            "checklist_doubts": checklist_doubts, "problems": problems, "before": before, "records": records}
+
+
+def owed_fold(log_root, must_exist=False, snap=None):
+    """THE one fold of a run's owed records, for EVERY reader — the owed block
+    of `decisions`, the watcher's verdict, a resumed session, the reading
+    before a grant's end: `(obligations, problems)`. obligations — one dict
+    per path with an unsettled obligation, in the order of their first record
+    (_owed_scan's `open`): `path`, `since`, `owes`, `stops`, `reason`, `kv`
+    and `loc` (the latest record) and `first_loc`. problems — every input that
+    could not be read and every line that may be an owed record and cannot be
+    read as one: with any, the list may be incomplete, and a reader treats
+    the run as owing (a doubt leaves the obligation standing)."""
+    scan = _owed_scan(log_root, must_exist, snap)
+    return list(scan["open"].values()), scan["problems"] + [text for _order, text in scan["doubts"]]
+
+
+def owed_settle_refusal(kv, log_path, expected):
+    """Decision 6's ONE settlement rule, the writer's: a `settled` record is
+    admitted only on evidence of what the path's LATEST owed record owes,
+    found in the stage logs beside --log.
+      staging    — the path's LATEST staging checklist outcome written AFTER
+                   the obligation's first record is choice=passed with the
+                   same path=. A park, a failed outcome (a pass that a later
+                   failed outcome of the path follows included), and a
+                   passed record with no path= or another path's do not
+                   serve.
+      production — the settled record itself names the deployment the
+                   post-deploy check was bound to and says the check passed
+                   (commit=<40-hex> check=passed), and the logs hold, for that
+                   path and commit, this run's deploy-production choice=done
+                   record or its lane record choice=carried, PROVABLY after
+                   the obligation's first record (peer rounds 11 to 13:
+                   in the same log, a later line; in another log, a
+                   higher place in the writer's seq= — _coord_before; no
+                   timestamp is read). The one delivery
+                   taken from before it is the deployment the path's owed
+                   record NAMES in commit= — M8c's deploy recorded done
+                   with its check outstanding — which must provably follow
+                   the path's previous settlement. Where a staging fix is
+                   CARRIED for the path in this obligation (a staging-fix
+                   record, Decision 14), the delivery must also provably
+                   follow that record — the release owed is the one that
+                   holds the fix — and a deployment from before the carry
+                   serves by neither route (Round 46,
+                   `settled-before-carried-fix`).
+    Nothing else settles one: no pause, answer, claim, wait or release of a
+    lane. A line after the path's latest owed record that may be an owed
+    record and cannot be read holds the settlement until the obligation is
+    restated after it (it could be a restatement that owes more)."""
+    path = kv["path"]
+    if not log_path or not os.path.isabs(log_path):
+        return ("a settled record is admitted on evidence read from the run's own stage logs: pass --log "
+                "</abs/log-root>/stage-<N>-probe.log (settled-needs-log)", expected)
+    scan = _owed_scan(os.path.dirname(log_path), must_exist=True)
+    if scan["problems"]:
+        return ("the run's stage logs could not be read whole, so nothing can be settled from them (owed-unreadable): %s"
+                % "; ".join(scan["problems"])[:300], expected)
+    ob = scan["open"].get(path)
+    if ob is None:
+        return ("nothing is owed for path=%s on this run's record (settled-not-owed) — an obligation is opened by the path's own "
+                "choice=owed record, the first time its release step does not complete; a release that completed with no such "
+                "record needs no settled record, and a path's settlement is never another path's" % path[:120], expected)
+    # peer round 12 (PR-MED-1202): a line that cannot be read carries no usable time, so it is set aside only by a record
+    # of this obligation AFTER it in its OWN log — never because it sits in a lower-numbered stage file
+    snap = scan["records"]
+    late = [text for order, text in scan["doubts"] if _doubt_stands(snap, snap[order][2], [o[3] for o in ob["era"]])]
+    if late:
+        return ("a line that path=%s's owed record does not provably follow may be an owed record and cannot be read "
+                "(owed-doubt): %s — write the path's owed record again, a full statement, to that SAME log, after that line, "
+                "then settle. The line itself "
+                "stays: until the operator reconciles that log the owed block reads `owed: not complete`, never `owed: none`, "
+                "and no grant's end is taken from it" % (path[:120], late[0][:240]), expected)
+    # peer round 12 (PR-HIGH-1204): "after the first owed record" is PROVABLY after — every record of the obligation
+    # that nothing of it provably precedes (its floor) must provably precede the evidence, by the one order relation
+    before = scan["before"]
+
+    def follows(x):
+        return all(before(m, x) for m in ob["floor"])
+
+    # peer round 13 (PR-HIGH-1305): the writer admits a settlement only where the record it is ABOUT TO WRITE will close
+    # the obligation — where it will provably follow every record of it. A record of the obligation that carries no
+    # number and has none after it in its own log (one appended by hand, or a log this release's writer never wrote to)
+    # cannot be followed from another log: the refusal names the log to restate the obligation in. Any numbered record
+    # there bounds the line, so the way out is always one the writer admits (Critical Constraint 9).
+    # Step HA (HA0, peer round 14 — PR-HIGH-1402): the number this record would take comes from the SAME read as its
+    # evidence — never a second one — and only where the write will be numbered at all: a write that did not get the
+    # run's lock (a host that has none) issues no number, and has the same-log rules alone (Decision 10, point 5 (i))
+    name, root = os.path.basename(log_path), os.path.dirname(log_path)
+    number, why_none = (None, None)
+    if PROBE_LOG_NAME_RE.match(name) and _run_lock_key(root) not in _RUN_LOCK_MISSED:
+        number, why_none = _seq_next(root, snap=(snap, scan["problems"]))
+    here = snap.virtual(name, number)
+    stuck = sorted(set(o[3][0] for o in ob["era"] if not _coord_before(snap, o[3], here)))
+    # asked last, once the evidence is there: every evidence refusal keeps its place
+    cannot = None if not stuck else (
+        "a settled record written to %s now would not provably follow every record of path=%s's obligation — the one "
+        "in %s carries no seq= and no numbered record follows it there (settled-cannot-follow), so the fold would "
+        "leave the release owed. %s"
+        % (name[:80], path[:120], ", ".join(stuck)[:120],
+           ("Write the path's owed record again, a full statement, with --log </abs/log-root>/%s — the writer numbers it — "
+            "then settle" % stuck[0][:80]) if number is not None or not PROBE_LOG_NAME_RE.match(name) else
+           ("No number is issued for this write (%s), so it has the same-log rules alone: write the settled record itself "
+            "with --log </abs/log-root>/%s, the log that holds the obligation's record — a later line of one log follows "
+            "every earlier one"
+            % ("the run's sequence is exhausted" if why_none == "exhausted" else "this host gives the helper no file lock",
+               stuck[0][:80]))), expected)
+
+    if ob["owes"] == "staging":
+        # the latest outcome must be an UNAMBIGUOUS pass (PR-HIGH-1109, PR-HIGH-1108, PR-MED-1202; peer round 13,
+        # PR-HIGH-1304): of the path's outcomes that are not provably BEFORE the obligation — one that cannot be
+        # ordered against it may be its latest — every one that no other provably follows is a pass, and one of them
+        # provably follows the obligation; and no line that may be a checklist outcome and cannot be read stands — such
+        # a line is set aside only by a pass provably after it
+        outcomes = [x for x in scan["staging"] if x[2] == path and not all(before(x, m) for m in ob["floor"])]
+        top = [x for x in outcomes if not any(before(x, y) for y in outcomes if y is not x)]
+        clean = bool(top) and all(x[4] == "passed" for x in top) and any(follows(x) for x in top)
+        doubt = [text for order, text in scan["checklist_doubts"]
+                 if _doubt_stands(snap, snap[order][2], [x[3] for x in outcomes if x[4] == "passed"])]
+        if doubt and clean:
+            return ("path=%s owes its staging checklist, and a line that no passed outcome of the path follows in its own log may "
+                    "be a checklist outcome and cannot be read (settled-no-evidence): %s — it may be a failure: record the path's "
+                    "checklist again (choice=passed path=%s) in that SAME log, after that line, then settle"
+                    % (path[:120], doubt[0][:240], _shq(path)), expected)
+        if not clean:
+            return ("path=%s owes its staging checklist, and the path's latest checklist outcome after its first owed record "
+                    "(%s:%d) is not choice=passed with that path= (settled-no-evidence) — record the checklist first: emit "
+                    "OWNERSHIP:auto-disposition … key=<runkey>-staging-checklist choice=passed path=%s …, then settle. A park, "
+                    "a failed outcome — a pass that a later failed outcome of the path follows included — and a passed record "
+                    "with no path= or another path's settle nothing"
+                    % (path[:120], ob["first_loc"][0], ob["first_loc"][1], _shq(path)), expected)
+        return cannot
+    if not CI_TIP_RE.match(kv.get("commit", "")) or kv.get("check") != OWED_CHECK_WORD:
+        return ("path=%s owes its production release: the settled record names the deployment the post-deploy check was bound to "
+                "and says the check passed — commit=<the deployment's full 40-hex commit> check=%s (settled-needs-check). A deploy "
+                "recorded done says nothing by itself about its check; while the check is outstanding the release stays owed"
+                % (path[:120], OWED_CHECK_WORD), expected)
+    # peer round 11 (PR-HIGH-1106; the composer's decision, 2026-11-28): the delivery is found AFTER the obligation's
+    # first record, as Decision 6 says — an earlier group's delivery of the path never settles a later group's release.
+    # M8c's one case, a deploy recorded done BEFORE the owed record because its check is outstanding, is the deployment
+    # the obligation itself NAMES: commit= on the path's latest owed record (owed_refusal checks it against the logs).
+    prev = scan["settled_at"].get(path)
+    after = any(x[2] == path and x[3] == kv["commit"] and follows(x) for x in scan["delivered"])
+    named = (ob["commit"] == kv["commit"]
+             and any(x[2] == path and x[3] == kv["commit"] and x[5] == "done" and (prev is None or before(prev, x))
+                     for x in scan["delivered"]))
+    if not after and not named:
+        return ("path=%s owes its production release, and the logs hold no delivery of commit=%s on it after the obligation's "
+                "first record (%s:%d) (settled-no-evidence) — this run's deploy-production choice=done record with path=%s "
+                "commit=%s, or its lane record choice=carried with that path= and commit= where another run's deployment "
+                "carried the work, written after that record. A deploy recorded done BEFORE it, its check outstanding, serves "
+                "only where the path's owed record names it (commit=%s on the owed record: restate the obligation with it). An "
+                "outcome with no commit=, another path's, another commit's, or an earlier release's settles nothing"
+                % (path[:120], kv["commit"], ob["first_loc"][0], ob["first_loc"][1], _shq(path), kv["commit"], kv["commit"]),
+                expected)
+    # Round 46 (PR-HIGH-4603; Decision 14, point 1; the composer's `production-evidence-follows-the-carried-fix`,
+    # 2026-11-29 — Decision 6's build point 3 has the dated clause): where a staging fix is CARRIED for the path in this
+    # obligation, what is owed is the release that holds the fix, and it has no pause of its own — so the evidence must
+    # provably follow the path's carried-fix record(s): a deployment made before the carry settles nothing, by the
+    # ordinary route or as the deployment the obligation names. A line whose key reads as a staging-fix record and that
+    # cannot be read counts as one (a doubt holds). Records of an earlier obligation of the path lie before this one's
+    # floor and are not read.
+    carried = []
+    for sub, rkv, loc, _order, text, _why in snap:
+        if rkv is None:
+            known, cls = _coord_doubt_class(text, sub)
+            if known and cls == STAGING_FIX_CLASS:
+                carried.append(loc)
+        elif (sub == "auto-disposition" and _away_act_class(rkv.get("key")) == STAGING_FIX_CLASS and rkv.get("path") == path
+              and rkv.get("choice") == STAGING_DECISION_CLASSES[STAGING_FIX_CLASS][0]):
+            carried.append(loc)
+    carried = [loc for loc in carried if not all(_coord_before(snap, loc, m[3]) for m in ob["floor"])]
+    if carried and not any(x[2] == path and x[3] == kv["commit"] and follows(x) and all(_coord_before(snap, loc, x[4]) for loc in carried)
+                           for x in scan["delivered"]):
+        return ("path=%s owes its production release with a staging fix CARRIED for it (%s:%d), and commit=%s was delivered before "
+                "that record (settled-before-carried-fix) — what is owed now is the release that holds the fix: only a delivery "
+                "that provably follows the carried-fix record settles it — this run's deploy-production choice=done record of "
+                "the fixed commit, or its lane record choice=carried where another run's release shipped it. The earlier "
+                "deployment's check stands on its own outcome and settles nothing here; the path stays on the owed list"
+                % (path[:120], carried[-1][0], carried[-1][1], kv["commit"]), expected)
+    return cannot
+
+
+def run_stop_reading(log_root, iso, snap=None, must_exist=False):
+    """Decision 4's reading of a run's open stops, for the watcher's verdict
+    and the `lanes` reader — a dict (`must_exist`, Phase 2 peer round 17
+    PR-REG-1702: a caller that has JUST READ the log root asks for it by
+    _coord_records' required-root form, so a root that is absent when this
+    read comes to it is a `problems` entry and never a run with no record;
+    it is asked only where this call takes the snapshot itself, and the
+    watcher's verdict passes it):
+      stopping    texts of the open stops the run does NOT continue past: an
+                  open must-pause without continues=yes (or with it on a
+                  pause the writer would not admit it on), and every open hold
+      continued   [(text, kv)] — the open must-pauses the run carries on past
+      owed_stops  texts of the unsettled owed records marked stops=yes: the
+                  run builds nothing further while one stands (Decision 6)
+      problems    what could not be read — a hold count of `unknown`, a stage
+                  log, a line that may be an owed record: never an empty
+                  answer
+      parked      True when `stopping` or `owed_stops` holds an entry.
+    run_open_stops and run_open_stop_records keep their shapes; a pause's
+    continues= rides the record they already return."""
+    # Peer round 13 (PR-MED-1301, PR-MED-1302): EVERY input of this verdict comes from ONE read (`snap`: the caller's,
+    # or this call's) — the pauses by the strict reading, whose open owners are the stops and whose doubts are the
+    # problems; the holds from the same lines, an unterminated one a doubt; the owed fold. The report's own readers
+    # (run_open_stop_records: must_pause_fold and away_hold_fold as they are) feed the report and `away check` alone.
+    snap = snap if snap is not None else _coord_records(log_root, must_exist)
+    strict = pause_strict(snap[0])
+    stopping, continued, seen = [], [], set()
+    for pair, kv, _loc in strict["all"]:
+        text = "must-pause %s %s" % pair
+        if (kv.get("continues") == CONTINUES_WORD and kv.get("stop") == "release"
+                and _away_act_class(kv.get("key")) in CONTINUES_CLASSES):
+            continued.append((text, kv))
+        elif text not in seen:
+            seen.add(text)
+            stopping.append(text)
+    # a pair that reads both ways (two owners that cannot be ordered) stops: the stricter reading
+    continued = [(text, kv) for text, kv in continued if text not in seen]
+    problems = list(snap[1])
+    count, opens, _clears, hold_problems = hold_strict(snap, iso)
+    if count is None:
+        problems.append("holds unknown: " + "; ".join(hold_problems))
+    else:
+        stopping += ["hold %s %s" % (hid, cls) for hid, cls, _path, _kv, _l in opens]
+    obligations, owed_problems = owed_fold(log_root, snap=snap)
+    owed_stops = ["owed %s (%s) since %s: %s" % (ob["path"], ob["owes"], ob["since"], ob["reason"])
+                  for ob in obligations if ob["stops"] == "yes"]
+    problems = problems + [p for p in strict["problems"] if p not in problems]
+    return {"stopping": stopping, "continued": continued, "owed_stops": owed_stops,
+            "problems": problems + [p for p in owed_problems if p not in problems],
+            "parked": bool(stopping or owed_stops)}
+
+
+def hold_strict(snap, iso):
+    """The run's holds for the coordination readers, from the ONE snapshot
+    (`snap` = a `_coord_records` result): away_hold_fold's rule exactly — a
+    hold is open unless a writer-valid clear for the same iso=, class and
+    path names its hold_id=; any hold line the writer could not have emitted,
+    or a hold_id= that names two holds, makes the count unknown — with what
+    that fold cannot know: a hold or clear that is a log's UNTERMINATED last
+    line is such a line (peer round 13, PR-MED-1302: a clear cut short inside
+    its last token can name another hold). Returns away_hold_fold's four:
+    `(count or None, open [(hold_id, class, path, kv, loc)], clears,
+    problems)`. away_hold_fold itself — the report's and `away check`'s — is
+    not changed."""
+    records, problems = snap
+    unknown, holds, clears = list(problems), [], []
+    for kv, loc, why in records.holds:
+        if kv is None:
+            unknown.append("%s:%d is a hold line the writer could not have emitted (%s)" % (loc[0], loc[1], why))
+        elif kv.get("iso") == iso:
+            (holds if kv["choice"] == "hold" else clears).append((kv, loc))
+    ids = [kv["hold_id"] for kv, _l in holds]
+    for hid in sorted(set(h for h in ids if ids.count(h) > 1)):
+        unknown.append("hold_id=%s names more than one hold — ambiguous identity" % hid)
+    if unknown:
+        return None, [], clears, unknown
+    closed = set(hkv["hold_id"] for ckv, _cl in clears for hkv, _hl in holds
+                 if (hkv["hold_id"] == ckv["clears"] and _away_act_class(hkv["key"]) == _away_act_class(ckv["key"])
+                     and hkv.get("path") == ckv.get("path")))
+    return (len([1 for hkv, _l in holds if hkv["hold_id"] not in closed]),
+            [(hkv["hold_id"], _away_act_class(hkv["key"]), hkv.get("path"), hkv, loc)
+             for hkv, loc in holds if hkv["hold_id"] not in closed], clears, [])
+
+
+def pause_strict(snapshot):
+    """Peer round 12 (PR-HIGH-1203, PR-MED-1203) — THE strict reading of a
+    run's pauses, over the one snapshot's physical pause lines
+    (_coord_records(...)[0], its `pauses`): `{"open": {(run, key): (kv,
+    loc)}, "problems": [...]}`. A valid must-pause opens its pair; only a
+    COMPLETE, writer-valid gate-disposition after it closes it. Everything
+    else is a doubt and is reported, never taken for an answer: a damaged or
+    unterminated answer leaves its pause open here and is a problem until a
+    valid answer or a valid new pause follows; a damaged or unterminated
+    must-pause line is a problem — a pause may be open that this reading
+    cannot see — until a valid answer for its pair follows, and for good
+    where its pair cannot be told. must_pause_fold, the notice dedupe and
+    the report read as they did; this stands beside them for the readers
+    that ask "is this run stopped" and "is a park open on this path"."""
+    # Peer round 13 — over the ONE order relation, never the walk's own order (PR-HIGH-1301: an answer in a
+    # higher-numbered log closed a park written after it), and a line that cannot be read is attributed by
+    # _away_doubtful_key alone, the rule every fail-closed fold uses (PR-HIGH-1302: the last of two key= tokens filed a
+    # production park's doubt under another class). A must-pause is OPEN unless a writer-valid answer of its pair, or a
+    # newer must-pause of its pair, PROVABLY follows it; several that cannot be ordered are all open.
+    def before(a, b):
+        return _coord_before(snapshot, a, b)
+
+    parks, answers, torn_parks, torn_answers = {}, {}, [], []
+    for sub, kv, loc, text, why in snapshot.pauses:
+        if kv is None:
+            (torn_parks if sub == "must-pause" else torn_answers).append((_away_doubtful_key(text, sub), loc, why))
+        else:
+            (parks if sub == "must-pause" else answers).setdefault((kv.get("run"), kv.get("key")), []).append((kv, loc))
+    owners, every = {}, []
+    for pair in sorted(parks, key=lambda p: (str(p[0]), str(p[1]))):
+        live = [m for m in parks[pair]
+                if not any(before(m[1], g[1]) for g in answers.get(pair, ()))
+                and not any(before(m[1], q[1]) for q in parks[pair] if q is not m)]
+        every += [(pair, m[0], m[1]) for m in live]
+        if live:
+            owners[pair] = live[-1]
+    valid = [(pair[1], x[1]) for group in (parks, answers) for pair in group for x in group[pair]]
+    notes = []
+    # a damaged ANSWER closes nothing; it is reported for every open pause it may have answered — its key's, or any
+    # where its key cannot be told — that it does not provably precede
+    for key, loc, why in torn_answers:
+        for pair, _kv, mloc in every:
+            if (key is None or pair[1] == key) and not before(loc, mloc):
+                notes.append((pair[1], "the pause %s %s was answered by a line the writer could not have emitted (%s:%d) — it "
+                                       "may still be open" % (pair[0], pair[1], loc[0], loc[1])))
+    # a damaged PARK may be an open pause this reading cannot see — until a writer-valid answer or a newer must-pause
+    # of its key provably follows it, and for good where its key cannot be told
+    for key, loc, why in torn_parks:
+        if key is None:
+            notes.append((None, "%s:%d is a must-pause line the writer could not have emitted (%s) — a pause may be open"
+                                % (loc[0], loc[1], why)))
+        elif not any(k == key and before(loc, vloc) for k, vloc in valid):
+            notes.append((key, "%s:%d is a must-pause line for %s that the writer could not have emitted — that pause may be "
+                               "open" % (loc[0], loc[1], key)))
+    # `notes` keeps each problem's KEY (None: it cannot be told) for a reader that asks about one key class; `all` has
+    # every open owner, `open` the one per pair
+    return {"open": owners, "all": every, "problems": [text for _key, text in notes], "notes": notes}
+
+
+def owed_block_lines(log_root, iso):
+    """The owed block `decisions` prints after its list (Decision 6): one
+    line per unsettled obligation — its path, what it owes, since when,
+    whether the run stops for it, its reason and what holds it now (an open
+    pause of this run and its key, an operator's hold, a run it waits on, or
+    nothing) — then one line per open pause of a release key class that
+    belongs to no obligation (a parked merge among them); or the one line
+    saying none is owed. A pause and the obligation it belongs to are one
+    entry: a pause that names the obligation's path, else a release pause of
+    the stage whose key the obligation's latest record carries. An input that
+    could not be read is one more line: the block is then not complete."""
+    # ONE read (peer round 12) for the three folds of this block — the obligations, the lanes and the strict reading of
+    # the pauses (pause_strict: a pause is closed only by a complete, writer-valid answer); the read's problems reach the
+    # block through the owed fold's
+    snap = _coord_records(log_root, must_exist=True)
+    obligations, problems = owed_fold(log_root, snap=snap)
+    strict = pause_strict(snap[0])
+    # Step HA (HA0, peer round 14 — PR-MED-1401): EVERY open owner the strict reading holds (`all`), never one per pair
+    # — two parks of one pair that cannot be ordered, for different paths, are two entries
+    release_pauses = sorted(((pair, kv, loc) for pair, kv, loc in strict["all"] if _away_act_class(kv.get("key")) in AWAY_RELEASE_CLASSES),
+                            key=lambda p: (str(p[0][0]), str(p[0][1]), p[2]))
+    count, holds, _clears, hold_problems = hold_strict(snap, iso)
+    lanes, _lp, lane_doubts, has_lane = lane_fold(log_root, snap=snap)
+    read_problems = list(strict["problems"])
+    # peer round 13 (PR-MED-1304): a line that may be this run's lane record — a wait among them — and cannot be read
+    # leaves "what holds it now" unknown for every obligation: it is said, on the line and below it (the census's own
+    # test of which damage concerns the lanes — lanes_read)
+    lane_doubts = [text for cls, text in lane_doubts if cls != "deploy-production" or has_lane] if obligations else []
+    read_problems += [text for text in lane_doubts if text not in read_problems]
+    # peer round 11 (PR-MED-1102): "what holds it NOW" for a wait on another run is that run's present claim, read
+    # across the base this log folder sits in (read-only) — never this run's own last lane record, which does not
+    # change when the other run finishes
+    now, cache = datetime.datetime.now().astimezone(), []
+
+    def _other(other_iso):
+        """The other run's lanes_read entry, or None where it cannot be found from this folder (read once, on need)."""
+        if not cache:
+            found, loops = {}, os.path.dirname(canon_path(log_root))
+            if os.path.basename(loops) == "loops" and os.path.basename(os.path.dirname(loops)) == ".cursor":
+                entries, lane_problem = lanes_read(os.path.dirname(os.path.dirname(loops)))
+                if lane_problem is None:
+                    found = dict((e["iso"], e) for e in entries)
+            cache.append(found)
+        return cache[0].get(other_iso)
+
+    used, out = set(), []
+    for ob in obligations:
+        mine = [p for p in release_pauses if p[1].get("path") == ob["path"]]
+        if not mine:
+            mine = [p for p in release_pauses if p[0][0] == ob["kv"].get("run") and not p[1].get("path")] or \
+                   [p for p in release_pauses if p[0][0] == ob["kv"].get("run")]
+        held = []
+        for pair, kv, _loc in mine[:1]:
+            # the entry is the pause AND every other open owner of the same pair and path (the same pause, read twice
+            # because the two cannot be ordered): one `held by`, none of them printed again below
+            used.update((p[0], p[2]) for p in mine if p[0] == pair and p[1].get("path") == kv.get("path"))
+            held.append("an open pause %s" % kv["key"])
+        held += ["an operator's hold %s" % hid for hid, hcls, hpath, _kv, _loc in (holds if count else [])
+                 if hcls in CONTINUES_CLASSES and hpath in (None, ob["path"])]
+        lane, waited = lanes.get(ob["path"]), ""
+        if lane is not None and lane["state"] == "waiting":
+            if not lane["on"]:
+                held.append("a release in flight")
+            else:
+                # peer round 12 (PR-MED-1204): EVERY run that holds the path now, as the claim verb finds them — the run
+                # first waited on may have let go and a third run taken the lane; the wait as recorded is kept apart
+                _other(lane["on"])
+                holders = []
+                for other_iso in sorted(cache[0]):
+                    word = lane_claim_reading(cache[0][other_iso], ob["path"], now)[0] if other_iso != iso else "none"
+                    if word in ("open", "started"):
+                        holders.append(other_iso)
+                        held.append("run %s" % other_iso)
+                    elif word == "unknown":
+                        holders.append(other_iso)
+                        held.append("run %s (its lanes cannot be read from here)" % other_iso)
+                        read_problems = read_problems + ["run %s, which may hold %s, cannot be read" % (other_iso, ob["path"])]
+                if lane["on"] not in cache[0]:
+                    held.append("run %s (its lanes cannot be read from here)" % lane["on"])
+                    read_problems = read_problems + ["run %s, which %s waits on, cannot be read" % (lane["on"], ob["path"])]
+                elif lane["on"] not in holders:
+                    waited = " · waited on: run %s, which no longer holds the lane" % lane["on"]
+        out.append("%s owed: %s · owes=%s · since=%s · stops=%s · reason: %s · held by: %s%s (%s:%d)"
+                   % (DECISIONS_HEAD, ob["path"], ob["owes"], ob["since"], ob["stops"], ob["reason"] or "(none recorded)",
+                      "; ".join(held) or ("not known — a lane record of this run cannot be read" if lane_doubts else "nothing"),
+                      waited, ob["loc"][0], ob["loc"][1]))
+    for pair, kv, loc in release_pauses:
+        if (pair, loc) not in used:
+            out.append("%s open release pause: %s%s · since=%s — belongs to no owed release (%s:%d)"
+                       % (DECISIONS_HEAD, kv["key"], " path=%s" % kv["path"] if kv.get("path") else "", kv.get("ts", "?"),
+                          loc[0], loc[1]))
+    notes = problems + [p for p in read_problems if p not in problems]
+    if count is None:
+        notes.append("holds unknown: " + "; ".join(hold_problems))
+    if not out and not notes:
+        # peer round 11 (PR-MED-1104; the composer's decision, 2026-11-28): `none` is printed only on a COMPLETE read —
+        # never beside `not complete`
+        out.append("%s %s" % (DECISIONS_HEAD, DECISIONS_OWED_NONE))
+    out += ["%s owed: not complete — %s — %s" % (DECISIONS_HEAD, _census_esc(p), DECISIONS_OWED_RECOVERY) for p in notes]
+    return out
+
+
+# --- the lane fold and the cross-run reader (Decisions 1 and 2) ---------------
+def lane_fold(log_root, must_exist=False, snap=None):
+    """ONE run's lane state, from its own stage logs (or from `snap`, a
+    `_coord_records` result the caller has already taken): `(paths, problems,
+    doubts, has_lane)`. paths — `{path: state}` for every path a lane record
+    or a production start names, a state being:
+      state      the run's LATEST lane record for the path — claimed | waiting
+                 | released | carried; where several cannot be ordered,
+                 `claimed` if one of them is — or `ended` once a start that
+                 provably follows the claim has its outcome (a
+                 deploy-production done | failed of the SAME identity,
+                 _act_identity, provably after it) and no start from the
+                 claim on is left without one, or None with no lane record
+      at / ts    that record's write time and its ts= as written; loc its
+                 place; runkey its run=
+      has_start  a deploy-production choice=start for the path that does not
+                 provably precede the claim has no outcome: the release has
+                 started (it never lapses by time)
+      open_starts  the identities of every start of the path with no
+                 outcome, claim or no claim
+      on         a `waiting` record's foreign_run=, or None
+      waits      {runkey: (time, ts)} — the FIRST `waiting` record of each
+                 close (the 60 minutes count from it and are never restarted)
+    Records are ordered by _coord_before — line order in a log, the writer's
+    seq= across logs, never a timestamp. problems —
+    inputs that could not be read; doubts — `[(class or None, text)]`, the
+    lines that may be a lane record or a production start / outcome and
+    cannot be read as one (class None: the line's key could not be
+    attributed); has_lane — the logs hold at least one lane record."""
+    records, problems = snap if snap is not None else _coord_records(log_root, must_exist)
+    events, doubts, has_lane = [], [], False
+    for sub, kv, loc, order, text, why in records:
+        if kv is None:
+            known, cls = _coord_doubt_class(text, sub)
+            if known and cls not in (LANE_CLASS, "deploy-production"):
+                continue
+            doubts.append((cls if known else None,
+                           "%s:%d is a %s line the writer could not have emitted (%s)" % (loc[0], loc[1], sub, why)))
+            continue
+        cls, path = _away_act_class(kv.get("key")), kv.get("path")
+        if cls == LANE_CLASS:
+            has_lane = True
+            if sub != "auto-disposition" or kv.get("choice") not in LANE_CHOICES or not LANE_PATH_RE.match(path or ""):
+                doubts.append((LANE_CLASS, "%s:%d is a lane record this release's writer refuses (its subtype, choice= or path=)" % loc))
+                continue
+            events.append((watch_record_time(kv), order, "lane", kv, loc))
+        elif cls == "deploy-production" and path and kv.get("choice") in ("start", "done", "failed"):
+            events.append((watch_record_time(kv), order, "act", kv, loc))
+    # Peer round 12 — the fold over the ONE order relation (_coord_before), never over wall-clock time alone: a clock
+    # set back cannot reorder a log's own lines (PR-HIGH-1201). Per path:
+    #   * the run's lane state is its lane record(s) that no other provably follows; where a `claimed` record is among
+    #     them the run holds a claim (the holding reading is the stricter one);
+    #   * a start is RESOLVED only by an outcome of ITS identity (run key, key, grant number, grant hash, path —
+    #     PR-HIGH-1202; round 11's PR-HIGH-1103) that provably follows it;
+    #   * the claim is STARTED while a start that does not provably precede it is unresolved — a published start keeps
+    #     the lane — and ENDED once a start that provably follows it is resolved and none is unresolved;
+    #   * open_starts — every unresolved start of the path, claim or no claim (round 11's PR-HIGH-1113).
+    events = _coord_sorted(records, events, lambda e: (e[4], e[1]))
+
+    def before(a, b):
+        return _coord_before(records, a[4], b[4])
+
+    paths = {}
+    for path in sorted(set(e[3]["path"] for e in events)):
+        lanes = [e for e in events if e[2] == "lane" and e[3]["path"] == path]
+        starts = [e for e in events if e[2] == "act" and e[3]["path"] == path and e[3]["choice"] == "start"]
+        outs = [e for e in events if e[2] == "act" and e[3]["path"] == path and e[3]["choice"] != "start"]
+        # peer round 13 (PR-HIGH-1307; Decision 10, the sequence, point 2): an outcome answers ONE start. Where the
+        # writer bound it (answers=<seq>) it is that start and no other; where it carries no binding — a record from
+        # before the key, or one whose start has no number — it is the EARLIEST start of its identity with no outcome
+        # that it provably follows. An earlier attempt's late outcome therefore never resolves a later attempt's start.
+        # Step HA (HA0, peer round 14 — PR-HIGH-1401, PR-HIGH-1403; Decision 10, the sequence, point 5): an outcome
+        # resolves a start only where ONE reading is possible. A number that two starts share names neither (no
+        # first-in-file-order lookup); and an outcome with no binding that REPEATS one already read for its identity —
+        # the same choice= and commit= — cannot be told from a redelivery of that one, and resolves no start: the lane
+        # is then held until the claim's `released` record.
+        numbered, shared, done, seen = {}, set(), set(), set()
+        for s in starts:
+            n = parse_count(s[3].get("seq", ""))
+            if n:
+                if n in numbered:
+                    shared.add(n)
+                else:
+                    numbered[n] = s
+        for o in outs:
+            sig = (_act_identity(o[3]), o[3]["choice"], o[3].get("commit"))
+            again = sig in seen
+            seen.add(sig)
+            if "answers" in o[3]:
+                n = parse_count(o[3]["answers"])
+                s = None if n in shared else numbered.get(n)
+                if s is not None and _act_identity(s[3]) == _act_identity(o[3]) and before(s, o):
+                    done.add(id(s))
+                continue
+            if again:
+                continue
+            s = next((s for s in starts if id(s) not in done and _act_identity(s[3]) == _act_identity(o[3]) and before(s, o)), None)
+            if s is not None:
+                done.add(id(s))
+        unresolved = [s for s in starts if id(s) not in done]
+        open_ids = set(_act_identity(s[3]) for s in unresolved)
+        st = paths[path] = {"state": None, "at": None, "ts": None, "has_start": False, "on": None, "waits": {}, "loc": None,
+                            "runkey": None, "open_starts": open_ids, "open_start_records": [(s[3], s[4]) for s in unresolved],
+                            "outcomes": seen, "shared_seqs": shared}
+        for e in lanes:
+            if e[3]["choice"] == "waiting":
+                st["waits"].setdefault(e[3].get("run"), (e[0], e[3].get("ts", "?")))
+        top = [r for r in lanes if not any(before(r, q) for q in lanes if q is not r)]
+        if not top:
+            continue
+        claims = [r for r in top if r[3]["choice"] == "claimed"]
+        # Step HA (HA0, PR-MED-1403): among claims that cannot be ordered the FRESHEST holds, and the lapse is judged on
+        # it — never the last in the walk, which the files' numbers decide; one with no usable time counts as fresh
+        r = (next((c for c in claims if c[0] is None), None) or max(claims, key=lambda c: c[0])) if claims else top[-1]
+        st.update(state=r[3]["choice"], at=r[0], ts=r[3].get("ts", "?"), on=r[3].get("foreign_run"), loc=r[4], runkey=r[3].get("run"))
+        if claims:
+            # the holding reading over EVERY such claim: a start that does not provably precede all of them keeps the
+            # lane while it is unresolved, and the claim has ended only where each of them has a start after it
+            since = [s for s in starts if not all(before(s, c) for c in claims)]
+            if any(id(s) not in done for s in since):
+                st["has_start"] = True
+            elif all(any(before(c, s) for s in since) for c in claims):
+                st["state"] = "ended"
+    return paths, problems, doubts, has_lane
+
+
+def act_outcome_binding(log_root, kv):
+    """Decision 10, the sequence, points 2 and 5 (ii) — for the WRITER, read
+    under the run's lock: what a production deploy's outcome (`kv`, with its
+    run=) meets in the run's stage logs. A dict:
+      problems  the inputs that could not be read (nothing below is then known)
+      repeat    an outcome of the SAME identity (_act_identity), choice= and
+                commit= is already on record — this one cannot be told from a
+                redelivery of it
+      open      the `seq=` (or None) of every start of that identity with no
+                outcome, earliest first, by the lane fold's own pairing
+      shared    the numbers that two starts of the path carry: they name none
+      bind      the number the writer binds the outcome to by itself: the
+                EARLIEST open start's, where that start carries a number of
+                its own — else None, and the outcome is written unbound."""
+    snap = _coord_records(log_root)
+    out = {"problems": list(snap[1]), "repeat": False, "open": [], "shared": set(), "bind": None}
+    if snap[1]:
+        return out
+    st = lane_fold(log_root, snap=snap)[0].get(kv.get("path"))
+    if st is None:
+        return out
+    ident = _act_identity(kv)
+    out["repeat"] = (ident, kv.get("choice"), kv.get("commit")) in st["outcomes"]
+    out["shared"] = st["shared_seqs"]
+    out["open"] = [parse_count(skv.get("seq", "")) or None for skv, _loc in st["open_start_records"] if _act_identity(skv) == ident]
+    if out["open"] and out["open"][0] is not None and out["open"][0] not in out["shared"]:
+        out["bind"] = out["open"][0]
+    return out
+
+
+def lane_emit_start_refusal(log_root, path):
+    """Decision 1, point 4, on the `emit` path: a production `choice=start`
+    typed through emit for a path on which this run's own logs hold a claim
+    with no start is refused — `lanes start` makes the claim's last check and
+    the start ONE transition under the base's lock. None for every other
+    start on a COMPLETE read: a log that holds no lane record (every run
+    before v53.0, and a step on the correlation route) is never refused.
+    Step HA (HA0, peer round 14 — PR-HIGH-1404): an INCOMPLETE read refuses
+    too — a stage log that does not read, or a line that may be a lane
+    record, may hold the claim this guard exists for; the refusal says how a
+    step on the correlation route gets through (Critical Constraint 9)."""
+    paths, problems, doubts, has_lane = lane_fold(log_root)
+    unread = list(problems) + [text for cls, text in doubts if cls in (None, LANE_CLASS)]
+    if unread:
+        return ("this run's own lane state cannot be read (lane-start-unreadable): %s — a claim of this run may sit in what does "
+                "not read, and a claimed step's start is written by `lanes start` alone, so no production start is written "
+                "through emit meanwhile. The step parks naming that line or log, and the operator reconciles it; once the run's "
+                "stage logs read whole a step on the correlation route — it holds no claim — takes its start through emit as "
+                "before, and a claimed step through `lanes start`" % "; ".join(unread)[:300], LANES_PARK_EXPECTED)
+    if not has_lane:
+        return None
+    if not path:
+        # a start that names no path cannot be told from the claimed step's: while ANY claim of this run has no start
+        # it is refused too — the first such path is named
+        path = next((p for p in sorted(paths) if paths[p]["state"] == "claimed" and not paths[p]["has_start"]), None)
+    st = paths.get(path) if path else None
+    if st is None or st["state"] != "claimed" or st["has_start"]:
+        return None
+    return ("this run holds a claim on %s with no start (%s:%d), and a claimed step's start is written by `lanes start` alone "
+            "(lane-start-not-via-verb) — under the base's lock the verb answers only while the claim is still open and has not "
+            "lapsed, and then writes this start itself; a start typed through emit could follow a claim another run has since "
+            "been given" % (path[:120], st["loc"][0], st["loc"][1]),
+            "lanes start --run <runkey> --role composer --base </abs/base> --iso <iso-id> --log <probe-log> "
+            # (peer round 31, PR-LOW-3101: an argument a refusal prints to be RUN quotes the path WHOLE — cut at 120
+            # characters, a long lane can spell another valid lane; the excerpt in a message's own sentence may be cut)
+            "--epoch \"<activation id>\" path=%s away=<n> away_check=<config_hash> [rec=… detail=…]" % _shq(path))
+
+
+def lanes_read(base):
+    """Every run of the base that has a log folder of its own, with its lane
+    state: `(entries, problem)` — problem set when the loops directory could
+    not be listed (no entry is then returned). An entry:
+      iso, closed, journal, log_root   watch_runs' own readings
+      grant     the policy log's state through the one state function
+                (watch_away): bound | ended | absent | malformed |
+                wrong-identity | unreadable
+      gone      the build has closed AND the grant is positively not bound
+                (absent or ended)
+      paths     lane_fold's per-path states
+      unknown   None, or WHY the run's lanes cannot be read — it then holds
+                EVERY path (a doubt holds): a journal that could not be
+                read, a stage log that could not be read, or a line that may
+                be a lane record. A line that may be a production start or
+                outcome matters only to a run that has a lane record. A
+                run that is `gone`, has no lane record AND no production
+                start without an outcome holds nothing such a line could
+                be (a claim with no start has lapsed there by the closed
+                rule); with an unresolved start the damaged line may be
+                its claim, and the run is `unknown`. So is a run whose
+                log folder is not there while its policy log holds a
+                grant: lost records are not empty ones.
+    A run with no journal — a `branch` | `none` run, whose logs sit in the
+    shared loops root — has no folder of its own, can take no claim, and is
+    not listed."""
+    runs, problem = watch_runs(base)
+    if problem is not None:
+        return [], problem
+    loops = os.path.join(base, ".cursor", "loops")
+    out = []
+    for run in runs:
+        if run["journal"] == "none":
+            continue
+        entry = {"iso": run["iso"], "closed": run["closed"], "journal": run["journal"], "log_root": run["log_root"],
+                 "grant": "unreadable", "gone": False, "paths": {}, "unknown": None, "plan": run.get("plan")}
+        out.append(entry)
+        if run["journal"] == "unreadable":
+            entry["unknown"] = "its journal could not be read, so its log folder is not known"
+            continue
+        away = watch_away(os.path.join(loops, run["iso"] + SEAT_POLICY_LOG_SUFFIX), run["iso"], run["plan"], run["log_root"],
+                          release=False)
+        entry["grant"] = away["state"]
+        entry["gone"] = bool(run["closed"]) and away["state"] in ("absent", "ended")
+        # peer round 13 (PR-HIGH-1303): ONE read of each run's stage logs per census, kept on the entry — the lane fold,
+        # the run's stop reading and, for the caller, the park read of `lanes start` all read this snapshot
+        entry["snap"] = _coord_records(run["log_root"])
+        paths, problems, doubts, has_lane = lane_fold(run["log_root"], snap=entry["snap"])
+        entry["paths"] = paths
+        relevant = [text for cls, text in doubts if cls != "deploy-production" or has_lane]
+        # peer round 11 (PR-HIGH-1113): a production start with no outcome may belong to a claim that is the damaged line
+        unresolved = any(st["open_starts"] for st in paths.values())
+        if problems:
+            entry["unknown"] = "; ".join(problems)
+        elif not os.path.isdir(run["log_root"]) and away["state"] != "absent":
+            # peer round 11 (PR-HIGH-1104): a grant's departure file lives in the log folder, so a run whose policy log
+            # holds (or cannot be read to hold no) grant and whose folder is not there has LOST its records
+            entry["unknown"] = ("its log folder %s is not there though its policy log reads %s — its records are lost, not empty"
+                                % (run["log_root"], away["state"]))
+        elif relevant and (has_lane or not entry["gone"] or unresolved):
+            entry["unknown"] = relevant[0]
+    return out, None
+
+
+def lane_claim_reading(entry, path, now):
+    """One run's claim on one path, as Decision 1 (6) reads it: `(word, why,
+    age in seconds or None)` — `none` (it holds no claim), `open`, `started`
+    (its release has started and has no outcome: it never lapses by time),
+    `lapsed` with the reason (20 minutes with no start, or the build closed
+    and the grant no longer bound), or `unknown` (its lanes cannot be read:
+    it holds). A lapse is this verdict and nothing more."""
+    if entry["unknown"]:
+        return "unknown", entry["unknown"], None
+    st = entry["paths"].get(path)
+    if st is None or st["state"] != "claimed":
+        return "none", "", None
+    age = max(0.0, (now - st["at"]).total_seconds()) if st["at"] is not None else 0.0
+    if st["has_start"]:
+        return "started", "its release has started and no outcome is recorded", age
+    if age > LANE_LAPSE_S:
+        return "lapsed", "%d minutes passed with no start" % (LANE_LAPSE_S // 60), age
+    if entry["gone"]:
+        return "lapsed", "the run's build has closed and its grant is no longer bound", age
+    return "open", "", age
+
+
+def lane_run_reading(entry, path, now):
+    """Another run as Decision 2 reads it for a wait on `path`: `(word, why)`.
+      stuck    it has an open stop it does not continue past, a release it
+               must stop for, an open park on this path, a closed build with
+               no bound grant, or — its build still open — no live leg and no
+               advancement for 15 minutes (LANE_STALL_S);
+      unknown  any of those cannot be read — handled as stuck;
+      working  none of these; a run whose build has closed and whose grant is
+               still bound is working (its composer releases with no leg to
+               read; the 60 minutes bound the wait on it).
+    From the helper's own building blocks (run_stop_reading, run_legs,
+    run_advancement) — never a copy of the watcher's verdict, whose windows
+    are its flags."""
+    if entry["unknown"]:
+        return "unknown", entry["unknown"]
+    snap = entry.get("snap") or _coord_records(entry["log_root"])
+    stops = run_stop_reading(entry["log_root"], entry["iso"], snap=snap)
+    if stops["problems"]:
+        return "unknown", "; ".join(stops["problems"])
+    # Step HA (HA0; Phase 3's PR-MED-2109): for THIS lane a hold counts where it names this path or names none (a
+    # class-wide hold) — run_stop_reading's `stopping` holds every open hold, whatever its path, and the watcher's rule
+    # rests on that; the lane's reading takes the holds' paths from the same snapshot
+    count, holds, _clears, _hp = hold_strict(snap, entry["iso"])
+    elsewhere = set("hold %s %s" % (hid, hcls) for hid, hcls, hpath, _kv, _l in (holds if count else []) if hpath not in (None, path))
+    stopping = [text for text in stops["stopping"] if text not in elsewhere]
+    if stopping:
+        return "stuck", "an open stop it does not continue past: %s" % stopping[0]
+    if stops["owed_stops"]:
+        return "stuck", "a release it must stop for: %s" % stops["owed_stops"][0]
+    on_path = [text for text, kv in stops["continued"] if kv.get("path") in (None, path)]
+    if on_path:
+        return "stuck", "an open park on this path: %s" % on_path[0]
+    if entry["closed"]:
+        if entry["grant"] == "bound":
+            return "working", "its build has closed and its grant is still bound"
+        if entry["grant"] in ("absent", "ended"):
+            return "stuck", "its build has closed and it has no bound grant"
+        return "unknown", "its build has closed and its policy log reads %s" % entry["grant"]
+    if lane_claim_reading(entry, path, now)[0] == "started":
+        # Step HA (HA0; from Phase 3, W2): a run whose claim on this path has STARTED and has no outcome is releasing —
+        # its composer waits on the receipt with no leg and no record, so the stall count below says nothing about it;
+        # the 60 minutes bound the wait on it. Every other cause of `stuck` was read above and stands.
+        return "working", ("its release on this path has started and no outcome is recorded — the %d minutes bound the wait on it"
+                           % (LANE_WAIT_BOUND_S // 60))
+    records, _lengths, problems = watch_read(entry["log_root"])
+    if problems:
+        return "unknown", "; ".join(problems)
+    if run_advancement(records, since=now - datetime.timedelta(seconds=LANE_STALL_S)):
+        return "working", "it advanced in the last %d minutes" % (LANE_STALL_S // 60)
+    words = set(leg["word"] for leg in run_legs(entry["log_root"]))
+    if "live" in words:
+        return "working", "a leg of it is live"
+    if "unknown" in words:
+        return "unknown", "a leg of it reads neither live nor over"
+    return "stuck", "no live leg and no advancement for %d minutes" % (LANE_STALL_S // 60)
+
+
+class _LaneLockUnusable(Exception):
+    """The lanes lock file cannot be opened or locked as a plain file at all."""
+
+
+def lanes_lock_take(loops, wait_s=None):
+    """Take the base's ONE lanes lock — an exclusive lock on
+    `<loops>/lanes.lock`, a file that holds no data and belongs to no run:
+    the descriptor that holds it. Raises _SeatBusy when the lock is not free
+    within `wait_s` seconds (LANE_LOCK_WAIT_S by default; 0 is one try)
+    — another run is deciding: the caller asks again — and
+    _LaneLockUnusable when the file cannot be opened or locked as a plain
+    file at all — no claim can be ordered here: the caller's step parks.
+    Released by lanes_lock_release or by the kernel when the process ends —
+    the means the seat's gate uses (seat_gate_take). The caller has tested
+    seat_supported()."""
+    path = os.path.join(loops, LANE_LOCK_NAME)
+    try:
+        fd = _open_at(None, path, os.O_RDWR | os.O_CREAT | getattr(os, "O_CLOEXEC", 0), follow=False, nonblock=True)
+    except (OSError, ValueError) as e:
+        raise _LaneLockUnusable("the lanes lock %s could not be opened (%s)" % (path, e))
+    try:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise _LaneLockUnusable("the lanes lock %s is not a regular file" % path)
+        deadline = time.monotonic() + (LANE_LOCK_WAIT_S if wait_s is None else wait_s)
+        while True:
+            try:
+                _fcntl.flock(fd, _fcntl.LOCK_EX | _fcntl.LOCK_NB)
+                return fd
+            except OSError as e:
+                if not _seat_lock_busy(e):
+                    raise _LaneLockUnusable("the lanes lock %s could not be locked (%s)" % (path, e))
+            if time.monotonic() >= deadline:
+                raise _SeatBusy("the lanes lock %s was not free in the bounded wait — another run is deciding its claim" % path)
+            time.sleep(SEAT_GATE_POLL_S)
+    except (_SeatBusy, _LaneLockUnusable):
+        os.close(fd)
+        raise
+
+
+def lanes_lock_release(fd):
+    if fd is not None:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+
+def lane_start_overtaken(log_root, before, own):
+    """Step HA (HA4; peer round 30, PR-HIGH-3001 — Decision 1, point 4, the
+    note of 2026-11-28): `lanes start`'s read AFTER its append, under the
+    locks it still holds. The run's folder lock makes the verb's read and its
+    append one step for every writer that is refused without it — but a pause
+    is never refused for that lock: a second writer of this run that has
+    waited out the lock's bound appends its record with no number, and may do
+    so between the verb's read and its append. `before` — the _coord_records
+    snapshot the verb decided on; `own` — the start line exactly as it was
+    appended. Returns None where every COORDINATION line of the run's stage
+    logs that was not in that first read (a pause or an answer, a record the
+    writer numbers, or a line that may be one) provably FOLLOWS the start —
+    the one order relation, _coord_before: later in the start's own log, or
+    numbered above it in another. Else `(start, late, changed, doubt)`, which the verb
+    refuses with (peer round 31, PR-HIGH-3101 — the note's amendment: EVERY
+    such line, never the first alone, and its PLACE alone — no byte of another
+    writer's line is handed on, and nothing is derived from what the lines
+    say):
+      start  the place `(log name, line)` where the verb's own line reads as
+             exactly one new whole line — or None: it is NOT established that
+             the start reads on the log (the logs do not read whole, or the
+             line reads nowhere, or more than once);
+      late   the places of every counted new line the start does not provably
+             follow, in reading order of log name and line ([] with no start);
+      changed  the places of every line of the FIRST read that no longer
+             reads as it did ([] with no start);
+      doubt  None, or — with no start — one phrase for why: the logs do not
+             read whole; the own line does not read.
+    Fail closed: each of those answers as overtaken. A line no coordination
+    rule reads (a role's, a notice's, a hold's — the start reads no hold) is
+    not counted."""
+    after, problems = _coord_records(log_root, must_exist=True)
+    if problems:
+        return None, [], [], "the run's stage logs do not read whole after the append (%s)" % "; ".join(problems)[:300]
+
+    def counted(snap):
+        got = {}
+        for sub, kv, loc, _order, text, _why in snap:
+            if kv is None or seq_numbered(sub, kv):
+                got[loc] = text
+        for _sub, _kv, loc, text, _why in snap.pauses:
+            got[loc] = text
+        return got
+
+    old, new = counted(before), counted(after)
+    mine = [loc for loc in new if new[loc] == own and old.get(loc) != own]
+    if len(mine) != 1:
+        return None, [], [], ("the verb's own line does not read as one new whole line of the logs it was appended to "
+                              "(%d lines read as it)" % len(mine))
+    changed = [loc for loc in sorted(old) if new.get(loc) != old[loc]]
+    late = [loc for loc in sorted(new) if loc not in old and loc != mine[0] and not _coord_before(after, mine[0], loc)]
+    if not changed and not late:
+        return None
+    return mine[0], late, changed, None
+
+
+LANE_PLACES_SHOWN = 20      # how many `<log>:<line>` places a refusal prints; the count is always given
+
+
+def _lane_places(locs):
+    """`<log>:<line>` for each place, comma-separated — the first
+    LANE_PLACES_SHOWN of them, then how many more. Places alone: a log name
+    the stage-log listing admitted and a line number."""
+    shown = ", ".join("%s:%d" % loc for loc in locs[:LANE_PLACES_SHOWN])
+    return shown + (" and %d more after them" % (len(locs) - LANE_PLACES_SHOWN) if len(locs) > LANE_PLACES_SHOWN else "")
+
+
+def _lane_pause_point(name):
+    """A named point inside a `lanes` verb's locked section (`locked`: the
+    lock is held and nothing is read yet; `decided`: the verdict is made and
+    the record not yet written). It does nothing; the selftest replaces it to
+    hold a writer there (M1: a writer that stalls holds the lock, or has not
+    decided yet)."""
+    return None
+
+
+LANES_USAGE_READ = ("lanes --run <runkey> --role <role> --base </abs/base> [--iso <this run's iso-id>] "
+                    "[path=.github/workflows/<file>]")
+LANES_USAGE_VERB = ("lanes %s --run <runkey> --role composer --base </abs/base> --iso <this run's iso-id> "
+                    "--log </abs/log-root>/stage-<N>-probe.log --epoch \"<activation id>\" path=.github/workflows/<file> "
+                    "away=<n> away_check=<config_hash>%s")
+LANES_PARK_EXPECTED = ("emit OWNERSHIP:must-pause … key=<runkey>-deploy-production reason=<why the step parks> stop=release "
+                       "[continues=yes] path=.github/workflows/<file> …")
+
+
+def _lanes_min(seconds):
+    return int(seconds // 60)
+
+
+def _lane_show(path):
+    """A lane's path as a printed `path=` value: quoted where its file name holds white space (peer round 11,
+    PR-MED-1103), as written otherwise — so every line printed before keeps its bytes."""
+    return '"%s"' % path if re.search(r"\s", path) else path
+
+
+def _lanes_grant_now(base, entry):
+    """A run's grant AS IT NOW STANDS, for Decision 11 (3)'s use-time read:
+    a dict — state (the word the owner's own `away check` prints: the one
+    state function's, `departure-mismatch` where the open grant's departure
+    file is missing, unreadable or no longer digests to the grant's
+    departure=, or `unreadable`), away and check (the bound grant's number
+    and config_hash, else None), scope (its scope= tokens, else ()), allows
+    (`<n>` | `unknown`) and allowed (the `away:` line's own allowed="…" text,
+    or ""), from the same pre-approval fold the `away:` line prints.
+    Round 49 (PR-HIGH-4908): `bound` is `away check`'s bound — the policy
+    lines AND the departure-digest test (_away_check_line); a grant whose
+    departure file is not the one it recorded binds nothing, so nothing of
+    it is given out and a confirmation under it is void."""
+    out = {"state": "unreadable", "away": None, "check": None, "scope": (), "allows": "unknown", "allowed": ""}
+    lines, _err = _away_read_policy(os.path.join(base, ".cursor", "loops", entry["iso"] + SEAT_POLICY_LOG_SUFFIX))
+    if lines is None:
+        return out
+    plan = entry.get("plan")
+    st = away_state(lines, entry["iso"], plan if plan is not None else (_census_self_plan(lines) or ""))
+    out["state"] = st["state"]
+    g = st["open"] if st["state"] == "bound" else None
+    if g is None:
+        return out
+    if _away_departure_digest(entry["log_root"], g["n"]) != g["kv"]["departure"]:
+        out["state"] = "departure-mismatch"
+        return out
+    out["away"], out["check"] = g["n"], g["kv"]["config_hash"]
+    out["scope"] = tuple(t for t in g["kv"].get("scope", "").split(",") if t)
+    n, opens, _cl, _problems = away_preapproval_fold(entry["log_root"], g["n"], g["kv"]["config_hash"], g["kv"].get("allows"))
+    if n is not None:
+        out["allows"] = str(n)
+        out["allowed"] = "; ".join(_preapproval_text(cls, p, lim) for cls, p, lim, _src in opens) if n else ""
+    return out
+
+
+def carry_use_reading(base, owner, path, ask_commits, conf, now):
+    """Decision 11, point 3 — what the asking run reads AT USE of a
+    confirmation, as far as records can show it: `(reasons, grant)`. reasons
+    is empty where every mechanical reading is clean; each entry is one
+    reason the confirmation is VOID. `conf` is the owner's controlling
+    `confirmed` record (kv). Read with the owner's identity, from its own
+    folder: the confirmation names every commit asked; it is no more than
+    CARRY_CONFIRM_MAX_AGE_S old; the owner's grant is bound — its departure
+    file still the one it recorded (Round 49) — is the grant the
+    confirmation was given under (number and check value) and has
+    `production` in scope; its pre-approvals read as the confirmation
+    recorded them; it has no open stop, hold or park that bears on this
+    path; and its `prod-hold` reading does not fire. Any reading that cannot
+    be made is a reason too (a doubt holds). NOT read here, and still the
+    asking composer's: that the owner's departure file covers this path by
+    its item 7 (the foreign departure read)."""
+    reasons, grant = [], _lanes_grant_now(base, owner)
+    missing = [c for c in ask_commits if c not in set(carry_commits(conf["commits"]))]
+    if missing:
+        reasons.append("it does not name %d of the %d commit(s) asked" % (len(missing), len(ask_commits)))
+    t = watch_record_time(conf)
+    age = (now - t).total_seconds() if t is not None else None
+    if age is None:
+        reasons.append("its write time cannot be read, so its age is not known")
+    elif age > CARRY_CONFIRM_MAX_AGE_S:
+        reasons.append("it is %d minutes old — more than %d" % (age // 60, CARRY_CONFIRM_MAX_AGE_S // 60))
+    elif age < 0:
+        reasons.append("its write time is ahead of this clock, so its age is not known")
+    if grant["state"] != "bound":
+        reasons.append("the owner's grant reads %s, not bound" % grant["state"])
+    else:
+        if parse_count(conf.get("away", "")) != grant["away"] or conf.get("away_check") != grant["check"]:
+            reasons.append("the owner's grant is now away=%s away_check=%s — not the grant it was given under" % (grant["away"], grant["check"]))
+        if "production" not in grant["scope"]:
+            reasons.append("the owner's grant has no `production` in scope")
+        if grant["allows"] == "unknown":
+            reasons.append("the owner's pre-approvals read unknown")
+        elif conf.get("allows") != grant["allows"] or conf.get("allowed", "").strip() != grant["allowed"]:
+            reasons.append("the owner's pre-approvals have changed since it was given")
+    if owner["unknown"]:
+        reasons.append("the owner's records cannot be read: %s" % owner["unknown"])
+    else:
+        snap = owner.get("snap") or _coord_records(owner["log_root"])
+        stops = run_stop_reading(owner["log_root"], owner["iso"], snap=snap)
+        if stops["problems"]:
+            reasons.append("the owner's stops cannot be read: %s" % "; ".join(stops["problems"]))
+        else:
+            count, holds, _clears, _hp = hold_strict(snap, owner["iso"])
+            elsewhere = set("hold %s %s" % (hid, hcls) for hid, hcls, hpath, _kv, _l in (holds if count else []) if hpath not in (None, path))
+            bearing = ([text for text in stops["stopping"] if text not in elsewhere] + list(stops["owed_stops"])
+                       + [text for text, kv in stops["continued"] if kv.get("path") in (None, path)])
+            if bearing:
+                reasons.append("the owner has an open stop, hold or park that bears on this path: %s" % bearing[0])
+        try:
+            _text, fires = prod_hold_text(owner["log_root"])
+        except OSError as e:
+            fires = None
+            reasons.append("the owner's prod-hold reading cannot be made: %s" % e)
+        else:
+            if fires is None:
+                reasons.append("the owner's prod-hold reading is unknown")
+            elif fires:
+                reasons.append("the owner's prod-hold reading fires (%d)" % fires)
+    return reasons, grant
+
+
+def lanes_ask_lines(base, entries, self_iso, path, now):
+    """v54.0 (T6.2 / Decision 11) — what `lanes` prints of the carry records
+    of a base, after its lane lines: [] where no run of the base holds a
+    carry record (so a base with none prints exactly what it printed at
+    v53.0). Else ONE summary line —
+      asks: asked=<a> unanswered=<u> for-you=<n|->
+    (asked: the asks that are current; unanswered: those with no answer;
+    for-you: those addressed to `self_iso`, `-` with none given) — then, per
+    path in byte order and in the order they were first asked, one line per
+    ask ID:
+      ask: path=<p> ask=<id> from=<iso>[ self=yes] to=<iso>[ self=yes] commits=<n>:<sha,…> since=<ts> asked_min=<n>
+           state=<current|renewed|unknown> owner=<working|stuck|unknown|absent>[ owner_why="…"] answer=<none|confirmed|declined|unknown>…
+    `renewed`: a later ask of the same run to the same run on the path has
+    replaced it — an answer to it answers nothing; asks are placed by each
+    id's FIRST record, so the same ask written again moves nothing
+    (carry_current_ids, Round 46). The answer is the OWNER's LATEST record
+    under that ask id, by the owner's own order (_coord_before; several
+    confirmations that cannot be ordered read `unknown`) — but ANY decline
+    under the id controls, whatever follows it: a decline is final for its
+    ask (Round 46). On `confirmed` the line goes on
+      at=<ts> age_s=<n> conf_away=<n> conf_check=<h> conf_allows=<n> conf_allowed="…" now_grant=<state> now_away=<n|-> now_check=<h|->
+      now_allows=<n|unknown> now_allowed="…" use=<clean|void>[ void="<every reason>"]
+    — `use=clean` only where carry_use_reading finds nothing, the ask is
+    current AND the owner itself reads `working` (an owner that reads
+    `unknown` or `stuck` voids it, with the reason — Round 46); on
+    `declined`: at=<ts> reason="…" — the LATEST decline's, the one no other
+    decline of the id provably follows (Round 49); `at=unknown` and each
+    such reason where the latest cannot be ordered. Then one line per answer
+    that can be tied to no ask —
+      answer: path=<p> run=<iso>[ self=yes] to=<iso> ask=<id> choice=<confirmed|declined> at=<ts> answers=none why="…"
+    — one per `carrying` record,
+      carrying: path=<p> run=<iso>[ self=yes] of=<iso> ask=<id> commits=<n>:<sha,…> at=<ts>
+    and one per run whose carry records cannot be read (its asks and its
+    answers are then unknown, and an ask addressed to it reads owner=unknown):
+      ask: path=* run=<iso> asks=unknown why="<why>"."""
+    by_iso = dict((e["iso"], e) for e in entries)
+    scans = {}
+    for e in entries:
+        if "snap" in e:
+            scans[e["iso"]] = carry_scan(e["log_root"], snap=e["snap"])
+    if not any(s["asked"] or s["answers"] or s["carrying"] or s["of_class"] for s in scans.values()):
+        return []
+
+    def mark(iso):
+        return " self=yes" if self_iso is not None and iso == self_iso else ""
+
+    def shas(kv):
+        c = carry_commits(kv["commits"])
+        return "%d:%s" % (len(c), ",".join(c))
+
+    def unread(iso):
+        """Why a run's carry records are not known, or None."""
+        e = by_iso.get(iso)
+        if e is None:
+            return None
+        if e["unknown"]:
+            return e["unknown"]
+        s = scans.get(iso)
+        if s is None:
+            return "its stage logs were not read"
+        bad = s["problems"] + s["doubts"]
+        return bad[0] if bad else None
+
+    asks, untied, carrying, unknown, tied = [], [], [], [], set()
+    for e in entries:
+        why = unread(e["iso"])
+        if why is not None:
+            unknown.append('ask: path=* run=%s%s asks=unknown why="%s"' % (e["iso"], mark(e["iso"]), _census_esc(why)))
+        s = scans.get(e["iso"])
+        if s is None:
+            continue
+        ids = {}
+        for a in s["asked"]:
+            ids.setdefault(a[0]["ask"], []).append(a)
+        for ask_id, recs in ids.items():
+            kv, loc, order = recs[0]
+            if path is not None and kv["path"] != path:
+                continue
+            group = [a for a in s["asked"] if a[0]["path"] == kv["path"] and a[0]["foreign_run"] == kv["foreign_run"]]
+            tops = carry_current_ids(group, s["records"])      # Round 46 (PR-HIGH-4601): by each id's FIRST record, as the writer reads it
+            state = "unknown" if why is not None else "current" if tops == {ask_id} else "renewed" if ask_id not in tops else "unknown"
+            owner = by_iso.get(kv["foreign_run"])
+            t = watch_record_time(kv)
+            line = ("ask: path=%s ask=%s from=%s%s to=%s%s commits=%s since=%s asked_min=%d state=%s"
+                    % (_lane_show(kv["path"]), ask_id, e["iso"], mark(e["iso"]), kv["foreign_run"], mark(kv["foreign_run"]), shas(kv),
+                       kv.get("ts", "?"), _lanes_min(max(0.0, (now - t).total_seconds())) if t is not None else 0, state))
+            answer = "none"
+            if owner is None:
+                line += ' owner=absent owner_why="no run of that iso-id has a log folder on this base"'
+            else:
+                oword, owhy = lane_run_reading(owner, kv["path"], now)
+                line += " owner=%s%s" % (oword, ' owner_why="%s"' % _census_esc(owhy) if owhy else "")
+                os_ = scans.get(owner["iso"])
+                if unread(owner["iso"]) is not None or os_ is None:
+                    answer = "unknown"
+                else:
+                    mine = [x for x in os_["answers"]
+                            if x[0]["ask"] == ask_id and x[0]["foreign_run"] == e["iso"] and x[0]["path"] == kv["path"]]
+                    for x in mine:
+                        tied.add((owner["iso"], x[1]))
+                    last = [x for x in mine if not any(_coord_before(os_["records"], x[1], y[1]) for y in mine if y is not x)]
+                    # Round 46 (PR-HIGH-4602): ANY decline under the id controls, whatever follows it — a decline is final
+                    # for its ask, "until the owner answers a fresh ask" (Decision 11, point 3)
+                    declined = [x for x in mine if x[0]["choice"] == "declined"]
+                    if declined:
+                        answer = "declined"
+                        # Round 49 (PR-MED-4904): the decline shown is the LATEST — the one no other decline of the id
+                        # provably follows, by the owner's own order. Where the latest declines cannot be ordered the
+                        # line says so and gives each of their reasons, never one of them as THE reason
+                        top = [x for x in declined if not any(_coord_before(os_["records"], x[1], y[1]) for y in declined if y is not x)]
+                        if len(top) == 1:
+                            line += ' answer=declined at=%s reason="%s"' % (top[0][0].get("ts", "?"), _census_esc(top[0][0].get("reason", "")))
+                        else:
+                            line += (' answer=declined at=unknown reason="%s"'
+                                     % _census_esc("%d declines under this id cannot be ordered, so the latest reason is not known: %s"
+                                                   % (len(top), " | ".join(x[0].get("reason", "") for x in top)), limit=600))
+                    elif len(last) == 1:
+                        answer, conf = "confirmed", last[0][0]
+                        reasons, grant = carry_use_reading(base, owner, kv["path"], carry_commits(kv["commits"]), conf, now)
+                        if oword != "working":
+                            # Round 46 (PR-HIGH-4609; Decision 11, points 3 and 5; Critical Constraint 3): the owner's own
+                            # reading is part of the use-time reading — `unknown` and `stuck` each void, and the reason is
+                            # on the same line; only a working owner's confirmation can read clean
+                            reasons.append("the owner reads %s%s" % (oword, ": %s" % owhy if owhy else ""))
+                        if state != "current":
+                            reasons.insert(0, "the ask it answers is %s" % ("no longer this run's current ask" if state == "renewed"
+                                                                         else "not known to be this run's current ask"))
+                        ct = watch_record_time(conf)
+                        line += (' answer=confirmed at=%s age_s=%s conf_away=%s conf_check=%s conf_allows=%s conf_allowed="%s" '
+                                 'now_grant=%s now_away=%s now_check=%s now_allows=%s now_allowed="%s" use=%s%s'
+                                 % (conf.get("ts", "?"), int((now - ct).total_seconds()) if ct is not None else "unknown",
+                                    conf.get("away", "?"), conf.get("away_check", "?"), conf.get("allows", "?"),
+                                    _census_esc(conf.get("allowed", "")), grant["state"],
+                                    grant["away"] if grant["away"] is not None else "-", grant["check"] or "-", grant["allows"],
+                                    _census_esc(grant["allowed"]), "void" if reasons else "clean",
+                                    ' void="%s"' % _census_esc("; ".join(reasons), limit=900) if reasons else ""))
+                    elif last:
+                        answer = "unknown"
+                        line += ' answer=unknown why="%d confirmations under this id cannot be ordered"' % len(last)
+            if answer in ("none", "unknown") and " answer=" not in line:
+                line += " answer=%s" % answer
+            asks.append((kv["path"], _coord_key(t, order), e["iso"], ask_id, line, state, answer, kv["foreign_run"]))
+        for c in s["carrying"]:
+            ckv = c[0]
+            if path is None or ckv["path"] == path:
+                carrying.append((ckv["path"], _coord_key(watch_record_time(ckv), c[2]), e["iso"],
+                                 "carrying: path=%s run=%s%s of=%s ask=%s commits=%s at=%s"
+                                 % (_lane_show(ckv["path"]), e["iso"], mark(e["iso"]), ckv["foreign_run"], ckv["ask"], shas(ckv),
+                                    ckv.get("ts", "?"))))
+    for e in entries:
+        s = scans.get(e["iso"])
+        for x in (s["answers"] if s is not None else []):
+            xkv = x[0]
+            if (e["iso"], x[1]) in tied or (path is not None and xkv["path"] != path):
+                continue
+            asker = by_iso.get(xkv["foreign_run"])
+            why = ("no run of that iso-id has a log folder on this base" if asker is None else
+                   "that run's asks cannot be read" if unread(asker["iso"]) is not None else
+                   "no ask %s of run %s to this run on this path is on record" % (xkv["ask"], xkv["foreign_run"]))
+            untied.append((xkv["path"], _coord_key(watch_record_time(xkv), x[2]), e["iso"],
+                           'answer: path=%s run=%s%s to=%s ask=%s choice=%s at=%s answers=none why="%s"'
+                           % (_lane_show(xkv["path"]), e["iso"], mark(e["iso"]), xkv["foreign_run"], xkv["ask"], xkv["choice"],
+                              xkv.get("ts", "?"), _census_esc(why))))
+    current = [a for a in asks if a[5] == "current"]
+    out = ["asks: asked=%d unanswered=%d for-you=%s"
+           % (len(current), sum(1 for a in current if a[6] == "none"),
+              sum(1 for a in current if a[7] == self_iso) if self_iso is not None else "-")]
+    out += [a[4] for a in sorted(asks, key=lambda a: a[:4])]
+    out += [u[3] for u in sorted(untied, key=lambda u: u[:3])]
+    out += [c[3] for c in sorted(carrying, key=lambda c: c[:3])]
+    return out + unknown
+
+
+def lanes_text(base, self_iso=None, path=None, now=None):
+    """What the read-only `lanes` prints, as text. ONE summary line —
+    `lanes: base=<base> runs=<n> claims=<c> waiting=<w> unknown=<u>` — then,
+    per path in byte order, its claims in the order they were given:
+      lane: path=<p> run=<iso>[ self=yes] claim=<open|started|lapsed> since=<ts> age_min=<n>[ lapse="<why>"] reading=<working|stuck|unknown>[ why="<why>"]
+    then one line per waiting run,
+      lane: path=<p> run=<iso>[ self=yes] waiting on=<iso|a release in flight> since=<the close's first waiting ts> waited_min=<n>
+    then one line per run whose lanes cannot be read — it holds every path —
+      lane: path=* run=<iso> claim=unknown why="<why>"
+    and, where none of the three kinds has a line, the one line
+      lanes: none — no run on this base holds or waits on a lane.
+    v54.0: where a run of the base holds a carry record, the asks and their
+    answers follow (lanes_ask_lines has every line); with none, nothing does.
+    Raises OSError when the loops directory cannot be listed."""
+    now = now or datetime.datetime.now().astimezone()
+    entries, problem = lanes_read(base)
+    if problem is not None:
+        raise OSError(problem)
+    claims, waiting, unknown = [], [], []
+    for e in entries:
+        mark = " self=yes" if self_iso is not None and e["iso"] == self_iso else ""
+        if e["unknown"]:
+            unknown.append('lane: path=* run=%s%s claim=unknown why="%s"' % (e["iso"], mark, _census_esc(e["unknown"])))
+            continue
+        for p, st in e["paths"].items():
+            if path is not None and p != path:
+                continue
+            word, why, age = lane_claim_reading(e, p, now)
+            if word in ("open", "started", "lapsed"):
+                reading, rwhy = lane_run_reading(e, p, now)
+                claims.append((p, _coord_key(st["at"], 0), "lane: path=%s run=%s%s claim=%s since=%s age_min=%d%s reading=%s%s"
+                               % (_lane_show(p), e["iso"], mark, word, st["ts"], _lanes_min(age),
+                                  ' lapse="%s"' % _census_esc(why) if word == "lapsed" else "", reading,
+                                  ' why="%s"' % _census_esc(rwhy) if rwhy else "")))
+            elif st["state"] == "waiting":
+                first_t, first_ts = st["waits"].get(st["runkey"], (st["at"], st["ts"]))
+                waited = max(0.0, (now - first_t).total_seconds()) if first_t is not None else 0.0
+                waiting.append((p, _coord_key(first_t, 0), "lane: path=%s run=%s%s waiting on=%s since=%s waited_min=%d"
+                                % (_lane_show(p), e["iso"], mark, st["on"] or "a release in flight", first_ts, _lanes_min(waited))))
+    out = ["lanes: base=%s runs=%d claims=%d waiting=%d unknown=%d" % (base, len(entries), len(claims), len(waiting), len(unknown))]
+    out += [line for _p, _k, line in sorted(claims, key=lambda c: (c[0], c[1]))]
+    out += [line for _p, _k, line in sorted(waiting, key=lambda c: (c[0], c[1]))]
+    out += unknown
+    if len(out) == 1:
+        out.append("lanes: none — no run on this base holds or waits on a lane")
+    # v54.0 (T6.2 / Decision 11): the asks and their answers follow the lane lines — nothing where the base holds no
+    # carry record, so every line above, and the whole text for such a base, keeps the bytes it had at v53.0
+    out += lanes_ask_lines(base, entries, self_iso, path, now)
+    return "".join(l + "\n" for l in out)
+
+
+def cmd_lanes(flags, verb, kvs, sink):
+    """v53.0 (T1.2 / Decisions 1, 2, 10) — `lanes`: the production lanes of a
+    base, read across its runs; READ-ONLY but for its two verbs, which write
+    only the CALLER's own records, under the base's one lock.
+      lanes --base </abs/base> [--iso <this run>] [path=<lane>]
+          prints lanes_text — it opens no lock, writes nothing under any
+          flag, and exits 0 when the loops directory was listed (3 when not).
+      lanes claim --base … --iso <this run> --log <its probe log> --epoch <id>
+            path=<lane> away=<n> away_check=<hash> [detail=…]
+          under the lock: reads every run's claim on the path and writes THIS
+          run's record before it lets the lock go — `claimed` when no other
+          run holds an open, started or unreadable claim, `waiting` naming
+          that run when one does — and prints which. A repeat that changes
+          nothing writes nothing: an open claim is not renewed (its 20
+          minutes count from the claim), and a wait already recorded on the
+          same run in this close is not recorded again.
+      lanes start --base … --iso … --log … --epoch <id> path=<lane> away=<n>
+            away_check=<hash> [rec=… alt=… detail=… — the start record's own]
+          under the same lock: answers only while this run's own claim on
+          the path is open and has not lapsed, and then itself writes the
+          step's `deploy-production` `choice=start` record through the
+          writer's own rules (an auto-disposition; the gate-disposition that
+          closes the pause where one is open under that key) before it lets
+          the lock go. A lapsed claim, no claim, and a release already
+          started are refused, each saying what to run; nothing is written.
+          After its append it reads the run's stage logs once more, under
+          the locks it still holds (Step HA, HA4): a start that a
+          coordination line it never read does not provably follow is
+          refused `lane-start-overtaken` AFTER it is written — no `started`
+          is printed, nothing is dispatched, and the refusal names every
+          such line's place and prints one recovery: the `failed` outcome,
+          the `released` record, the path's owed record `stops=yes`, the
+          step's stopping park; no retry. The
+          verb writes no outcome itself. And it is refused, with
+          nothing written, where the run's own folder lock reads `none`
+          (`lane-run-lock-none`).
+    Where the host gives the helper no file lock, both verbs refuse and the
+    step parks, as an unbound step did before v53.0."""
+    base = flags.get("--base")
+    usage = LANES_USAGE_READ if verb is None else LANES_USAGE_VERB % (verb, "")
+    if base is None or not os.path.isabs(base):
+        refuse("lanes REQUIRES --base </abs/base> — the base checkout whose .cursor/loops holds the runs", usage)
+    check_value_safety("base", base)
+    if not os.path.isdir(base):
+        envfail("lanes: --base %s is not a directory" % base)
+    seen = set()
+    for k, v in kvs:
+        if k in seen:
+            refuse("duplicate key %s= — last-value-wins parsing would silently discard" % k, usage)
+        seen.add(k)
+        check_key_safety(k)
+        check_field_safety(k, v)
+    kv = dict(kvs)
+    iso = flags.get("--iso")
+    if iso is not None and not ISO_ID_RE.match(iso):
+        refuse("--iso %r is not a run's iso-id" % iso[:60], usage)
+    if verb is None:
+        for f in ("--log", "--epoch"):
+            if f in flags:
+                refuse("%s is accepted by `lanes claim` and `lanes start` only — the read writes nothing (lanes-read-flag)" % f, usage)
+        extra = sorted(k for k in kv if k != "path")
+        if extra:
+            refuse("the `lanes` read admits one key, path=<lane> — got %s (lanes-read-key)" % ", ".join("%s=" % k for k in extra), usage)
+        if "path" in kv and not LANE_PATH_RE.match(kv["path"]):
+            refuse("path=%s is not a lane's spelling — .github/workflows/<file>.yml (bad-lane-path)" % kv["path"][:80], usage)
+        try:
+            sys.stdout.write(lanes_text(base, iso, kv.get("path")))
+        except OSError as e:
+            envfail("lanes: %s — nothing printed: an unread base is never an empty one" % e)
+        return
+    if verb not in LANE_VERBS:
+        refuse("unknown lanes verb %r — the read takes none; the two writing verbs are %s" % (verb[:40], " | ".join(LANE_VERBS)),
+               LANES_USAGE_READ)
+    usage = LANES_USAGE_VERB % (verb, " [detail=\"<why>\"]" if verb == "claim" else " [rec=… alt=… detail=… — the start record's own keys]")
+    if flags["--role"] != "composer":
+        refuse("lanes %s is the composer's — it writes this run's own lane record (--role composer)" % verb, usage)
+    if not seat_supported():
+        refuse("lanes %s is refused on this host: it gives the helper no file lock, so no claim can be ordered against another run's "
+               "(lane-no-lock). The step parks, as an unbound step did before v53.0, naming this reason" % verb, LANES_PARK_EXPECTED)
+    missing = [f for f in ("--iso", "--log", "--epoch") if f not in flags]
+    if missing:
+        refuse("lanes %s REQUIRES %s (lanes-verb-flags)" % (verb, " ".join(missing)), usage)
+    log = flags["--log"]
+    if not PROBE_LOG_NAME_RE.match(os.path.basename(log)):
+        refuse("--log for lanes %s is this run's stage probe log, <log-root>/stage-<N>-probe.log (got %r) — the only names every "
+               "run's reader takes lane records from" % (verb, os.path.basename(log)[:60]), usage)
+    path = kv.get("path", "")
+    if not LANE_PATH_RE.match(path):
+        refuse("lanes %s names the lane ONE way — path=.github/workflows/<file>.yml, the workflow file's repository-relative path "
+               "(bad-lane-path); got path=%s" % (verb, path[:80] if "path" in kv else "<absent>"), usage)
+    if "away" not in kv or "away_check" not in kv:
+        refuse("lanes %s carries the away pair away=<n> away_check=<config_hash> — a run takes turns on a production lane only "
+               "under the grant that covers the path (missing-away-pair)" % verb, usage)
+    owned = ("key", "choice") + (() if verb == "start" else ("rec", "foreign_run", "commit", "staging"))
+    bad = sorted(k for k in kv if k in owned or (verb == "claim" and k not in ("path", "away", "away_check", "detail")))
+    if bad:
+        refuse("lanes %s writes the record's %s itself and admits no other key here — got %s (lanes-verb-key)"
+               % (verb, "key= and choice=" if verb == "start" else "key=, choice= and rec=", ", ".join("%s=" % k for k in bad)), usage)
+    loops = os.path.join(base, ".cursor", "loops")
+    try:
+        lock = lanes_lock_take(loops)
+    except _SeatBusy as e:
+        refuse("%s (lane-lock-busy) — nothing was decided and nothing written; run the verb again" % e, usage)
+    except _LaneLockUnusable as e:
+        refuse("%s (lane-lock-unusable) — no claim can be ordered against another run's on this base, so nothing was decided and "
+               "nothing written. The step parks, as an unbound step did before v53.0, naming this reason" % e, LANES_PARK_EXPECTED)
+    own_root, run_locked = os.path.dirname(log), False
+
+    def _own_log(run):
+        """Is --log a stage log in THIS run's own log folder, as its journal names it — BOTH the folder the name is typed
+        in, which is the folder the run's lock is asked of, and the folder the name resolves into, where the append
+        lands? (A link at --log's own name in another run's folder is refused, whatever it points to.) `run` — the
+        caller's entry of the base's listing (watch_runs' or lanes_read's: both carry `journal` and `log_root`), or None."""
+        if run is None or run["journal"] in ("none", "unreadable"):
+            return False
+        if any(reason_of(canon_path, p) is not None for p in (log, own_root, run["log_root"])):
+            return False
+        mine = canon_path(run["log_root"])
+        return os.path.dirname(canon_path(log)) == mine and canon_path(own_root) == mine
+
+    def _refuse_not_own():
+        refuse("lanes %s: --log %s is not a stage log in run %s's own log folder as its journal names it under %s "
+               "(lane-not-own-log) — a claim is this run's own record in its own folder. A run with no folder of its own "
+               "(isolation=branch | none) takes no claim: its step parks, as an unbound step did before v53.0"
+               % (verb, log[:160], iso, loops), LANES_PARK_EXPECTED)
+
+    try:
+        # Step HA (HA3, SEC-2901; Critical Constraint 2): the folder the verb is about to lock is proved to be its
+        # CALLER's OWN first — from the base's listing, which reads the journals and no stage log, so it needs no run's
+        # lock. A verb given a --log in another run's folder is refused here: it never holds, and never waits on, a lock
+        # on a folder that is not its own.
+        listed, problem = watch_runs(base)
+        if problem is not None:
+            envfail("lanes %s: %s — nothing decided" % (verb, problem))
+        if not _own_log(next((r for r in listed if r["iso"] == iso), None)):
+            _refuse_not_own()
+        # Step HA (HA0; peer round 14, PR-HIGH-1402): the caller's OWN folder lock next — after the base's, always in
+        # that order — and held through the record the verb writes: its read of this run's claim and parks and its
+        # append are one step, and no writer of this run (a park, an outcome) can land between them. The emitter the
+        # verb calls re-enters this hold.
+        own_lock = run_lock_take(own_root)
+        if own_lock == "busy":
+            refuse("lanes %s: another writer of this run holds its log folder's lock, and it was not had inside %d seconds "
+                   "(run-lock-busy) — the verb's read of this run's own records and its write are one locked step, so nothing "
+                   "was decided and nothing written; run the verb again" % (verb, SEQ_LOCK_WAIT_S), usage)
+        # `none` — this run's own folder cannot be opened or locked as a folder at all. Step HA (HA4; peer round 30,
+        # PR-HIGH-3001's sibling — Decision 1, point 4, the note of 2026-11-28): `lanes start` is refused there, with
+        # nothing written — with no run lock its read and its append are not one step for ANY second writer of the run,
+        # and the read after the append (below) has no lock to be made under. The step parks, as on a host with no file
+        # lock. `lanes claim` goes on as before: the census below reads the folder, what it cannot read refuses the verb
+        # (lane-own-unknown), and the claim it writes carries no number — a claim dispatches nothing.
+        if verb == "start" and own_lock == "none":
+            refuse("lanes start: this run's own log folder cannot be opened or locked as a folder (lane-run-lock-none) — with "
+                   "no lock on it the verb's read of this run's records and its append of the start are not one step for a "
+                   "second writer of the run, so nothing was decided and nothing written. The step parks, as it does on a host "
+                   "that gives the helper no file lock, naming this reason — after choice=released for the lane",
+                   LANES_PARK_EXPECTED)
+        if own_lock == "none":
+            # (peer round 31's leg: words true on EVERY branch below — `claimed`, `waiting`, `already holds` — and of
+            # whatever the verb then writes, which may be nothing)
+            sys.stderr.write("warning: this run's own log folder cannot be opened or locked as a folder — a record this verb "
+                             "writes may carry no number, and `lanes start` will be refused here (lane-run-lock-none): a step "
+                             "not yet started parks before its start, a claim it holds released first; a release already "
+                             "started is settled by its outcome\n")
+        run_locked = own_lock == "held"
+        _lane_pause_point("locked")
+        now = datetime.datetime.now().astimezone()
+        entries, problem = lanes_read(base)
+        if problem is not None:
+            envfail("lanes %s: %s — nothing decided" % (verb, problem))
+        # the census's own entry, asked the same question: the folder that was locked is the one the census reads
+        me = next((e for e in entries if e["iso"] == iso), None)
+        if not _own_log(me):
+            _refuse_not_own()
+        if me["unknown"]:
+            refuse("lanes %s: this run's own lane state cannot be read (lane-own-unknown): %s — a doubt holds, this run's own "
+                   "included; the step parks naming that line" % (verb, me["unknown"][:300]), LANES_PARK_EXPECTED)
+        mine, mwhy, _age = lane_claim_reading(me, path, now)
+        key = "%s-deploy-production" % flags["--run"]
+        # every OTHER run that holds the path — an open, started or unreadable claim — read under the lock for BOTH
+        # verbs (peer round 11, PR-HIGH-1101): the caller's own claim is never trusted ahead of one of these
+        holders = []
+        for e in entries:
+            if e["iso"] == iso:
+                continue
+            word, why, _a = lane_claim_reading(e, path, now)
+            if word in ("open", "started", "unknown"):
+                st_e = e["paths"].get(path) or {}
+                holders.append((0 if word == "started" else (1 if word == "open" else 2), _coord_key(st_e.get("at"), 0), e, word, why))
+        holders.sort(key=lambda h: (h[0], h[1], h[2]["iso"]))
+        if verb == "start":
+            claim_cmd = LANES_USAGE_VERB % ("claim", "")
+            if mine == "started":
+                refuse("lanes start: this run's release on %s has already started and no outcome is recorded (lane-already-started) "
+                       "— nothing is dispatched twice: settle the open start from the real state, as an unresolved start is "
+                       "settled, and record its outcome" % path, "emit OWNERSHIP:auto-disposition … key=%s choice=<done|failed> "
+                       "path=%s …" % (key, _shq(path)))
+            if mine == "lapsed":
+                refuse("lanes start: this run's claim on %s has lapsed — %s (lane-claim-lapsed). No start was written; claim again, "
+                       "behind any claim given since" % (path, mwhy), claim_cmd)
+            if mine != "open":
+                refuse("lanes start: this run holds no open claim on %s (lane-not-claimed) — the claim comes first: `lanes claim` "
+                       "prints `claimed` or `waiting`, and only a claimed step is started" % path, claim_cmd)
+            if holders:
+                # PR-HIGH-1101: a claim that reads open again (a clock set back) beside a claim given since never starts
+                refuse("lanes start: run %s holds the lane on %s (its claim reads %s%s) though this run's own claim reads open "
+                       "(lane-held-elsewhere) — a claim is never trusted ahead of another run's: no start was written. Claim "
+                       "again; the verb will answer `waiting` behind that run"
+                       % (holders[0][2]["iso"], path, holders[0][3], ": %s" % holders[0][4][:160] if holders[0][4] else ""), claim_cmd)
+            # peer round 11 (PR-HIGH-1102; Decision 4): a start never answers ANOTHER path's pause, and is not taken on a
+            # path whose own park is open under another stage's key — read over every stage log of the run. A pause that
+            # names no path is class-wide: under this stage's key it is the step's own (the start closes it), under
+            # another stage's it holds every path.
+            # peer round 12 (PR-HIGH-1203): ONE strict read of the run's pauses, its problems never dropped — a production
+            # park that MAY be open (a log that cannot be read, a damaged or unterminated pause line or answer) holds the
+            # start exactly as an open one does; the subtype below is chosen from this same read
+            # peer round 13 (PR-HIGH-1303): that read is the census's own of this run, made under this lock — the claim
+            # and the park are judged from the SAME bytes; no second listing can lose a log between them
+            park_snap, park_problems = me["snap"]
+            parks = pause_strict(park_snap)
+            park_problems = list(park_problems) + [text for pkey, text in parks["notes"]
+                                                   if pkey is None or _away_act_class(pkey) == "deploy-production"]
+            if park_problems:
+                refuse("lanes start: whether a production park of this run is open cannot be read (lane-park-unreadable): %s — "
+                       "a park that may be open holds the start as an open one does, so no start was written. The step parks "
+                       "naming that line or log; once it reads whole the verb answers again"
+                       % "; ".join(park_problems)[:300], LANES_PARK_EXPECTED)
+            behind = None
+            for (prun, pkey), pkv, ploc in parks["all"]:
+                if _away_act_class(pkey) != "deploy-production":
+                    continue
+                ppath = pkv.get("path")
+                if (prun, pkey) == (flags["--run"], key):
+                    if ppath and ppath != path:
+                        behind = (pkey, ppath, ploc, "another path of this stage")
+                elif not ppath or ppath == path:
+                    behind = (pkey, ppath or "every path", ploc, "this path, under another stage's key")
+                if behind:
+                    break
+            if behind:
+                refuse("lanes start: a production park of this run is open — %s path=%s (%s:%d), %s — and a release is not taken "
+                       "while it is (lane-start-behind-park): no start was written and that pause keeps its own ask. Record "
+                       "%s as owed behind it; when the pause is answered the path runs its own admission afresh"
+                       % (behind[0], behind[1], behind[2][0], behind[2][1], behind[3], path),
+                       "emit OWNERSHIP:auto-disposition … key=%s-%s choice=owed path=%s owes=production stops=no "
+                       "reason=%s [rec=%s away=<n> away_check=<config_hash>] — after choice=released "
+                       "for the lane" % (flags["--run"], OWED_CLASS, _shq(path), _shq("waits behind the park of %s" % behind[1]), OWED_REC))
+            _lane_pause_point("decided")
+            pause_open = (flags["--run"], key) in parks["open"]
+            st = "gate-disposition" if pause_open else "auto-disposition"
+            eflags = dict((f, flags[f]) for f in ("--run", "--role", "--log") + (() if pause_open else ("--epoch",)))
+            # Step HA (HA0; PR-HIGH-1403): the line gives the start's number — the composer keeps it, and types it in
+            # answers= where the writer refuses the step's outcome as a repeat
+            wrote = []
+            number = cmd_emit(eflags, "OWNERSHIP:" + st, [("key", key), ("choice", "start")] + list(kvs), sink, via="start", wrote=wrote)
+            # Step HA (HA4; peer round 30, PR-HIGH-3001 — Decision 1, point 4, the note of 2026-11-28): publish, THEN
+            # verify, under the locks still held. A pause is never refused for the run's lock, so a second writer of this
+            # run that waited out the lock's bound may have appended one, with no number, between the read above and the
+            # append — a line this verb never read and might have been refused behind. One more read of the run's stage
+            # logs: a start that a coordination line it did not decide on does not provably follow is OVERTAKEN — no
+            # `started` is printed and the verb refuses, AFTER its write (the only refusal that is): nothing is dispatched,
+            # and the refusal says what to write. The verb writes no outcome itself.
+            # Peer round 31 (PR-HIGH-3101 — the note's amendment, the composer's route 1): the refusal DERIVES NOTHING from
+            # the late lines. It names the place of every one of them and prints ONE recovery, the same whatever they
+            # are — the start's `failed` outcome, the claim's `released` record, the step's STOPPING park naming those
+            # places — and offers no retry: a stop of the step's pair is open after it, whatever the start closed. It says
+            # "the start is ON the log" only where the read after the append found it there.
+            found = lane_start_overtaken(own_root, park_snap, wrote[0] if wrote else None)
+            if found is not None:
+                at, late, changed, doubt = found
+                seq = number if number is not None else "none"
+                # the places the park's reason names: every late line and every line that changed under the read
+                places = _lane_places(late + changed) if (late or changed) else None
+                named = places if places else "what this refusal says of the log"
+                _ovr = _shq("start overtaken: %s" % (places if places else "the log does not read back"))   # one reason, on the owed record and the park
+                refuse("lanes start: %s, and it is NOT admitted (lane-start-overtaken): %s. %s nothing is dispatched, and NO "
+                       "retry is offered. ONE recovery, whatever those lines say: (1) %sthe start's outcome choice=failed — it "
+                       "was never dispatched%s; (2) the claim's choice=released record; (3) the path's owed record with "
+                       "stops=yes — a release step that fails leaves an obligation, and it outlives its pause; (4) the "
+                       "step's STOPPING park — the must-pause pair under %s, with no continues=yes, its reason naming %s — "
+                       "or, where that key already holds an open pause, no second one: the owed record stands in its "
+                       "place. The release is taken up only on the operator's answer, by the admission afresh%s"
+                       % (("the start is ON the log (%s:%d, %s, seq=%s)" % (at[0], at[1], st, seq)) if at is not None else
+                          ("the start (%s, seq=%s) was appended to %s and it is NOT established that it reads there"
+                           % (st, seq, os.path.basename(log))),
+                          "; ".join(x for x in (
+                              ("%d coordination line(s) of this run that the verb's read did not hold do not provably follow "
+                               "the start — %s" % (len(late), _lane_places(late))) if late else None,
+                              ("%d line(s) the verb's read decided on no longer read as they did — %s"
+                               % (len(changed), _lane_places(changed))) if changed else None,
+                              doubt) if x),
+                          ("Another writer of this run wrote between this verb's first read and its read after the append — "
+                           "the start may stand behind a stop it never read, or have answered one — so") if late else
+                          "What the verb decided on, or wrote, does not read back as it was, so",
+                          "" if at is not None else "where the start does read on the log, ",
+                          (" (the writer binds it to this start by itself; where it refuses the outcome as a repeat, add answers=%d)"
+                           % number) if number is not None else "",
+                          key, named,
+                          "" if at is not None and not changed else "; the operator reconciles the log first"),
+                       "emit OWNERSHIP:auto-disposition … key=%s choice=failed path=%s detail=\"not dispatched: the start was "
+                       "overtaken\" … ; then emit OWNERSHIP:auto-disposition … key=%s-%s choice=released rec=%s path=%s … ; then "
+                       "emit OWNERSHIP:auto-disposition … key=%s-%s choice=owed path=%s owes=<production|staging> stops=yes "
+                       "reason=%s rec=%s … ; then emit OWNERSHIP:must-pause … key=%s reason=%s stop=release path=%s … — and no "
+                       "`lanes start` for the path until the operator has answered"
+                       # Phase 5 (Round 32, LOW-3203 — Decision 6; Decision 1's amendment, its clause of 2026-11-28): the
+                       # path's owed record, stops=yes, BEFORE the park — an obligation read from an open pause alone
+                       # would be on no list once the operator had answered that pause
+                       % (key, _shq(path), flags["--run"], LANE_CLASS, LANE_REC, _shq(path),
+                          flags["--run"], OWED_CLASS, _shq(path), _ovr, OWED_REC, key, _ovr, _shq(path)))
+            sys.stdout.write("lanes: path=%s verdict=started key=%s record=%s seq=%s — the start is written: dispatch now\n"
+                             % (_lane_show(path), key, st, number if number is not None else "none"))
+            return
+        # --- claim ---
+        lane_kvs = [("key", "%s-%s" % (flags["--run"], LANE_CLASS)), ("rec", LANE_REC), ("path", path),
+                    ("away", kv["away"]), ("away_check", kv["away_check"])]
+        eflags = dict((f, flags[f]) for f in ("--run", "--role", "--log", "--epoch"))
+        mine_st = me["paths"].get(path) or {}
+        # a release that has STARTED keeps the lane whatever else reads (it never lapses); a claim that only reads open
+        # is this run's only while no other run holds the path (PR-HIGH-1101) — beside one, it waits like any other
+        if mine == "started" or (mine == "open" and not holders):
+            sys.stdout.write("lanes: path=%s verdict=claimed claim=%s since=%s age_min=%d — this run already holds the lane; nothing written\n"
+                             % (_lane_show(path), mine, mine_st.get("ts"), _lanes_min(_age)))
+            return
+        if not holders:
+            _lane_pause_point("decided")
+            cmd_emit(eflags, "OWNERSHIP:auto-disposition",
+                     [lane_kvs[0], ("choice", "claimed")] + lane_kvs[1:] + ([("detail", kv["detail"])] if "detail" in kv else []),
+                     sink, via="claim")
+            sys.stdout.write("lanes: path=%s verdict=claimed claim=open age_min=0 — no other run holds the lane: go on while the real "
+                             "state shows no release of that workflow in flight, and start with `lanes start`\n" % _lane_show(path))
+            return
+        first = holders[0][2]
+        readings = [lane_run_reading(h[2], path, now) if h[3] != "unknown" else ("unknown", h[4]) for h in holders]
+        worst = next((r for r in readings if r[0] != "working"), readings[0])
+        _lane_pause_point("decided")
+        first_wait = (mine_st.get("waits") or {}).get(flags["--run"])
+        if not (mine_st.get("state") == "waiting" and mine_st.get("on") == first["iso"] and mine_st.get("runkey") == flags["--run"]):
+            cmd_emit(eflags, "OWNERSHIP:auto-disposition",
+                     [lane_kvs[0], ("choice", "waiting")] + lane_kvs[1:3] + [("foreign_run", first["iso"])] + lane_kvs[3:]
+                     + ([("detail", kv["detail"])] if "detail" in kv else []), sink, via="claim")
+        waited = max(0.0, (now - first_wait[0]).total_seconds()) if first_wait is not None and first_wait[0] is not None else 0.0
+        act = "park" if worst[0] != "working" or waited >= LANE_WAIT_BOUND_S else "wait"
+        out = ['lanes: path=%s verdict=waiting on=%s claim=%s reading=%s why="%s" waiting_since=%s waited_min=%d act=%s'
+               % (_lane_show(path), first["iso"], holders[0][3], worst[0], _census_esc(worst[1]),
+                  first_wait[1] if first_wait is not None else now.isoformat(timespec="seconds"), _lanes_min(waited), act)]
+        out += ['lanes: path=%s also held by run=%s claim=%s reading=%s why="%s"' % (_lane_show(path), h[2]["iso"], h[3], r[0], _census_esc(r[1]))
+                for h, r in list(zip(holders, readings))[1:]]
+        out.append("lanes: %s" % ("park the release now — the must-pause pair names the run and the reason (this run holds no claim, "
+                                  "so no `released` record is owed first)" if act == "park" else
+                                  "no notice: run `lanes claim` again at the checks-wait cadence; the %d minutes count from "
+                                  "waiting_since" % (LANE_WAIT_BOUND_S // 60)))
+        sys.stdout.write("".join(l + "\n" for l in out))
+    finally:
+        if run_locked:
+            run_lock_release(own_root)
+        lanes_lock_release(lock)
+
+
+# --- `prod-hold` (Decision 7) -------------------------------------------------
+PROD_HOLD_HEAD = "prod-hold:"
+PROD_HOLD_SCOPE = ("reads conditions (a) and (b) of the Production hold alone — a production-impacting item the departure file "
+                   "does not list and an item a Widened section carries forward stay the composer's own reading; only fires=0 "
+                   "clears (a) and (b)")
+
+
+def prod_hold_text(log_root):
+    """What `prod-hold` prints for one run's log folder, as `(text, fires)` —
+    fires an integer, or None for `unknown` (which holds). The reading:
+    under the run's BOUND grant, every finding-route disposition that left
+    its finding unfixed, by either route —
+      * the run's own decision: an auto- or gate-disposition that carries
+        this grant's away pair;
+      * the operator's own answer to a pause while that grant was bound: a
+        gate-disposition with NO away pair whose write time falls in the
+        grant's window (what `gates=executor` disposes by itself — an
+        auto-disposition with no pair — is no such decision and is not read);
+    per finding key the LATEST such record decides, and a record whose words
+    read `fixed` clears its key. A record fires
+      (a) when its verified severity is HIGH or CRIT and touched= is `run`;
+      (b) when regression= is `yes` and its verified severity is MED or above.
+    The verified severity is verified=, else severity= — never the class in
+    the finding ID, which is the reviewer's label; with neither it is not
+    known and reads HIGH. A record that LACKS regression= or touched= — every
+    record written before v53.0, and an operator's answer the composer did
+    not copy the tuple onto — FIRES, whatever its severity (Decision 7 and
+    M13 as written), and its line says `fires (missing <key>=)`. A
+    disposition word that is not one of the documented fixing words counts
+    as leaving the finding unfixed. v54.0 (review round 44): a record that
+    carries this grant's NUMBER and another check value — a mis-copied
+    away_check=, most often the grant's departure= hash — and leaves its
+    finding unfixed is READ and FIRES, whatever its tuple, its line saying
+    `fires (away_check=<x> is not grant <n>'s check value)`; a later record
+    of the key under the right pair decides, by the latest-decides rule. One
+    whose words read as a fix is passed over as before, so it clears nothing;
+    a record under another grant NUMBER is not this grant's, as before. Where a key's records cannot be ordered
+    (_coord_before), each is read and the key fires if any of them does. No bound grant,
+    a log that cannot be read, and a line that may be a finding's
+    disposition and cannot be read as one make the whole reading `unknown`."""
+    folder = canon_path(log_root)
+    loops, iso = os.path.dirname(folder), os.path.basename(folder)
+    head = "%s run=%s" % (PROD_HOLD_HEAD, iso)
+
+    def _unknown(why):
+        return "%s fires=unknown — %s\n%s %s\n" % (head, _census_esc(why), PROD_HOLD_HEAD, PROD_HOLD_SCOPE), None
+
+    try:
+        names = os.listdir(log_root)
+    except OSError as e:
+        raise OSError("the log root %s could not be listed (%s)" % (log_root, e))
+    if decisions_shared_root(folder, names) or not ISO_ID_RE.match(iso):
+        return _unknown("%s is not one run's own log folder (isolation=worktree), so its records name no run" % log_root)
+    pol = os.path.join(loops, iso + SEAT_POLICY_LOG_SUFFIX)
+    try:
+        plines = _away_policy_lines(_away_read_bytes(pol, cap=AWAY_CENSUS_CAP))
+    except OSError as e:
+        return _unknown("the policy log %s could not be read (%s)" % (pol, e))
+    plan = None
+    try:
+        jkv = _rc_parse_kv_lines(_away_read_bytes(os.path.join(loops, iso + "-isolation"), cap=AWAY_CENSUS_CAP)
+                                 .decode("utf-8").splitlines())[0]
+        if _journal_names_folder(jkv, loops, iso, folder):
+            plan = jkv.get("plan")
+    except (OSError, ValueError):
+        pass
+    st = away_state(plines, iso, plan or _census_self_plan(plines) or "")
+    if st["state"] != "bound":
+        return _unknown("the run's policy log %s reads state=%s — the hold is read under a bound grant" % (pol, st["state"]))
+    g = st["open"]
+    records, problems = _coord_records(log_root, must_exist=True)     # the folder was listed above: gone now, it is a problem
+    if problems:
+        return _unknown("; ".join(problems))
+    latest, doubts, mispaired = {}, [], set()
+    for sub, kv, loc, order, text, why in records:
+        if kv is None:
+            k = _away_doubtful_key(text, sub)
+            if k is None or finding_route_key(k):
+                doubts.append("%s:%d is a %s line the writer could not have emitted (%s)" % (loc[0], loc[1], sub, why))
+            continue
+        if not finding_route_key(kv.get("key")):
+            continue
+        t = watch_record_time(kv)
+        if "away" in kv and "away_check" in kv:
+            if parse_count(kv["away"]) != g["n"]:
+                continue        # another grant's record is not this grant's, as before
+            if kv["away_check"] != g["kv"]["config_hash"]:
+                # v54.0 (review round 44; the away pair): the BOUND grant's number with another check value — a
+                # mis-copied token (the usual one: the grant's departure= hash). Before, the record was passed over and
+                # a finding left unfixed dropped out of the hold. Now a record whose words leave the finding unfixed is
+                # READ, and fires, saying why; a later record of the key under the right pair decides by the
+                # latest-decides rule below. One whose words read as a fix is passed over, as before: a record that
+                # cannot be bound to the grant never CLEARS a key.
+                if finding_disposition_reading(kv) == "fixed":
+                    continue
+                mispaired.add(loc)
+        elif sub != "gate-disposition" or (t is not None and not _away_in_window(t, g)):
+            continue
+        latest.setdefault(kv["key"], []).append((t, order, sub, kv, loc))
+    if doubts:
+        return _unknown(doubts[0])
+    # peer round 12: "the latest record of a key decides" over the one order relation — every record of the key that no
+    # other provably follows is read, and the key fires where ANY of them does (records that cannot be ordered: the
+    # stricter one). One line per firing key.
+    picked, fired, items = [], set(), []
+    for key in sorted(latest, key=lambda k: latest[k][0][1]):
+        picked += [(key, c) for c in latest[key]
+                   if not any(_coord_before(records, c[4], q[4]) for q in latest[key] if q is not c)]
+    for key, (_t, _order, sub, kv, loc) in picked:
+        if key in fired:
+            continue
+        if finding_disposition_reading(kv) == "fixed":
+            continue
+        # peer round 11 (PR-HIGH-1111): the verified severity is what the RECORD says — verified=, else severity= — and
+        # never the class in the finding ID, which is the reviewer's label; with neither it is not known and reads HIGH
+        sev = kv.get("verified") or kv.get("severity")
+        sev = sev if sev in ENUMS["SEVERITIES"] else None
+        reg = kv["regression"] if kv.get("regression") in HOLD_REGRESSION_WORDS else None
+        tou = kv["touched"] if kv.get("touched") in HOLD_TOUCHED_WORDS else None
+        missing = [k for k, v in (("regression", reg), ("touched", tou)) if v is None]
+        if loc in mispaired:
+            # (round 44) whatever its tuple says: the record is not bound to the grant, and reads as the stricter case
+            fires = ["away_check=%s is not grant %d's check value" % (kv["away_check"], g["n"])]
+        elif missing:
+            # peer round 11 (PR-HIGH-1110): Decision 7 and M13 as written — a record that lacks a key counts as firing.
+            # Peer round 12 (PR-MED-1205): and the line says THAT is why — never (a) or (b), which its tuple may contradict
+            fires = ["missing %s" % " and ".join("%s=" % k for k in missing)]
+        else:
+            fires = [name for name, cond in (("a", sev in (None, "high", "crit") and tou == "run"),
+                                             ("b", reg == "yes" and sev in (None, "med", "high", "crit"))) if cond]
+        if not fires:
+            continue
+        parts = [kv.get("ts", "?"), kv.get("run", "?"), key]
+        parts += ["%s=%s" % (k, kv[k]) for k in ("choice", "rec") if k in kv]
+        parts += ["severity=%s" % (sev or "not-stated"), "regression=%s" % (reg or "not-stated"), "touched=%s" % (tou or "not-stated"),
+                  "%s" % ("a decision recorded under grant %d's number" % g["n"] if loc in mispaired else
+                          "the run's decision under grant %d" % g["n"] if "away" in kv else "the operator's own answer under grant %d" % g["n"]),
+                  "fires (%s)" % ") and (".join(fires)]
+        items.append("- %s (%s:%d)" % (" · ".join(parts), loc[0], loc[1]))
+        fired.add(key)
+    out = ["%s grant=%d fires=%d" % (head, g["n"], len(items))] + items + ["%s %s" % (PROD_HOLD_HEAD, PROD_HOLD_SCOPE)]
+    return "".join(l + "\n" for l in out), len(items)
+
+
+def cmd_prod_hold(flags):
+    """v53.0 (T1.4 / Decision 7) — `prod-hold`: READ-ONLY; prints how many of
+    the run's records fire condition (a) or (b) of the Production hold, one
+    line each, or `unknown` (prod_hold_text has the reading).
+      prod-hold --run <runkey> --role <role> --log-root </abs run log folder>
+    Output:  `prod-hold: run=<iso> grant=<n> fires=<count>`, one `- ` line per
+    firing record, then the scope line; or `prod-hold: run=<iso>
+    fires=unknown — <why>` and the scope line. ONLY `fires=0` clears (a) and
+    (b); `unknown` holds. Exit 0 whenever the folder was read; 2 on a usage
+    refusal; 3 when the folder cannot be listed — nothing is printed then."""
+    log_root = flags.get("--log-root")
+    usage = "prod-hold --run <runkey> --role <role> --log-root </abs run log folder>"
+    if log_root is None:
+        refuse("prod-hold REQUIRES --log-root </abs run log folder> — the hold is read from one run's own stage logs", usage)
+    if not os.path.isabs(log_root):
+        refuse("--log-root must be an absolute path", usage)
+    why = reason_of(canon_path, log_root)
+    if why is not None:
+        refuse("--log-root %s" % why, usage)
+    if not os.path.isdir(log_root):
+        envfail("prod-hold: --log-root %s is not a directory" % log_root)
+    try:
+        text, _fires = prod_hold_text(log_root)
+    except OSError as e:
+        envfail("prod-hold: %s — nothing printed: an unread input never clears the hold" % e)
+    sys.stdout.write(text)
+
+
+# =============================================================================
+# v54.0 (plan-loop-park-and-coordinate T6.4 / Decision 13) — THE BUILD LIST:
+# one committed file, BUILD_LIST_PATH, that names for a production workflow
+# the paths its build reads. ONE parser (build_list_parse) and the read-only
+# subcommand over it (`inputs`). A path's inputs answer one question only —
+# does this change touch the app — and are never used to decide what a merge
+# fires. Everything here reads git objects at ONE commit of the base (--tip):
+# never a worktree's files, never the index.
+# =============================================================================
+BUILD_LIST_ENTRY_START_RE = re.compile(r"\A[ \t]*[-*+][ \t]+`")
+# (Round 46, PR-MED-4606: between two pattern spans there is white space or a comma — never nothing)
+BUILD_LIST_ENTRY_RE = re.compile(r"\A[ \t]*[-*+][ \t]+`([^`]+)`[ \t]*:[ \t]*(`[^`]+`(?:(?:[ \t]*,[ \t]*|[ \t]+)`[^`]+`)*)[ \t]*\Z")
+BUILD_LIST_NAME_RE = re.compile(r"\A(?:\.github/workflows/)?([^/\x00-\x1f\x7f\"\\`]+\.ya?ml)\Z")
+INPUTS_USAGE = ("inputs --run <runkey> --role <role> --base </abs/base checkout> --tip <the commit of the fetched base being "
+                "compared> [workflow=<file>.yml …]")
+# Step HB (plan round 74, SEC-7402 / SEC-7403) — what the build list's parser and the push trigger's reader take as a line,
+# and what neither reads. A line ends at a line feed or a carriage return, as Markdown and YAML 1.2 end one; str.splitlines
+# also splits at a vertical tab, a form feed, the C0 separators, NEL, U+2028 and U+2029, where neither format does. Any of
+# those, and any other control character but a tab, makes the file one neither reads (TEXT_ODD_RE). Round 75 (LOW-7508):
+# the two separators are named by number, chr(0x2028) and chr(0x2029), so that this source holds neither the characters
+# nor an escape a tool can turn into them — as first written the pattern held the characters themselves, invisible.
+TEXT_LINE_END_RE = re.compile(r"\r\n|\r|\n")
+TEXT_ODD_RE = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f" + chr(0x2028) + chr(0x2029) + "]")
+# a line shaped like a fenced code block's delimiter: its indentation, its run of backticks or tildes, and what follows
+# the run. Round 78, design (A): a fence OPENS only at column zero; the indentation is read of a CLOSING line alone
+BUILD_LIST_FENCE_RE = re.compile(r"\A([ \t]*)(`{3,}|~{3,})(.*)\Z")
+# Round 84 (PR-LOW-8401): the one string the shape diagnostic and `inputs --help` print names what each shape does NOT
+# hold, as Decision 13's clause does — an entry's columns and its one-per-workflow rule, the rule of dashes, the fence's
+# entry-shaped line. Each of those lines is refused by its own branch below, with its own message
+BUILD_LIST_SHAPES = ("a blank line; an entry — a bullet at the left margin, its text one to four columns after the marker: "
+                     "`<workflow file>.yml`: `<pattern>` [`<pattern>` …], all of its patterns on that one line, and one entry per "
+                     "workflow; a comment at the left margin that does not stand right under an entry — a line that begins with "
+                     "`#` or `>`, a bullet or a numbered item whose text does not begin with a backtick, or prose that begins "
+                     "with a letter, a digit, one of ( [ \" ' * _ or one or two backticks — and never a rule of dashes, however it "
+                     "is spaced (`---`, `- - -`); or a line inside a fenced block that opens at the left margin and not right "
+                     "under an entry — any line there but an entry-shaped bullet. So after an entry only a blank line or another "
+                     "entry may follow")
+# Round 81 (PR-HIGH-8102): a numbered item — one to nine digits, `.` or `)`, white space — whose text begins with a backtick
+BUILD_LIST_NUMBERED_TICK_RE = re.compile(r"\A[0-9]{1,9}[.)][ \t]+`")
+
+
+def _build_list_comment(line):
+    """Round 78, design (A), shape 3 — is `line`, which is not blank, does not
+    begin with white space, is no fence delimiter and no entry-shaped bullet,
+    a COMMENT this parser knows: a line that begins with `#` or `>`; a
+    bullet (`-`, `*` or `+`, then white space or the line's end) or a
+    numbered item; or prose — its first character a letter or a digit (of
+    any script), one of `( [ " ' * _`, or a backtick (one or two: three or
+    more are a fence delimiter, judged before this). Judged BEFORE this, by
+    the parser (Round 81): a rule of dashes, however it is spaced, and a
+    numbered item whose text begins with a backtick — neither is a comment —
+    and whether the line stands directly under an entry, where no comment
+    may stand."""
+    c = line[0]
+    return (c in "#>([\"'*_`" or c.isalnum() or (c in "-+" and (len(line) == 1 or line[1] in " \t")))
+
+
+def _build_list_refused(n, what):
+    """The reason a build list is malformed at line `n` for a line that is
+    none of the four shapes: what it begins with, and the four shapes."""
+    return ("line %d is not a line this parser reads — it begins with %s. A build list is plain text, and EVERY line of it is one "
+            "of four shapes: %s" % (n, what, BUILD_LIST_SHAPES))
+
+
+def build_list_parse(data):
+    """THE one parser of the build list (Decision 13): `(entries, why)` —
+    entries `{workflow file name: [pattern, …]}` in the file's order, why
+    None; or `({}, why)` where the bytes are not a list this parser reads
+    WHOLE (a malformed list gives every path: nothing of it is used). A line
+    is an ENTRY where it is a bullet whose text begins with a backtick:
+      - `<file>.yml`: `<pattern>` [`<pattern>` …]
+    — the workflow's file name (bare, or as `.github/workflows/<file>`), a
+    colon, and one or more path patterns, each in backticks, with spaces or
+    commas between them and nothing after the last. Malformed: bytes that
+    are not UTF-8; a bullet at the margin that begins with a backtick and is
+    not that whole shape; a name that is no workflow file name; a blank
+    pattern; a workflow named twice; a control character, or a line
+    separator other than a line feed or a carriage return, anywhere in the
+    file (TEXT_ODD_RE, Step HB: Python splits a line at a form feed or
+    U+2028 where Markdown does not, and a pattern is printed).
+    Round 78, design (A) — Decision 13's clause of 2026-11-29: the list is
+    PLAIN TEXT, not a Markdown document, and it is read only where EVERY
+    line is one of FOUR shapes this parser knows whole:
+      1. a BLANK line (empty, or spaces and tabs);
+      2. an ENTRY — a bullet at column zero, its text one to four columns
+         after the marker and the whole entry shape (five or more columns
+         after the marker, Markdown reads the text as code);
+      3. a COMMENT at column zero (_build_list_comment): a line that begins
+         with `#` or `>`; a bullet or a numbered item whose text does not
+         begin with a backtick; or prose that begins with a letter, a
+         digit, one of ( [ " ' * _, or one or two backticks;
+      4. any line INSIDE a FENCED block that opens at column zero (three or
+         more backticks, with no backtick after them, or tildes) and closes
+         as CommonMark closes one — the same character, at least as long,
+         indented at most three spaces, only spaces and tabs after it —
+         any line but an entry-shaped one, at any indentation: an example
+         is not an entry.
+    ANY OTHER LINE voids the list and is named by its number: one that
+    begins with white space (an indented continuation, a nested bullet, an
+    indented entry or example), with `<` (an HTML comment or block), with
+    `|`, with a rule of dashes, with anything else. Why one rule and not a
+    rule per construct: Rounds 74, 75 and 78 each showed this parser one
+    more Markdown container that makes a displayed example a live entry —
+    a fence, an indented fence, a fence after an HTML line, a fence on a
+    list marker's line, an indented code block, an HTML block. With no
+    indented line and no HTML line outside a fence at the margin, nothing
+    can open a container that holds a later line at column zero: a fence at
+    the margin is the document's own, and a bullet at the margin is a
+    bullet. The uncertain state, the HTML flag and the comment state of
+    Rounds 74 and 75 are gone with it. A byte-order mark before the first
+    line is taken off first (round 76): it is no part of that line.
+    Round 81, the ADJACENCY rule — the clause's sentence of the same day:
+    after an entry, ONLY a blank line or another entry (or the file's end).
+    Any other line directly under an entry voids the list and is named,
+    whatever it is — prose, a heading, a note bullet, a `>` line, a fence.
+    Why: a line at column zero directly under an entry is, to Markdown, more
+    of that entry wherever it is paragraph text (a lazy continuation of the
+    list item), so a pattern wrapped onto the next line was in the bullet
+    the owner sees and not in the entry read here. The rule reads nothing
+    of what the line holds. And two lines the clause already refused are
+    refused here too, each before the comment test: a rule of dashes
+    however it is spaced (`---`, `- - -`), and a numbered item whose text
+    begins with a backtick."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as e:
+        return {}, "it is not UTF-8 (%s)" % e
+    if text[:1] == chr(0xfeff):
+        text = text[1:]         # round 76 (MED-7602): a byte-order mark is no part of the first line
+    # fence: (its character, its length, its line) — a fenced block that opened at column zero; above: the line number of
+    # the entry that stands DIRECTLY above this line, else None (Round 81, the adjacency rule)
+    entries, fence, above = {}, None, None
+    for n, line in enumerate(TEXT_LINE_END_RE.split(text), 1):
+        odd = TEXT_ODD_RE.search(line)
+        if odd is not None:
+            return {}, ("line %d holds a control character or a line separator that is not a line end (U+%04X) — a list is plain "
+                        "text: take it out" % (n, ord(odd.group(0))))
+        start = BUILD_LIST_ENTRY_START_RE.match(line) is not None       # entry-shaped, at ANY indentation
+        delim = BUILD_LIST_FENCE_RE.match(line)
+        if fence is not None:
+            # shape 4: any line but an entry-shaped one. Closed as CommonMark closes a fence that opened at the margin: the
+            # same character, at least as long, indented by at most three spaces, nothing after it but spaces and tabs
+            if start:
+                return {}, ("line %d is an entry-shaped bullet inside the code fence that opens at line %d — an example is not "
+                            "an entry, and whether it is meant as one cannot be told: delete it, or move it out of the fence"
+                            % (n, fence[2]))
+            if (delim is not None and len(delim.group(1)) <= 3 and "\t" not in delim.group(1) and delim.group(2)[0] == fence[0]
+                    and len(delim.group(2)) >= fence[1] and not delim.group(3).strip(" \t")):
+                fence = None
+            continue
+        if above is not None:
+            # Round 81 (PR-HIGH-8101), the adjacency rule: after an entry, ONLY a blank line or another entry. A line at
+            # column zero directly under an entry is, to Markdown, more of that entry wherever it is paragraph text — a
+            # wrapped pattern, a note — so it would be in the bullet the owner sees and not in the entry read here. The rule
+            # reads nothing of what the line holds: a heading, a note bullet, a quote and a fence are refused there too
+            entry_at, above = above, None
+            if line.strip(" \t") and not (start and line[0] not in " \t"):
+                # Round 84 (PR-LOW-8402): the reason is given of TEXT. A heading, a quote, a fence or a note bullet there
+                # opens a block of its own to Markdown, and is refused by this list's rule, not by Markdown's reading
+                return {}, ("line %d stands directly under the entry at line %d and is neither blank nor another entry — text "
+                            "written there (a wrapped pattern, a note) is, to Markdown, more of that entry's bullet, and it would "
+                            "not be in what is read; so a build list takes NO line there but a blank one or another entry — a "
+                            "heading, a quote or a fenced block included: keep ALL of an entry's patterns on its one line, and "
+                            "leave a blank line after an entry before anything that is not another entry" % (n, entry_at))
+        if not line.strip(" \t"):
+            continue                                                    # shape 1
+        if line[0] in " \t":
+            return {}, _build_list_refused(n, "white space — an indented line: a continuation, a nested bullet, or an indented entry or "
+                                              "example, which Markdown may read as code")
+        if delim is not None:
+            if delim.group(2)[0] == "`" and "`" in delim.group(3):
+                return {}, _build_list_refused(n, "three or more backticks that open no fence (a backtick follows them)")
+            fence = (delim.group(2)[0], len(delim.group(2)), n)
+            continue
+        if not start:
+            # Round 81, to the clause's word, each BEFORE the comment test that admitted the line: a rule of dashes voids the
+            # list however it is spaced (PR-MED-8103: `- - -` was taken as a bullet), and a numbered item whose text begins
+            # with a backtick is no shape (PR-HIGH-8102: its digit was taken as the start of prose)
+            if line[0] == "-" and not line.strip("- \t") and line.count("-") > 1:
+                return {}, _build_list_refused(n, "`-` — a rule of dashes, however it is spaced")
+            if BUILD_LIST_NUMBERED_TICK_RE.match(line):
+                return {}, ("line %d is a numbered item whose text begins with a backtick — an entry is a BULLET (`-`, `*` or `+` at "
+                            "the left margin), and a numbered item is a comment only where its text does not begin with a backtick: "
+                            "write it as a bullet, or begin its text with a word" % n)
+            if _build_list_comment(line):
+                continue                                                # shape 3
+            return {}, _build_list_refused(n, "`%s`" % line[0])
+        # shape 2: an entry-shaped bullet at column zero. Its text stands one to four columns after the marker — at five or
+        # more, Markdown reads the text as an indented code block inside the item, not as the bullet's text
+        col = 1
+        for ch in line[1:]:
+            if ch not in " \t":
+                break
+            col = col + 1 if ch == " " else (col // 4 + 1) * 4
+        if col > 5:
+            return {}, ("line %d is a bullet whose text stands five or more columns after its marker — Markdown reads that text as "
+                        "code, not as an entry: put one space after the marker" % n)
+        m = BUILD_LIST_ENTRY_RE.match(line)
+        if m is None:
+            return {}, ("line %d begins like an entry and is not one — an entry is one bullet: `<workflow file>.yml`: "
+                        "`<pattern>` [`<pattern>` …], and nothing after the last pattern" % n)
+        name = BUILD_LIST_NAME_RE.match(m.group(1).strip())
+        if name is None:
+            return {}, "line %d names `%s`, which is not a workflow's file name (<file>.yml or .github/workflows/<file>.yml)" % (n, m.group(1)[:80])
+        patterns = [p.strip() for p in re.findall(r"`([^`]+)`", m.group(2))]
+        if not all(patterns):
+            return {}, "line %d holds a blank pattern" % n
+        if name.group(1) in entries:
+            return {}, "line %d names `%s` a second time — one entry per workflow" % (n, name.group(1))
+        entries[name.group(1)] = patterns
+        above = n
+    return entries, None
+
+
+def path_filter_regex(pattern):
+    """One pattern of a workflow `paths:` filter as a compiled regex over a
+    repository-relative path, or None where it cannot be compiled. The
+    filter's own syntax: `**` any characters, `/` among them; `*` any
+    characters but `/`; `?` and `+` zero-or-one and one-or-more of the
+    character before them; `[…]` one character of the set; a leading `!`
+    (negation) is not part of the pattern and is dropped here. Used ONLY to
+    warn that a listed pattern matches no tracked file: what a pattern
+    matches when a change is compared is `/close-run` item 3's matching.
+    Round 52 (PR-MED-5204): a pattern that holds a backslash is NOT
+    translated (None) — whether it escapes the character after it is not
+    this translator's to guess, and a wrong guess prints a count of 0 for a
+    file that is tracked; the read then says `matches=unread`."""
+    if "\\" in pattern:
+        return None
+    p = pattern[1:] if pattern.startswith("!") else pattern
+    out, i = [], 0
+    while i < len(p):
+        c = p[i]
+        if c == "*":
+            if p[i:i + 2] == "**":
+                out.append(".*")
+                i += 2
+                # Round 75 (PR-LOW-7506): whether this `**` begins a path component is read from the PATTERN — it stands
+                # at the pattern's start or after a `/` — never from the piece emitted before it: after a first `**/`
+                # that piece is `(?:.*/)?`, and a second one beside it was then made to need a directory
+                if p[i:i + 1] == "/" and (i == 2 or p[i - 3] == "/"):
+                    out[-1] = "(?:.*/)?"        # `**/` also matches no directory at all
+                    i += 1
+                continue
+            out.append("[^/]*")
+        elif c in "?+" and out:
+            out.append(c)
+        elif c == "[":
+            j = p.find("]", i + 2)
+            if j < 0:
+                return None
+            out.append("[" + p[i + 1:j].replace("\\", "\\\\") + "]")
+            i = j
+        else:
+            out.append(re.escape(c))
+        i += 1
+    try:
+        return re.compile(r"\A" + "".join(out) + r"\Z")
+    except re.error:
+        return None
+
+
+# v54.0 Round 52 (Decision 13's dated clause; the composer's `unread-reads-every-path`) — the forms of a workflow's push
+# trigger this read matches WHOLE. A line that is none of them is a doubt, and a doubt is `unread`: every path, entry or
+# not. There is no reading of YAML here beyond these forms — nothing is stepped over, stripped or guessed at.
+WF_PUSH_KEYS = ("branches", "branches-ignore", "tags", "tags-ignore", "paths", "paths-ignore")
+# a plain scalar: its first character is no YAML indicator (and no dash); after it no quote mark, no `#`, no tab and no
+# `: ` — and it does not end with a colon. Inside a flow sequence it holds no comma, bracket or brace either
+_WF_PLAIN_RE = re.compile(r"""\A[^\s&*!|>%@`'"\[\]{},#?:-](?:[^'"#\t:]|:(?=[^ ]))*\Z""")
+_WF_FPLAIN_RE = re.compile(r"""\A[^\s&*!|>%@`'"\[\]{},#?:-](?:[^'"#\t:,\[\]{}]|:(?=[^ ]))*\Z""")
+_WF_TAIL_RE = re.compile(r"\A(?:[ ]+#.*)?\Z")           # what may follow a value on its line: nothing, or white space and a comment
+_WF_NAME = r"(?:[A-Za-z_]+|\"[A-Za-z_]+\"|'[A-Za-z_]+')"
+_WF_ON_RE = re.compile(r"\A(?:on|\"on\"|'on')[ ]*:(?:[ ](.*))?\Z")
+# a key line of a ROOT block mapping (Round 75): a plain key, or a quoted one with no quote mark and no backslash inside,
+# its colon, then nothing or a space and the rest of the line
+_WF_DOC_START_RE = re.compile(r"\A---(?:[ ]+#.*)?\Z")      # ONE leading document marker, with nothing or a comment after it (Round 78)
+_WF_ROOT_KEY_RE = re.compile(r"""\A(?:[A-Za-z_][A-Za-z0-9_-]*|"[^"\\]*"|'[^']*')[ ]*:(?:[ ].*)?\Z""")
+_WF_INLINE_RE = re.compile(r"\A(?:[A-Za-z_]+|\[[ ]*[A-Za-z_]+(?:[ ]*,[ ]*[A-Za-z_]+)*[ ]*,?[ ]*\])\Z")
+_WF_EVENT_LINE_RE = re.compile(r"\A[ ]*(?P<name>%s)[ ]*:(?P<rest>.*)\Z" % _WF_NAME)
+_WF_EVENT_ITEM_RE = re.compile(r"\A[ ]*-[ ]+[A-Za-z_]+(?:[ ]+#.*)?\Z")
+_WF_KEY_LINE_RE = re.compile(r"\A(?P<ind>[ ]*)(?P<q>[\"']?)(?P<key>[A-Za-z][A-Za-z-]*)(?P=q)[ ]*:(?P<rest>.*)\Z")
+_WF_ITEM_LINE_RE = re.compile(r"\A(?P<ind>[ ]*)-(?P<rest>.*)\Z")
+
+
+def _wf_quoted_end(text, i):
+    """The index just past the quoted scalar that opens at text[i] (a `'` or
+    a `"`) where this read matches it whole, else -1: it closes on this line
+    at the NEXT mark of its kind, and holds no tab and — double-quoted — no
+    backslash. Nothing is unescaped: a doubled `''` or an escaped `\\"` ends
+    the scalar early, and what is left over is then no form at all."""
+    j = text.find(text[i], i + 1)
+    if j < 0 or "\t" in text[i + 1:j] or (text[i] == '"' and "\\" in text[i + 1:j]):
+        return -1
+    return j + 1
+
+
+def _wf_flow_end(text):
+    """`text` begins with `[`: the index just past the `]` that closes a flow
+    sequence this read matches whole, else -1 — on ONE line, its items quoted
+    (_wf_quoted_end) or plain (_WF_FPLAIN_RE), a comma between two, one
+    trailing comma allowed, spaces round them; `[]` is one."""
+    i, n = 1, len(text)
+    while True:
+        while i < n and text[i] == " ":
+            i += 1
+        if i >= n:
+            return -1
+        if text[i] == "]":
+            return i + 1
+        if text[i] in "'\"":
+            i = _wf_quoted_end(text, i)
+            if i < 0:
+                return -1
+        else:
+            j = i
+            while j < n and text[j] not in ",]":
+                j += 1
+            if j >= n or not _WF_FPLAIN_RE.match(text[i:j].rstrip(" ")):
+                return -1
+            i = j
+        while i < n and text[i] == " ":
+            i += 1
+        if i >= n or text[i] not in ",]":
+            return -1
+        if text[i] == ",":
+            i += 1
+
+
+def _wf_value_ok(v, flow=True):
+    """Is `v` — what follows a key's colon or an item's dash on its line, the
+    spaces before it taken off — ONE value this read matches whole, with
+    nothing after it but an optional comment behind white space? A quoted
+    scalar, a plain scalar, or (`flow`) a one-line flow sequence."""
+    if v[:1] in ("'", '"'):
+        j = _wf_quoted_end(v, 0)
+        return j > 0 and _WF_TAIL_RE.match(v[j:]) is not None
+    if v[:1] == "[":
+        j = _wf_flow_end(v) if flow else -1
+        return j > 0 and _WF_TAIL_RE.match(v[j:]) is not None
+    at = v.find("#")
+    if at >= 0 and v[at - 1:at] != " ":
+        return False                # a `#` inside a plain scalar (or at its start): not placed
+    return _WF_PLAIN_RE.match(v[:at].rstrip(" ") if at >= 0 else v) is not None
+
+
+def workflow_push_filters(data):
+    """Does a workflow file (bytes) carry path filters on its `push` trigger
+    — the ones a push to the base branch is matched against? `(word, keys,
+    branches)`: word `yes` | `no` | `unread`; keys the filter keys found
+    (`paths`, `paths-ignore`); branches True where the push trigger also
+    carries a branch or tag filter (whether a push to THE base branch is
+    matched is then the composer's read).
+    Round 52 (Decision 13's dated clause): this is NOT a reading of YAML. It
+    matches a small set of forms WHOLE, and everything else is `unread` — a
+    doubt, which `inputs` reads as every path, entry or not:
+      * the file's ROOT is a block mapping at the left margin (Round 75): its
+        first line that is not blank, a comment or one leading `---` (with
+        nothing or a comment after it) stands at column zero — one leading
+        byte-order mark is taken off the text before any line is read
+        (Round 78) — and every line at column zero is a comment or a key
+        line of that mapping — a plain key, or a quoted one with nothing to
+        escape. A flow collection may continue at column zero with its nested
+        content, so without this a nested `on:` there reads as the trigger;
+      * `on:` at the start of a line — with a plain event name or a one-line
+        list of plain names after it and nothing under it (`no`: no filter
+        can ride that), or with nothing after it and a block under it;
+      * the block is either a list of plain event names (`- push`: `no`), or
+        event keys, each line at the events' indentation being `<event>:` —
+        plain or quoted — with the first line at that indentation. Another
+        event's value and deeper lines are not read. `push:` has an empty
+        value (its block follows) or `null` / `~` with nothing under it;
+      * in the push event's lines, each line is a KEY line — one of the six
+        filter keys (WF_PUSH_KEYS), each at most once, all at one
+        indentation, with an empty value, ONE scalar or a flow sequence that
+        opens and closes on the line — or an ITEM line, `- <scalar>`, under
+        a key with an empty value, the items of one key at one indentation;
+        each may end in a comment after white space. A line that is only a
+        comment, and a blank line, are passed over;
+      * a scalar is single-quoted with no quote mark inside, double-quoted
+        with no quote mark and no backslash inside, or plain (_WF_PLAIN_RE).
+    So `unread`: a file that is not UTF-8, or that holds a control character
+    or a separator Python splits a line at and YAML does not (Step HB,
+    TEXT_ODD_RE — anywhere in the file), no `on:` or two, a tab in the
+    indentation or anywhere in the push event's values, a flow mapping, an
+    anchor, an alias, a tag, a merge key, an explicit key, a block scalar,
+    an escape, a quote mark or a `#` inside a plain value, a scalar or a
+    sequence that runs past its line, a key that is no filter key, and any
+    other shape. `yes` and `no` are said only of what was matched whole."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return "unread", (), False
+    if TEXT_ODD_RE.search(text):
+        # Step HB (SEC-7402): a control character, or a separator Python would split a line at and YAML does not — a
+        # quoted string could then show this read an `on:` line the workflow does not have. Not a form this read matches
+        return "unread", (), False
+    if text[:1] == chr(0xfeff):
+        text = text[1:]         # Round 78 (PR-REG-7803): one leading byte-order mark is no part of the first line, to any scan below
+    lines = [l.rstrip() for l in TEXT_LINE_END_RE.split(text)]
+    # Round 75 (PR-HIGH-7501): the scan below takes a line at column zero that reads `on:` for the workflow's trigger, and
+    # that is so only where the file's ROOT is a block mapping at the left margin. A flow collection may continue at
+    # column zero with its nested content, so a nested `on:` there is not the trigger. Established first, or `unread`:
+    # the first line that is not blank, a comment or ONE leading `---` stands at column zero, and EVERY line at column
+    # zero that is not blank or a comment is a root key line (_WF_ROOT_KEY_RE) — never a brace, a bracket, a dash, a
+    # comma, a directive, a second document, an explicit, tagged, anchored or merge key, or a key with an escape
+    # Round 78 (PR-REG-7803): the prologue. ONE leading byte-order mark was taken off the TEXT above, before either scan —
+    # so the comment filter, this test and the trigger's scan all read the same first line — and one leading document
+    # marker is `---` with nothing or a comment after it. As Round 76 first wrote it the mark came off a copy of one line
+    # AFTER the comment filter had read it, and the marker was compared exactly: a comment or a blank line behind the
+    # mark, and `--- # comment`, each read `unread`
+    content = [l for l in lines if l.strip() and not l.lstrip().startswith("#")]
+    if content and _WF_DOC_START_RE.match(content[0]):
+        content = content[1:]
+    if not content or content[0][0].isspace() or any(not l[0].isspace() and not _WF_ROOT_KEY_RE.match(l) for l in content):
+        return "unread", (), False
+    block, inline = None, None
+    for i, l in enumerate(lines):
+        m = _WF_ON_RE.match(l)
+        if m:
+            if block is not None:
+                return "unread", (), False          # two top-level `on:` keys
+            inline, block = re.sub(r"(?:\A|[ ]+)#.*\Z", "", m.group(1) or "").strip(" "), []
+            for b in lines[i + 1:]:
+                if b and not b[0].isspace() and not b.startswith("#"):
+                    break
+                block.append(b)
+    if block is None:
+        return "unread", (), False
+    body = [b for b in block if b.strip() and not b.lstrip().startswith("#")]
+    if any("\t" in b[:len(b) - len(b.lstrip())] for b in body):
+        return "unread", (), False
+    doubt, indent = ("unread", (), False), (lambda b: len(b) - len(b.lstrip()))
+    if inline:
+        # `on: push`, `on: [push, pull_request]` — plain names, nothing under them: no filter can ride these. Any other
+        # value on the line (a flow mapping, an alias, an anchor, a quoted name) is not matched
+        return ("no", (), False) if not body and _WF_INLINE_RE.match(inline) else doubt
+    if not body:
+        return doubt
+    first = min(indent(b) for b in body)
+    if indent(body[0]) != first:
+        return doubt                               # a line deeper than the events before any event: no form
+    if all(indent(b) == first and _WF_EVENT_ITEM_RE.match(b) for b in body):
+        return "no", (), False                     # the list form (`- push`): no filter can ride it
+    push, at = None, None
+    for i, b in enumerate(body):
+        if indent(b) != first:
+            continue
+        m = _WF_EVENT_LINE_RE.match(b)
+        if m is None or m.group("rest")[:1] not in ("", " "):
+            return doubt                           # a line at the events' indentation that is not `<event>:` — a merge key, an explicit key, a list item among keys
+        if m.group("name").strip("\"'") == "push":
+            if push is not None:
+                return doubt
+            push, at = re.sub(r"[ ]+#.*\Z", "", m.group("rest")).strip(" "), i
+    if push is None:
+        return "no", (), False                     # event keys, and none of them push: no push filter
+    inner = []
+    for b in body[at + 1:]:
+        if indent(b) <= first:
+            break
+        inner.append(b)
+    if push:
+        return ("no", (), False) if push in ("null", "~") and not inner else doubt
+    if not inner:
+        return "no", (), False
+    child, keys, open_key, item_at = indent(inner[0]), [], False, None
+    for b in inner:
+        m = _WF_KEY_LINE_RE.match(b)
+        if m is not None and not b.lstrip().startswith("-"):
+            rest = m.group("rest")
+            if len(m.group("ind")) != child or m.group("key") not in WF_PUSH_KEYS or m.group("key") in keys or rest[:1] not in ("", " "):
+                return doubt
+            v = rest.lstrip(" ")
+            if v and not v.startswith("#") and not _wf_value_ok(v):
+                return doubt
+            keys.append(m.group("key"))
+            open_key, item_at = (not v or v.startswith("#")), None
+            continue
+        m = _WF_ITEM_LINE_RE.match(b)
+        if m is None or not open_key or m.group("rest")[:1] != " ":
+            return doubt
+        if len(m.group("ind")) < child or item_at not in (None, len(m.group("ind"))) or not _wf_value_ok(m.group("rest").lstrip(" "), flow=False):
+            return doubt
+        item_at = len(m.group("ind"))
+    found = tuple(k for k in ("paths", "paths-ignore") if k in keys)
+    return ("yes" if found else "no"), found, any(k in keys for k in ("branches", "branches-ignore", "tags", "tags-ignore"))
+
+
+def inputs_text(base, tip, workflows):
+    """What `inputs` prints, as `text`: where each production workflow's
+    inputs come from at ONE commit of the base (Decision 13) —
+      inputs: base=<base> tip=<40-hex> list=<read|absent|unreadable|malformed> entries=<n>
+      input: workflow=.github/workflows/<file> source=<filters|list|every-path>[ filters=<paths[,paths-ignore]>][ patterns=<n>][ why="…"]
+      pattern: workflow=.github/workflows/<file> pattern='<p>' matches=<n tracked files|unread>
+      warning: <text>
+    one `input:` line per workflow asked for (`workflows`: file names; with
+    none, every workflow the list names), each `list` line followed by its
+    patterns. The source, by what workflow_push_filters says of the push
+    trigger: `filters` where it carries path filters this read matched
+    (`yes`); `list` where this read can SEE that it carries none (`no`) and
+    the list holds an entry for the workflow; `every-path` otherwise — the
+    workflow has no path filter and no entry, OR its trigger could not be
+    evaluated (`unread`, a file that is missing or cannot be read included),
+    entry or not — and every such line says why. Round 52 (Decision 13's
+    dated clause; M29's fifth clause): the list is the source for the word
+    `no` alone, so a doubt never narrows the set. Nothing is refused for the
+    list's state: an absent, unreadable or malformed list gives no entry, so
+    every workflow without filters reads `every-path`. Warnings: a list that
+    cannot be used; an entry whose workflow has filters (the filters win);
+    an entry or a named workflow with no file at the tip; a list or a
+    workflow that is tracked there and is not a REGULAR file — a symbolic
+    link, a submodule pointer: its object is never read as the file (Round
+    75), the list reads `unreadable` and the workflow every path; a trigger this
+    read could not evaluate (every path; its entry, if any, not used); a
+    branch filter beside the path filters; a pattern that matches no tracked
+    file, or that this read cannot evaluate — checked for every entry,
+    used or not. Raises OSError where git cannot read the tip at all."""
+    rc, out, err = _qb_git_bytes(base, "rev-parse", "--verify", "--quiet", "%s^{commit}" % tip)
+    sha = out.decode("ascii", "replace").strip()
+    if rc != 0 or not CI_TIP_RE.match(sha):
+        raise OSError("--tip %s names no commit in %s (%s)" % (tip[:80], base, err[:160] or "git rev-parse failed"))
+    # Round 75 (PR-HIGH-7503): each entry's MODE is kept. `cat-file -p <sha>:<path>` prints whatever object the name
+    # holds — a symbolic link's target text, or the header and message of a commit a submodule pointer names — and
+    # either would reach the list's parser or the trigger's reader as the file's bytes. Only a regular blob is read
+    rc, out, err = _qb_git_bytes(base, "ls-tree", "-r", "-z", sha)
+    if rc != 0:
+        raise OSError("the tree of %s could not be listed (%s)" % (sha, err[:160]))
+    modes = {}
+    for rec in out.split(b"\0"):
+        meta, tab, name = rec.partition(b"\t")
+        if tab and name:
+            modes[name.decode("utf-8", "surrogateescape")] = meta.split(b" ", 1)[0].decode("ascii", "replace")
+    tracked = list(modes)
+
+    def not_a_file(path):
+        """What a tracked path is where it is not a regular file, else None."""
+        mode = modes.get(path)
+        return (None if mode in ("100644", "100755") else "a symbolic link" if mode == "120000" else
+                "a submodule pointer" if mode == "160000" else "an object of mode %s" % mode)
+
+    warnings, entries, state = [], {}, "absent"
+    if BUILD_LIST_PATH in modes and not_a_file(BUILD_LIST_PATH) is not None:
+        state = "unreadable"
+        warnings.append("%s is %s at the tip, not a regular file — it is not read, and gives no entry: every workflow without path "
+                        "filters reads every-path" % (BUILD_LIST_PATH, not_a_file(BUILD_LIST_PATH)))
+    elif BUILD_LIST_PATH in modes:
+        rc, size, err = _qb_git_bytes(base, "cat-file", "-s", "%s:%s" % (sha, BUILD_LIST_PATH))
+        data, n = None, parse_count(size.decode("ascii", "replace").strip()) if rc == 0 else None
+        if n is not None and n <= BUILD_LIST_CAP:       # a size that cannot be read is not a small one
+            rc, data, err = _qb_git_bytes(base, "cat-file", "-p", "%s:%s" % (sha, BUILD_LIST_PATH))
+            data = data if rc == 0 else None
+        if data is None:
+            state = "unreadable"
+            warnings.append("%s could not be read at the tip (%s) — it gives no entry: every workflow without path filters reads every-path"
+                            % (BUILD_LIST_PATH, err[:160] or "larger than %d bytes" % BUILD_LIST_CAP))
+        else:
+            entries, why = build_list_parse(data)
+            state = "read" if why is None else "malformed"
+            if why is not None:
+                warnings.append("%s is malformed — %s — and NOTHING of it is used: every workflow without path filters reads every-path"
+                                % (BUILD_LIST_PATH, why))
+    names = list(workflows) if workflows else list(entries)
+    lines = ["inputs: base=%s tip=%s list=%s entries=%d" % (base, sha, state, len(entries))]
+    for name in names:
+        lane = ".github/workflows/" + name
+        word, keys, branches = "unread", (), False
+        if lane not in modes:
+            warnings.append("%s is not a file at the tip — its filters cannot be read%s" % (lane, ", and its entry names no workflow there" if name in entries else ""))
+        elif not_a_file(lane) is not None:
+            warnings.append("%s is %s at the tip, not a regular file — its push trigger is not read: every path%s"
+                            % (lane, not_a_file(lane), "; its list entry is not used" if name in entries else ""))
+        else:
+            rc, data, err = _qb_git_bytes(base, "cat-file", "-p", "%s:%s" % (sha, lane))
+            if rc == 0:
+                word, keys, branches = workflow_push_filters(data)
+            if word == "unread":
+                # Round 52 (Decision 13's dated clause; M29's fifth clause): a trigger this read cannot evaluate reads
+                # EVERY PATH, entry or not — a doubt never narrows the set
+                warnings.append("%s: this read cannot evaluate its push trigger's filters — every path%s"
+                                % (lane, "; its list entry is not used" if name in entries else ""))
+        if word != "no" and name in entries:
+            if word == "yes":
+                warnings.append("%s has path filters AND an entry in %s — the filters win; the entry is not used" % (lane, BUILD_LIST_PATH))
+            # Round 46 (PR-MED-4607): an entry that is not used has its patterns checked all the same — it is what the
+            # path would read from if the workflow had no path filter — with its warnings and no `pattern:` lines
+            for p in entries[name]:
+                rx = path_filter_regex(p)
+                if rx is None:
+                    warnings.append("%s: this read cannot evaluate the pattern %s" % (lane, _shq(p)))
+                elif not any(rx.match(t) for t in tracked):
+                    warnings.append("%s: the pattern %s matches no tracked file at the tip" % (lane, _shq(p)))
+        if word == "yes":
+            lines.append("input: workflow=%s source=filters filters=%s" % (_lane_show(lane), ",".join(keys)))
+            if branches:
+                warnings.append("%s: its push trigger carries a branch or tag filter beside its path filters — they count only where a "
+                                "push to the base branch is matched, which is the composer's read" % lane)
+        elif word == "unread":
+            lines.append('input: workflow=%s source=every-path why="%s"'
+                         % (_lane_show(lane), "it is not a file at the tip" if lane not in modes else
+                            "it is not a regular file at the tip" if not_a_file(lane) is not None else
+                            "this read cannot evaluate its push trigger's filters"))
+        elif word == "no" and name in entries:
+            lines.append("input: workflow=%s source=list patterns=%d" % (_lane_show(lane), len(entries[name])))
+            for p in entries[name]:
+                rx = path_filter_regex(p)
+                n = sum(1 for t in tracked if rx.match(t)) if rx is not None else None
+                lines.append("pattern: workflow=%s pattern=%s matches=%s" % (_lane_show(lane), _shq(p), "unread" if n is None else n))
+                if n is None:
+                    warnings.append("%s: this read cannot evaluate the pattern %s" % (lane, _shq(p)))
+                elif n == 0:
+                    warnings.append("%s: the pattern %s matches no tracked file at the tip" % (lane, _shq(p)))
+        else:
+            why = ("the list is %s" % state if state in ("unreadable", "malformed") else
+                   "no %s at the tip" % BUILD_LIST_PATH if state == "absent" else "the list holds no entry for it")
+            lines.append('input: workflow=%s source=every-path why="it has no path filters, and %s"' % (_lane_show(lane), why))
+    if len(lines) == 1:
+        lines.append("inputs: none — no workflow was named, and the list names none")
+    return "".join(l + "\n" for l in lines + ["warning: " + w for w in warnings])
+
+
+def cmd_inputs(flags, kvs):
+    """v54.0 (T6.4 / Decision 13) — `inputs`: READ-ONLY; prints where each
+    production workflow's inputs come from at one commit of the base
+    (inputs_text has every line).
+      inputs --run <runkey> --role <role> --base </abs/base checkout>
+             --tip <the commit of the fetched base being compared>
+             [workflow=<file>.yml …]
+    --tip is REQUIRED and is resolved to a commit: the list and the workflow
+    files are read from git objects at that commit — never from a worktree's
+    files. workflow= may be given more than once, bare or as
+    `.github/workflows/<file>`; with none, every workflow the list names is
+    printed. Exit 0 whenever the tip was read — an absent, unreadable or
+    malformed list is a `warning:` line and every-path, never a refusal; 2
+    on a usage refusal; 3 when git cannot read the tip — nothing is printed
+    then."""
+    base, tip = flags.get("--base"), flags.get("--tip")
+    if base is None or not os.path.isabs(base):
+        refuse("inputs REQUIRES --base </abs/base checkout> — the checkout whose fetched commits the list is read from", INPUTS_USAGE)
+    check_value_safety("base", base)
+    if tip is None or not tip.strip() or tip.startswith("-"):
+        refuse("inputs REQUIRES --tip <commit> — the commit of the fetched base being compared (a sha, or origin/<base branch> after "
+               "a fetch): the list is read at a commit, never from a worktree's files (inputs-needs-tip)", INPUTS_USAGE)
+    check_value_safety("tip", tip)
+    names = []
+    for k, v in kvs:
+        check_key_safety(k)
+        check_field_safety(k, v)
+        m = BUILD_LIST_NAME_RE.match(v) if k == "workflow" else None
+        if m is None:
+            refuse("inputs admits one key, workflow=<file>.yml (or workflow=.github/workflows/<file>.yml), as often as needed — got %s=%s "
+                   "(inputs-key)" % (k, v[:80]), INPUTS_USAGE)
+        if m.group(1) not in names:
+            names.append(m.group(1))
+    if not os.path.isdir(base):
+        envfail("inputs: --base %s is not a directory" % base)
+    try:
+        sys.stdout.write(inputs_text(base, tip, names))
+    except OSError as e:
+        envfail("inputs: %s — nothing printed: an unread tip is never a list with no entry" % e)
+
+
 WATCHER_RUNTIME = (
     "watch_runs", "run_legs", "leg_signal_targets", "signal_authority", "proc_alive", "proc_start_token", "group_any",
-    "watch_read", "watch_line_class", "watch_line_time", "run_activity", "run_advancement",
-    "run_open_stops", "must_pause_fold", "away_hold_fold", "away_release_open", "watch_away", "away_takeover_word",
+    "watch_read", "watch_line_class", "watch_line_time", "watch_record_time", "run_activity", "run_advancement",
+    "run_open_stops", "run_open_stop_records", "must_pause_fold", "away_hold_fold", "away_release_open", "watch_away",
+    "away_takeover_word", "run_stop_reading", "owed_fold",
     "seat_supported", "seat_paths", "seat_state", "seat_gate_take", "seat_gate_release", "seat_admit",
     "fire_notice", "now_iso", "parse_iso", "canon_path", "path_inside", "_configure_std_streams",
 )
+
+
+# =============================================================================
+# v50.0 (plan-loop-skill-size-group-3 T7.2 / D15) — THE SETTINGS LINE IN CODE:
+# `config check` and `config keys`. The module docstring's THE SETTINGS LINE
+# section is the rule census these tables are built from — every id below is
+# an id there, and the selftest binds the two (and the key names to the
+# skill's own paragraph). The helper reads ONE plan file and writes nothing.
+# =============================================================================
+LOOP_CONFIG_SECTION = "Current State / Handoff Note"
+LOOP_CONFIG_BULLET = "- Loop config: "   # probe-models.py's LOOP_CONFIG_PREFIX, the scanner's candidate test
+LOOP_CONFIG_CONTEXTS = ("spawn", "wizard")
+LOOP_CONFIG_PLAN_CAP = 64 << 20          # a plan file larger than this is not read
+LOOP_CONFIG_ROLES = ("executor", "peer", "delegate", "advisor")
+LOOP_CONFIG_CLI_BACKENDS = ("claude-p", "codex")            # a bypass rendering; a composer-owned CLI (R07, R16)
+LOOP_CONFIG_PEER_SEAT_BACKENDS = ("claude-p", "cursor-subagent", "live-session")   # the in-executor peer-spawn route set (R04)
+LOOP_CONFIG_USAGE = ("python3 scripts/loop-journal.py config check --plan </abs/plan> [--context spawn|wizard]"
+                     " | python3 scripts/loop-journal.py config keys")
+
+# The key table, in output order: (key, value shape, absent, malformed, the
+# text's word). A value shape is a tuple of the admitted words, or `backend`
+# (ENUMS BACKENDS), `text` (any nonblank value), `posint` (a positive
+# integer), `percent` (1..100) or `caps` (review:<N>,peer:<N>, each a positive
+# integer). The classes are the docstring's: absent is `default:<v>` | `ask` |
+# `optional`; malformed is `default:<v>` | `ask` | `stale` | `drop`. A role
+# group's own keys are dotted and are read only when the group is on the line.
+LOOP_CONFIG_KEYS = (
+    ("executor", "backend", "ask", "ask", "required on every line; the text names no default"),
+    ("executor.model", "text", "ask", "ask", "required in a role group; the text names no default"),
+    ("executor.effort", "text", "optional", "ask", "optional in a role group"),
+    ("executor.profile", "text", "optional", "ask", "optional in a role group"),
+    ("executor.profile_dir", "text", "optional", "ask", "optional in a role group (R09 under router=on)"),
+    ("peer", "backend", "ask", "ask", "required on every line; the text names no default"),
+    ("peer.model", "text", "ask", "ask", "required in a role group; the text names no default"),
+    ("peer.effort", "text", "optional", "ask", "optional in a role group"),
+    ("peer.profile", "text", "optional", "ask", "optional in a role group"),
+    ("peer.profile_dir", "text", "optional", "ask", "optional in a role group (R09 under router=on)"),
+    ("delegate", "backend", "optional", "ask", "present beside architect=on (R11)"),
+    ("delegate.model", "text", "ask", "ask", "required in a role group; the text names no default"),
+    ("delegate.effort", "text", "optional", "ask", "explicit on a claude-p architect's delegate (R13)"),
+    ("delegate.subagent_type", "text", "optional", "ask", "carried by a claude-p architect's delegate (R14)"),
+    ("delegate.agent_loc", ("profile", "project"), "optional", "ask", "carried by a claude-p architect's delegate (R14)"),
+    ("advisor", "backend", "optional", "ask", "the optional advisor group"),
+    ("advisor.model", "text", "ask", "ask", "required in a role group; the text names no default"),
+    ("advisor.effort", "text", "optional", "ask", "optional in a role group"),
+    ("advisor.profile", "text", "optional", "ask", "optional in a role group"),
+    ("advisor.profile_dir", "text", "optional", "ask", "optional in a role group"),
+    ("architect", ("on", "off"), "ask", "ask", "required on every line; the text names no default"),
+    ("delegation", ("conservative", "broad"), "default:conservative", "default:conservative",
+     "absent or malformed reads conservative, beside architect=on (R15)"),
+    ("cadence", "text", "ask", "ask", "required on every line; the text names no default"),
+    ("caps", "caps", "ask", "ask", "required on every line; the text names no default"),
+    ("peer-seat", ("executor",), "optional", "drop", "absence is the composer seat; any other value is R04's"),
+    ("gates", ("strict", "fix-biased", "executor"), "default:strict", "default:strict", "absent or malformed fails closed to strict"),
+    ("cap-raise", ("ask", "auto-plus-one", "follow", "executor"), "default:ask", "default:ask", "absent or malformed fails closed to ask"),
+    ("high-auto", ("on", "off"), "default:off", "default:off", "absent or malformed fails closed to off"),
+    ("peer-max", "posint", "optional", "ask", "absence is the +3 budget alone; the text names no value for a malformed one"),
+    ("notify", ("action-only", "all"), "default:all", "default:all", "absence or a malformed value is all"),
+    ("profile-fallback", "text", "optional", "ask", "absence is the usage-exhaustion must-pause"),
+    ("router", ("on", "off"), "optional", "default:off", "absence or any other value is off"),
+    ("scope", "text", "ask", "ask", "required on every line; the text names no default"),
+    ("autocommit", ("on", "off"), "ask", "ask", "required on every line; the text names no default"),
+    ("isolation", ("worktree", "branch", "none"), "ask", "ask", "asked, never silently resolved"),
+    ("merge", ("auto", "off"), "ask", "ask", "asked, never silently resolved"),
+    ("persist", ("on", "off"), "optional", "default:off", "absence or a malformed value is off"),
+    ("perms", ("scoped", "bypass"), "optional", "ask", "absence is scoped; the text names no value for a malformed one"),
+    ("usage_warn", "percent", "optional", "ask", "absence is the default threshold; the text names no value for a malformed one"),
+    ("liveness", "posint", "optional", "stale", "absence is off; a nonpositive or unparseable value is stale and asked again"),
+    ("cloud", ("on",), "optional", "default:off", "absence or any other value is off"),
+    ("monitor-delivery", ("fg", "auto"), "default:auto", "default:auto", "absence or a malformed value is auto, where the item applies (R16, R17)"),
+    ("verify", ("composer",), "optional", "stale", "absence is the executor's own verification; the preflight probe derives it again"),
+)
+LOOP_CONFIG_KEY_INDEX = dict((row[0], row) for row in LOOP_CONFIG_KEYS)
+
+# The rule census: (id, the keys it relates, outcome under spawn, outcome
+# under wizard, what it says). For the cross-key rules the code below asks
+# this table for a rule's outcome in the context it runs in, so a row changed
+# here changes the check — R12 apart, and the L and T rules: each of those has
+# ONE outcome, the same in both contexts, and it is written in the code
+# (cmd_config, loop_config_parse, loop_config_check). Under R16 and R17 the
+# key is not read whatever the row says; the row decides whether that is
+# warned.
+LOOP_CONFIG_OUTCOMES = ("refused", "warn", "unresolved", "conflict", "silent")
+LOOP_CONFIG_RULES = (
+    ("L1", (), "refused", "refused", "no candidate line under the heading"),
+    ("L2", (), "refused", "refused", "more than one candidate line — the line is overwritten, never doubled"),
+    ("L3", (), "refused", "refused", "the one candidate holds no key=value group"),
+    ("T1", (), "warn", "warn", "an unknown key, or a known key where its group has none, is ignored"),
+    ("T2", (), "warn", "warn", "a group that is not key=value tokens is ignored"),
+    ("T3", (), "warn", "warn", "a key given more than once with one value"),
+    ("T4", (), "unresolved", "unresolved", "a key given more than once with different values"),
+    ("R01", ("gates", "high-auto"), "conflict", "conflict", "gates=executor needs high-auto=on"),
+    ("R02", ("gates", "cap-raise", "high-auto"), "silent", "unresolved", "an absent policy key is asked on the reuse path"),
+    ("R03", ("peer-max", "cap-raise"), "warn", "warn", "peer-max is not read beside a cap-raise that is not executor"),
+    ("R04", ("peer-seat", "executor"), "warn", "unresolved",
+     "peer-seat with another value, or beside an executor backend outside the in-executor peer-spawn route set, is the composer seat"),
+    ("R05", ("merge", "isolation", "autocommit"), "unresolved", "unresolved", "merge=auto is legal only with isolation=worktree and autocommit=on"),
+    ("R06", ("persist", "isolation", "autocommit"), "silent", "unresolved", "persist=on needs isolation=worktree|branch and autocommit=on"),
+    ("R07", ("perms", "executor"), "warn", "warn", "perms beside an executor backend with no bypass rendering is stale"),
+    ("R08", ("profile-fallback", "executor"), "warn", "warn", "profile-fallback is read on a claude-p executor only"),
+    ("R09", ("router", "executor.profile_dir", "peer.profile_dir"), "unresolved", "unresolved",
+     "router=on needs profile_dir on every claude-p role group the wrapper spawns"),
+    ("R10", ("router",), "silent", "unresolved", "an absent router key is asked on the reuse path"),
+    ("R11", ("architect", "delegate"), "unresolved", "unresolved", "architect=on needs a delegate group"),
+    ("R12", ("delegate.profile", "delegate.profile_dir"), "warn", "warn", "the delegate group carries no profile key"),
+    ("R13", ("delegate.effort", "architect", "executor"), "unresolved", "unresolved",
+     "a claude-p architect's delegate carries effort explicitly"),
+    ("R14", ("delegate.subagent_type", "delegate.agent_loc", "architect", "executor"), "unresolved", "unresolved",
+     "a claude-p architect's delegate carries subagent_type and agent_loc"),
+    ("R15", ("delegation", "architect"), "warn", "warn", "an absent delegation reads conservative beside architect=on only"),
+    ("R16", ("monitor-delivery", "executor"), "warn", "warn", "monitor-delivery is read on a claude-p or codex executor only"),
+    ("R17", ("monitor-delivery", "cloud"), "warn", "warn", "monitor-delivery is not read beside cloud=on"),
+    ("R18", ("monitor-delivery",), "silent", "unresolved", "an absent or malformed monitor-delivery is asked on the reuse path"),
+)
+LOOP_CONFIG_RULE_INDEX = dict((row[0], row) for row in LOOP_CONFIG_RULES)
+
+# The clauses read and left to another owner: (id, the clause, its owner).
+LOOP_CONFIG_NOT_CHECKED = (
+    ("N01", "every mid-run rewrite of the line is recorded, in its order", "the composer; the Resume contract's cross-check"),
+    ("N02", "the line against the forward ROLE: start records and the policy log", "the Resume contract; attest-check"),
+    ("N03", "what an older parser keeps or drops", "other readers"),
+    ("N04", "profile=default is stored with no profile_dir", "the writer; R09 under router=on"),
+    ("N05", "the advisor's mechanism, and the keys that are Mechanism-C-only", "Optional advisor; Preflight step 5"),
+    ("N06", "a claude-p architect's delegate model is a full model ID and the definition file agrees", "Preflight step 5"),
+    ("N07", "a stored router=on, isolation, merge or cloud=on against the host, git and the run's registry",
+     "the wizard's reuse path; Preflight step 15"),
+    ("N08", "persist=on is honoured at the close only while compatible", "the close contract; R06 on the reuse path"),
+    ("N09", "the written-only-when clauses", "the writer; a rule above where the text gives a reader an outcome"),
+    ("N10", "what a key's value then does", "the key's consumer"),
+)
+
+_LC_TOKEN_RE = re.compile(r'([A-Za-z_][\w-]*)=(?:"([^"]*)"|([^\s"]+))(?=\s|\Z)')
+_LC_CAPS_RE = re.compile(r"\Areview:([0-9]+),peer:([0-9]+)\Z")
+_LC_FENCE = "`" * 3   # never a literal fence in this line: the scanner's own spelling
+
+
+def loop_config_candidates(text):
+    """Every candidate `Loop config:` line of a plan's text, as (line number,
+    the text after the bullet) — found exactly as probe-models.py's
+    scan_plan_file finds them (D15: the two readers share discovery and differ
+    in selection): a line whose stripped text starts `- Loop config: `, under
+    the level-2 heading `Current State / Handoff Note`, outside fenced
+    blocks. The scanner then keeps the first candidate that parses;
+    `config check` needs exactly one."""
+    section, in_fence, out = None, False, []
+    for n, raw in enumerate(text.split("\n"), 1):
+        line = raw.rstrip()
+        if line.lstrip().startswith(_LC_FENCE):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if line.startswith("## ") and not line.startswith("###"):
+            section = line[3:].strip()
+            continue
+        if section == LOOP_CONFIG_SECTION and line.strip().startswith(LOOP_CONFIG_BULLET):
+            out.append((n, line.strip()[len(LOOP_CONFIG_BULLET):].strip()))
+    return out
+
+
+def _lc_groups(line):
+    """The line's `;`-separated groups; a `;` inside a quoted value is part of
+    that value (the quote grammar has no escape)."""
+    groups, cur, quoted = [], [], False
+    for ch in line:
+        if ch == '"':
+            quoted = not quoted
+        if ch == ";" and not quoted:
+            groups.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    groups.append("".join(cur))
+    return groups
+
+
+def _lc_tokens(group):
+    """One group as [(key, value)], or None when it is not key=value tokens
+    from end to end (a value is a quoted run, blanks allowed, or a run with
+    no blank and no quote). This is the ROLE: vocabulary's quote grammar, and
+    it is this helper's own: the scanner's parse (loop_config_parses) splits
+    the line on every `;` and a group on every blank, so a group holding a
+    quoted blank or `;` does not parse THERE — which changes nothing the two
+    readers share, since the scanner asks only whether at least one group of
+    a candidate parses and every written line has several plain ones."""
+    s, pos, toks = group.strip(), 0, []
+    while pos < len(s):
+        m = _LC_TOKEN_RE.match(s, pos)
+        if m is None:
+            return None
+        toks.append((m.group(1), m.group(2) if m.group(2) is not None else m.group(3)))
+        pos = m.end()
+        while pos < len(s) and s[pos].isspace():
+            pos += 1
+    return toks or None
+
+
+def _lc_show(value):
+    """A stored value as it may be printed in a finding: its first 40
+    characters, or a fixed word when it holds a character that could end or
+    split an output line."""
+    if reason_of(check_value_safety, "value", value) is not None:
+        return "an unprintable value"
+    return '"%s"' % (value if len(value) <= 40 else value[:40] + "...")
+
+
+def _lc_valid(shape, value):
+    """Does a stored value parse for its key's shape? A value holding a
+    control character or any whitespace but the ASCII space never does — it
+    could not be printed as one `key=value` line."""
+    if reason_of(check_value_safety, "value", value) is not None:
+        return False
+    if isinstance(shape, tuple):
+        return value in shape
+    if shape == "backend":
+        return value in ENUMS["BACKENDS"]
+    if shape == "text":
+        return value.strip() != ""
+    if shape == "caps":
+        m = _LC_CAPS_RE.match(value)
+        return m is not None and all((parse_count(g) or 0) >= 1 for g in m.groups())
+    n = parse_count(value)
+    if n is None or n < 1:
+        return False
+    return shape == "posint" or n <= 100   # `percent`
+
+
+def loop_config_parse(line):
+    """The line's stored tokens: ({key: [values in line order]}, the warn
+    findings of T1 / T2 / R12 as (key, what), the number of groups that
+    parsed). A role group is led by its role key; its other tokens are that
+    role's own keys, held dotted. Nothing is judged here but shape."""
+    stored, warns, parsed = {}, [], 0
+    for n, group in enumerate(_lc_groups(line), 1):
+        if not group.strip():
+            continue
+        toks = _lc_tokens(group)
+        if toks is None:
+            warns.append(("line", "group %d is not key=value tokens — ignored" % n))
+            continue
+        parsed += 1
+        lead = toks[0][0]
+        if lead in LOOP_CONFIG_ROLES:
+            stored.setdefault(lead, []).append(toks[0][1])
+            for k, v in toks[1:]:
+                name = "%s.%s" % (lead, k)
+                if name in LOOP_CONFIG_KEY_INDEX:
+                    stored.setdefault(name, []).append(v)
+                elif lead == "delegate" and k in ("profile", "profile_dir"):
+                    warns.append((name, "the delegate group carries no profile key — ignored (R12)"))
+                else:
+                    warns.append((name, "unknown key in the %s group — ignored" % lead))
+            continue
+        for k, v in toks:
+            if k in LOOP_CONFIG_ROLES:
+                warns.append((k, "a role key leads its own group — ignored here"))
+            elif k in LOOP_CONFIG_KEY_INDEX:
+                stored.setdefault(k, []).append(v)
+            else:
+                warns.append((k, "unknown key — ignored"))
+    return stored, warns, parsed
+
+
+def loop_config_check(line, context):
+    """THE settings check on one candidate line, for one context: None when
+    the line holds no key=value group (L3), else a dict — `values` [(key,
+    value)] in table order, `warns` [(key, what)], `conflicts` [(rule id,
+    what)], `unresolved` [(key, why)] in table order. It decides nothing
+    about exit codes and prints nothing (cmd_config does both)."""
+    stored, warns, parsed = loop_config_parse(line)
+    if parsed == 0:
+        return None
+    state, notes, unresolved, conflicts, malformed, twice = {}, {}, {}, [], set(), set()
+    for key, shape, absent, bad, word in LOOP_CONFIG_KEYS:
+        role = key.split(".", 1)[0] if "." in key else None
+        occ = stored.get(key)
+        raw = occ[0] if occ else None
+        if role is not None and role not in stored:
+            state[key] = ("none", None, None)       # a key of a group the line does not hold
+            continue
+        if occ is None:
+            cls, what = absent, "absent"
+        else:
+            if any(v != raw for v in occ[1:]):
+                state[key] = ("unresolved", None, raw)
+                unresolved[key] = "given %d times with different values (T4)" % len(occ)
+                twice.add(key)
+                continue
+            if len(occ) > 1:
+                warns.append((key, "given %d times with one value (T3)" % len(occ)))
+            if _lc_valid(shape, raw):
+                state[key] = ("value", raw, raw)
+                continue
+            cls, what = bad, "%s does not parse" % _lc_show(raw)
+            malformed.add(key)
+        if cls == "optional":
+            state[key] = ("none", None, raw)
+        elif cls == "drop":
+            state[key] = ("none", None, raw)
+            notes[key] = "%s — not read" % what
+        elif cls.startswith("default:"):
+            state[key] = ("value", cls[len("default:"):], raw)
+            notes[key] = "%s — reads %s (%s)" % (what, cls[len("default:"):], word)
+        else:
+            state[key] = ("unresolved", None, raw)
+            unresolved[key] = "%s — %s" % (what, "stale: " + word if cls == "stale" else
+                                           word if occ is None else "it has no value until it is asked again")
+
+    def val(key):
+        return state[key][1] if state[key][0] == "value" else None
+
+    def has(key):
+        return state[key][2] is not None
+
+    def outcome(rule):
+        return LOOP_CONFIG_RULE_INDEX[rule][2 + LOOP_CONFIG_CONTEXTS.index(context)]
+
+    def none(key, what=None):
+        state[key] = ("none", None, state[key][2])
+        unresolved.pop(key, None)
+        notes.pop(key, None)
+        if what is not None:
+            notes[key] = what
+
+    def unres(key, why):
+        state[key] = ("unresolved", None, state[key][2])
+        notes.pop(key, None)
+        unresolved[key] = why
+
+    executor = val("executor")
+    # R15 — an absent delegation is a setting of an architect=on run only
+    if outcome("R15") == "warn" and not has("delegation") and val("architect") != "on":
+        none("delegation")
+    # R02 — the policy key set on the reuse path
+    if outcome("R02") == "unresolved":
+        for key in ("gates", "cap-raise", "high-auto"):
+            if not has(key):
+                unres(key, "absent — asked on the reuse path, never silently resolved (R02)")
+    # R01 — the one conflict
+    if outcome("R01") == "conflict" and val("gates") == "executor" and state["high-auto"][0] == "value" and val("high-auto") != "on":
+        conflicts.append(("R01", "gates=executor needs high-auto=on — high-auto reads off (%s)"
+                          % ("absent" if not has("high-auto") else "stored %s" % _lc_show(state["high-auto"][2]))))
+    # R03 — peer-max beside another cap-raise
+    if outcome("R03") == "warn" and has("peer-max") and state["cap-raise"][0] == "value" and val("cap-raise") != "executor":
+        none("peer-max", "not read beside cap-raise=%s — ignored (R03)" % val("cap-raise"))
+    # R04 — the peer seat
+    if has("peer-seat") and "peer-seat" not in twice and (
+            state["peer-seat"][0] != "value" or (executor is not None and executor not in LOOP_CONFIG_PEER_SEAT_BACKENDS)):
+        why = ("%s is not `executor`" % _lc_show(state["peer-seat"][2]) if state["peer-seat"][0] != "value"
+               else "a %s executor is outside the in-executor peer-spawn route set" % executor)
+        if outcome("R04") == "unresolved":
+            unres("peer-seat", "stale: %s — re-confirmed on the reuse path (R04)" % why)
+        elif outcome("R04") == "warn":
+            none("peer-seat", "%s — normalizes to the composer seat (R04)" % why)
+    # R05 — merge=auto has no value for ANY reader without its pair (the text exempts no context); R06 — persist's
+    # compatibility is a reuse-path re-ask only (a mid-run resume reads it as-is, in the text's own words)
+    if outcome("R05") == "unresolved" and val("merge") == "auto" and not (val("isolation") == "worktree" and val("autocommit") == "on"):
+        unres("merge", "merge=auto is legal only with isolation=worktree and autocommit=on — it has no value until the line is corrected or the item is asked again (R05)")
+    if outcome("R06") == "unresolved" and val("persist") == "on" and not (val("isolation") in ("worktree", "branch") and val("autocommit") == "on"):
+        unres("persist", "persist=on needs isolation=worktree|branch and autocommit=on — asked again on the reuse path (R06)")
+    # R07 / R08 — the two keys read by executor backend
+    if outcome("R07") == "warn" and has("perms") and executor is not None and executor not in LOOP_CONFIG_CLI_BACKENDS:
+        none("perms", "stale beside a %s executor, which has no bypass rendering — normalized out (R07)" % executor)
+    if outcome("R08") == "warn" and has("profile-fallback") and executor is not None and executor != "claude-p":
+        none("profile-fallback", "read on a claude-p executor only — ignored beside %s (R08)" % executor)
+    # R09 / R10 — the router
+    if outcome("R09") == "unresolved" and val("router") == "on":
+        for role in ("executor", "peer"):
+            if val(role) == "claude-p" and state[role + ".profile_dir"][0] != "value":
+                unres(role + ".profile_dir", "router=on needs profile_dir on every claude-p role group (R09)")
+    if outcome("R10") == "unresolved" and not has("router"):
+        unres("router", "absent — asked on the reuse path, where the Router item is offered (R10)")
+    # R11 / R13 / R14 — the architect's delegate
+    if val("architect") == "on":
+        if "delegate" not in stored:
+            if outcome("R11") == "unresolved":
+                unres("delegate", "architect=on needs a delegate group (R11)")
+        elif executor == "claude-p":
+            if outcome("R13") == "unresolved" and not has("delegate.effort"):
+                unres("delegate.effort", "absent — a claude-p architect's delegate carries effort explicitly; asked, it has no safe default (R13)")
+            if outcome("R14") == "unresolved":
+                for key in ("delegate.subagent_type", "delegate.agent_loc"):
+                    if not has(key):
+                        unres(key, "absent — a claude-p architect's delegate carries it (R14)")
+    # R16 / R17 / R18 — monitor delivery: by backend, then by cloud, then the reuse path
+    if executor is not None and executor not in LOOP_CONFIG_CLI_BACKENDS:
+        none("monitor-delivery", "not read beside a %s executor — the item applies to claude-p and codex only (R16)" % executor
+             if has("monitor-delivery") and outcome("R16") == "warn" else None)
+    elif val("cloud") == "on":
+        none("monitor-delivery", "not read beside cloud=on, where delivery resolves foreground (R17)"
+             if has("monitor-delivery") and outcome("R17") == "warn" else None)
+    elif outcome("R18") == "unresolved" and (not has("monitor-delivery") or "monitor-delivery" in malformed):
+        unres("monitor-delivery", "%s — asked on the reuse path (R18)" % ("absent" if not has("monitor-delivery") else "does not parse"))
+
+    order = [row[0] for row in LOOP_CONFIG_KEYS]
+    return {"values": [(k, state[k][1]) for k in order if state[k][0] == "value"],
+            "warns": warns + [(k, notes[k]) for k in order if k in notes],
+            "conflicts": conflicts,
+            "unresolved": [(k, unresolved[k]) for k in order if k in unresolved]}
+
+
+def loop_config_keys_text():
+    """What `config keys` prints: the key table, the rule census and the
+    clauses read and not checked — the three tables, one line per row."""
+    lines = ["config keys: the settings line's definition (v50.0, D15) — %d keys, %d rules, %d clauses read and not checked"
+             % (len(LOOP_CONFIG_KEYS), len(LOOP_CONFIG_RULES), len(LOOP_CONFIG_NOT_CHECKED)),
+             "source: the `Loop config:` bullet of the execute-loop skill (references/s24-visibility-resume-config.md)"]
+    for key, shape, absent, bad, word in LOOP_CONFIG_KEYS:
+        lines.append("key: %s values=%s absent=%s malformed=%s — %s"
+                     % (key, "|".join(shape) if isinstance(shape, tuple) else "<%s>" % shape, absent, bad, word))
+    for rid, keys, spawn, wizard, what in LOOP_CONFIG_RULES:
+        lines.append("rule: %s keys=%s spawn=%s wizard=%s — %s" % (rid, ",".join(keys) or "-", spawn, wizard, what))
+    for nid, clause, owner in LOOP_CONFIG_NOT_CHECKED:
+        lines.append("not-checked: %s %s — owner: %s" % (nid, clause, owner))
+    return "".join(l + "\n" for l in lines)
+
+
+def _lc_read_plan(path):
+    """The plan file's text as the scanner reads it: UTF-8 with undecodable
+    bytes replaced, every line end read as one newline. Anything that is not
+    a readable regular file within the cap is an environment failure."""
+    try:
+        st = os.stat(path)
+        if not stat.S_ISREG(st.st_mode):
+            envfail("config: cannot read the plan file %s: not a regular file" % path)
+        if st.st_size > LOOP_CONFIG_PLAN_CAP:
+            envfail("config: cannot read the plan file %s: larger than %d bytes" % (path, LOOP_CONFIG_PLAN_CAP))
+        with open(path, "rb") as f:
+            data = f.read(LOOP_CONFIG_PLAN_CAP + 1)
+    except OSError as e:
+        envfail("config: cannot read the plan file %s: %s" % (path, e.strerror or e.__class__.__name__))
+    if len(data) > LOOP_CONFIG_PLAN_CAP:
+        envfail("config: cannot read the plan file %s: larger than %d bytes" % (path, LOOP_CONFIG_PLAN_CAP))
+    return data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def cmd_config(verb, flags):
+    """`config check` / `config keys` (D15) — read-only, identity-less. Exit
+    0, or 4 on a conflict or (under spawn) an unresolved setting; the
+    helper's own refuse (2) and envfail (3) carry everything else."""
+    if verb not in ("check", "keys"):
+        refuse("config: refused: %s — the verbs are check | keys" % ("no verb" if verb is None else "unknown verb %r" % verb[:40]),
+               LOOP_CONFIG_USAGE)
+    if verb == "keys":
+        if flags:
+            refuse("config: refused: `config keys` takes no flag (got %s)" % " ".join(sorted(flags)), LOOP_CONFIG_USAGE)
+        sys.stdout.write(loop_config_keys_text())
+        return
+    if "--plan" not in flags:
+        refuse("config: refused: `config check` REQUIRES --plan", LOOP_CONFIG_USAGE)
+    plan = flags["--plan"]
+    if not os.path.isabs(plan):
+        refuse("config: refused: --plan must be an absolute path", LOOP_CONFIG_USAGE)
+    context = flags.get("--context", "spawn")
+    if context not in LOOP_CONFIG_CONTEXTS:
+        refuse("config: refused: --context must be one of %s" % " | ".join(LOOP_CONFIG_CONTEXTS), LOOP_CONFIG_USAGE)
+    found = loop_config_candidates(_lc_read_plan(plan))
+    where = "under `## %s`, outside fenced blocks" % LOOP_CONFIG_SECTION
+    if not found:
+        refuse("config: refused: no `Loop config:` line %s (L1)" % where)
+    if len(found) > 1:
+        refuse("config: refused: %d `Loop config:` lines %s (plan lines %s) — the line is overwritten, never doubled (L2)"
+               % (len(found), where, ", ".join("%d" % n for n, _ in found[:8])))
+    result = loop_config_check(found[0][1], context)
+    if result is None:
+        refuse("config: refused: the `Loop config:` line (plan line %d) holds no key=value group (L3)" % found[0][0])
+    out = [fmt_kv(k, v) for k, v in result["values"]]
+    out += ["warn: %s: %s" % kw for kw in result["warns"]]
+    out += ["config: conflict: %s: %s" % c for c in result["conflicts"]]
+    out += ["config: unresolved: %s: %s" % u for u in result["unresolved"]]
+    sys.stdout.write("".join(l + "\n" for l in out))
+    sys.stdout.flush()
+    if result["conflicts"] or (context == "spawn" and result["unresolved"]):
+        sys.exit(4)
 
 
 # PR-MED-001 (round 8): TOTAL per-subcommand argv grammar — every accepted
@@ -13032,6 +19630,40 @@ SUB_GRAMMAR = {
     "records-delta": {"flags": {"--run", "--role", "--worktree", "--base-ref", "--tip", "--range",
                                 "--alphabet", "--also", "--departure"},
                       "roots": False, "kvs": False, "dry_run": False},
+    # v50.0 (plan-loop-skill-size-group-3 T7.2 / D15): the settings check —
+    # read-only and IDENTITY-LESS: the one entry with `identity` False, so
+    # main() asks it for no --run / --role and this grammar refuses both. Its
+    # verb (check | keys) rides like `away`'s. Placed before quoted-block,
+    # which stays the table's last entry.
+    "config":       {"flags": {"--plan", "--context"},
+                     "roots": False, "kvs": False, "dry_run": False, "identity": False},
+    # v52.0 (plan-loop-decide-in-place T1.2 / Decision 5): the read-only
+    # decisions list — no --log (it writes no record), no key=value;
+    # --log-root is the run's own log folder (required, inside
+    # cmd_decisions), --out the file the list is also written to. Placed
+    # before quoted-block, which stays the table's last entry.
+    "decisions":    {"flags": {"--run", "--role", "--log-root", "--out"},
+                     "roots": False, "kvs": False, "dry_run": False},
+    # v53.0 (plan-loop-park-and-coordinate T1.2 / Decisions 1, 2, 10): the
+    # production lanes of a base, read across its runs — read-only but for
+    # its two verbs (`lanes claim`, `lanes start`), which write the caller's
+    # own records under the base's lock; --base is the base checkout, --iso
+    # the caller's own run, --log / --epoch the verbs' (cmd_lanes refuses
+    # them on the read). Placed before quoted-block, which stays the last.
+    "lanes":        {"flags": {"--run", "--role", "--base", "--iso", "--log", "--epoch"},
+                     "roots": False, "kvs": True, "dry_run": False},
+    # v53.0 (T1.4 / Decision 7): the read-only production-hold reading — no
+    # --log (it writes nothing), no key=value; --log-root is the run's own
+    # log folder (required, inside cmd_prod_hold).
+    "prod-hold":    {"flags": {"--run", "--role", "--log-root"},
+                     "roots": False, "kvs": False, "dry_run": False},
+    # v54.0 (T6.4 / Decision 13): the read-only build-list reading — no --log
+    # (it writes nothing); --base is the base checkout, --tip the commit of
+    # the fetched base the list and the workflow files are read at (required,
+    # inside cmd_inputs); its one key, workflow=<file>, may repeat. Placed
+    # before quoted-block, which stays the table's last entry.
+    "inputs":       {"flags": {"--run", "--role", "--base", "--tip"},
+                     "roots": False, "kvs": True, "dry_run": False},
     # v40.0 Phase 0 (D8): the read-only block comparison — no --log (it
     # writes nothing), no identity flags; --base is the git checkout the
     # two sides are read from. v42.0 (D1): --log-root (with the TWO
@@ -13064,6 +19696,9 @@ def _grammar_words(g):
         words.append("--dry-run")
     if g["kvs"]:
         words.append("key=value")
+    if not g.get("identity", True):
+        # v50.0 (D15): an identity-less entry says so where it is listed
+        words.append("(takes no --run / --role)")
     return words
 
 
@@ -13104,19 +19739,43 @@ def help_text(sub=None):
     verbs = ["verbs — required flags and keys first, optional ones in brackets:"] + ["  " + away_verb_usage(v) for v in AWAY_VERBS]
     if sub == "away":
         lines = ["usage: %s --run <runkey> --role composer away <verb> [flags] [key=value ...]" % _HELP_CMD] + verbs
+    elif sub == "config":
+        # v50.0 (D15): the one identity-less subcommand — its two verbs' lines
+        lines = ["usage: %s config check --plan </abs/plan> [--context spawn|wizard]" % _HELP_CMD,
+                 "       %s config keys" % _HELP_CMD,
+                 "config takes no --run / --role; it reads one plan file and writes nothing.",
+                 "check: the plan's one `Loop config:` line, read against the key table and the rule census —",
+                 "  stdout: key=value lines, then warn: lines, then config: conflict: and config: unresolved: lines",
+                 "  exit 0; 4 on a conflict, or under --context spawn (the default) an unresolved setting;",
+                 "  2 on no line, two lines, a line with no key=value group, or a usage error; 3 on an unreadable plan file",
+                 "keys: prints the key table, the rule census and the clauses read and not checked"]
     elif sub in SUB_GRAMMAR:
         lines = ["usage: %s --run <runkey> --role <role> %s%s [flags]" % (_HELP_CMD, sub, " <TYPE>" if sub == "emit" else ""),
                  "accepts beyond --run / --role: %s" % " ".join(_grammar_words(SUB_GRAMMAR[sub]))]
         if sub == "emit":
             lines += ["TYPEs:"] + ["  " + t for t in emit_type_names()]
+        if sub == "lanes":
+            # v53.0: the read and its two verbs, one line each
+            lines += ["the read (writes nothing): %s" % LANES_USAGE_READ,
+                      "the two verbs (each writes this run's own record under the base's one lock):",
+                      "  " + LANES_USAGE_VERB % ("claim", " [detail=\"<why>\"]"),
+                      "  " + LANES_USAGE_VERB % ("start", " [rec=… alt=… detail=… — the start record's own keys]")]
+        if sub == "inputs":
+            # v54.0: the one line, and what it never reads
+            lines += ["the read (writes nothing): %s" % INPUTS_USAGE,
+                      "%s and the workflow files are read from git objects at --tip — never from a worktree's files." % BUILD_LIST_PATH,
+                      # Round 78, design (A): the four shapes, named here and in the warning of a list that is not read
+                      "the list is plain text, read only where EVERY line is one of four shapes: %s. Any other line voids the "
+                      "whole list (list=malformed, every path), and the warning names it by its line number." % BUILD_LIST_SHAPES]
     else:
         lines = (["usage: %s --run <runkey> --role <role> <subcommand> [flags] [key=value ...]" % _HELP_CMD,
                   "       %s [<subcommand>] --help" % _HELP_CMD,
-                  "--run (stage-<N>) and --role (%s) are REQUIRED on every subcommand." % " | ".join(sorted(ENUMS["ROLE_ENUM"])),
+                  "--run (stage-<N>) and --role (%s) are REQUIRED on every subcommand but config." % " | ".join(sorted(ENUMS["ROLE_ENUM"])),
                   "subcommands — what each accepts beyond that pair:"]
                  + ["  %s: %s" % (s, " ".join(_grammar_words(g))) for s, g in SUB_GRAMMAR.items()]
                  + ["away " + verbs[0]] + verbs[1:]
-                 + ["`<subcommand> --help` prints one subcommand; `emit --help` lists the TYPEs."])
+                 + ["config verbs: check | keys",
+                    "`<subcommand> --help` prints one subcommand; `emit --help` lists the TYPEs."])
     lines.append("--help / -h reads no log and writes nothing.")
     return "".join(l + "\n" for l in lines)
 
@@ -13147,19 +19806,24 @@ def main(argv):
                "python3 scripts/loop-run-bounded.py [--run <runkey> --role <role>] --timeout <s> [--kill-after <s>] [--cwd </abs/dir>] -- <cmd> [args...]")
     sub, etype, flags, roots, kvs, dry_run = parse_argv(argv)
     if sub is None:
-        refuse("no subcommand", "emit | escape-check | flush | idle-check | run-close | fold-delegation | attest-check | away | records-delta | quoted-block")
-    if sub not in ("emit", "escape-check", "flush", "idle-check", "run-close", "fold-delegation", "attest-check", "away", "records-delta", "quoted-block"):
-        refuse("unknown subcommand %r" % sub, "emit | escape-check | flush | idle-check | run-close | fold-delegation | attest-check | away | records-delta | quoted-block (exactly ten)")
+        refuse("no subcommand", "emit | escape-check | flush | idle-check | run-close | fold-delegation | attest-check | away | records-delta | config | decisions | lanes | prod-hold | inputs | quoted-block")
+    if sub not in ("emit", "escape-check", "flush", "idle-check", "run-close", "fold-delegation", "attest-check", "away", "records-delta", "config", "decisions", "lanes", "prod-hold", "inputs", "quoted-block"):
+        refuse("unknown subcommand %r" % sub, "emit | escape-check | flush | idle-check | run-close | fold-delegation | attest-check | away | records-delta | config | decisions | lanes | prod-hold | inputs | quoted-block (exactly fifteen)")
+    # v50.0 (D15): `config` is the one IDENTITY-LESS subcommand — it reads a
+    # plan file and names no run, so the pair below is not asked of it (and
+    # its grammar entry refuses both flags). Every other subcommand is
+    # unchanged: the pair is required, in the refusals as they were.
+    identity = SUB_GRAMMAR[sub].get("identity", True)
     # v46.4 (D3): both flags of the pair named in ONE refusal (one missing:
     # the text is the earlier one)
-    missing = [req for req in ("--run", "--role") if req not in flags]
+    missing = [req for req in ("--run", "--role") if req not in flags] if identity else []
     if missing:
         refuse("%s %s REQUIRED on every subcommand" % (" and ".join(missing), "is" if len(missing) == 1 else "are"),
                "--run <runkey> --role <role>")
-    if not RUNKEY_RE.match(flags["--run"]):
+    if identity and not RUNKEY_RE.match(flags["--run"]):
         refuse("--run %r is not a phase-scoped runkey — an iso-id never rides run= (the F-12 domain split)" % flags["--run"],
                "stage-<N>")
-    if flags["--role"] not in ENUMS["ROLE_ENUM"]:
+    if identity and flags["--role"] not in ENUMS["ROLE_ENUM"]:
         refuse("--role must be one of %s" % ", ".join(sorted(ENUMS["ROLE_ENUM"])))
     if "--epoch" in flags:
         # HIGH-001 (round 5): ONE central owner — no argv-sourced value reaches
@@ -13205,6 +19869,12 @@ def main(argv):
             refuse("--read-log must be an absolute path")
         if "--log" in flags:
             refuse("--read-log and --log together are ambiguous — --log already IS the prior-record source (and the sink); pass exactly one")
+    if sub == "config":
+        # v50.0 (D15): read-only and identity-less — no sink is opened and no
+        # seat is asked (its seat class is `read`); the grammar above has
+        # already refused every flag but --plan / --context.
+        cmd_config(etype, flags)
+        return 0
     sink = open_sink(flags)
     # v48.0 (D12): THE seat admission — one call site for every composer-owned
     # write (seat_class reads the ownership tables; seat_where finds the run).
@@ -13247,6 +19917,14 @@ def _dispatch(sub, etype, flags, roots, kvs, dry_run, sink):
         cmd_quoted_block(flags, kvs)
     elif sub == "records-delta":
         cmd_records_delta(flags)
+    elif sub == "decisions":
+        cmd_decisions(flags)
+    elif sub == "lanes":
+        cmd_lanes(flags, etype, kvs, sink)
+    elif sub == "prod-hold":
+        cmd_prod_hold(flags)
+    elif sub == "inputs":
+        cmd_inputs(flags, kvs)
     else:
         cmd_idle_check(flags, sink)
 

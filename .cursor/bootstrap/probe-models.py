@@ -82,7 +82,8 @@ field names, nesting, and status vocabulary are normative; values illustrate):
                                   "limit_status": null, "limit_utilization": null,
                                   "limit_resets_at": null, "limit_resets": null,
                                   "week_model_pct": null, "week_model_name": null,
-                                  "week_model_resets": null},
+                                  "week_model_resets": null,
+                                  "session_line": null},
                         "config_dir": "/home/user/.claude",
                         "config_source": "builtin",
                         "aliases_profile": null,
@@ -107,7 +108,8 @@ field names, nesting, and status vocabulary are normative; values illustrate):
                  "limit_status": null, "limit_utilization": null,
                  "limit_resets_at": null, "limit_resets": null,
                  "week_model_pct": 88, "week_model_name": "Fable",
-                 "week_model_resets": "Jul 27, 1pm (Area/City)"},
+                 "week_model_resets": "Jul 27, 1pm (Area/City)",
+                 "session_line": "read"},
        "recent_repos": {"status": "ok", "error": null, "entries": [
            {"name": "-home-user-projects-other-repo",
             "age_min": 3.0, "in_use": true}]}}
@@ -245,7 +247,16 @@ extensions (probe_schema stays 1; every Stage B field is additive-optional
        print line; resets as the local ISO minute string; the first
        named weekly_scoped fills week_model_*, never week_*); text
        lines always outrank it, and on the failed-read shape it is
-       null as well.
+       null as well. ONE field can come from the twin beside anchored
+       text: where the text carries NO session line at all, a usable
+       session entry of the twin fills session_pct / session_resets
+       (the same answer's reading; the headline stays the text's
+       lines). Beside an anchored text line, a session line that is
+       printed and does not parse is never filled from the twin
+       (session_line, below). With NO anchored text line at all the
+       first rule of this paragraph stands as it was: every field is
+       the twin's, its session entry included, whatever the text's
+       own session line was.
        -> usage_quality "exact"/"threshold", usage_source
        "print"/"rate-limit-event".
     2. tmux interactive-panel probe, ONLY when call 1 produced no exact
@@ -333,6 +344,32 @@ extensions (probe_schema stays 1; every Stage B field is additive-optional
   degraded/headline path, unchanged. Structured-parse failure never
   changes status or headline: the structured fields simply stay null
   alongside them.
+  session_line (additive, every usage entry, the LAST key; probe_schema
+  stays 1) says what became of the session reading, so that "no session
+  percentage" is not one case but three: "read" -- a session reading was
+  in the answer and session_pct holds it; "unread" -- a session reading
+  was in the answer and no percentage was taken from it: a line that
+  begins "Current session" and does not parse, or a usage_report entry
+  of kind "session" whose percent is unusable (one bound: a line that
+  does not parse is made good by the twin's usable entry ONLY where no
+  text line was anchored at all -- the report-only reading of layer 1,
+  which takes every field from the twin and so reads "read"; beside an
+  anchored text line it is never filled and reads "unread"); "absent" -- a
+  FINISHED print answer (layer 1: the result text and its usage_report
+  twin, both looked at) carried no session reading at all, which is what
+  a CLI that prints only its weekly lines gives (observed 2026-11-24 on
+  2.1.330); null -- not known: threshold, degraded, timeout, failed and
+  skipped entries, a document written before the field existed, and the
+  panel source without a parsed session (a pane is a screen capture, not
+  a finished answer: a missing block there may not have been drawn yet).
+  The one consumer is the ranker's completeness rule (pool_ranking,
+  below; rank_pool_candidates' docstring states it), and it reads this
+  key ONLY on an exact row that has a week percentage and NO session
+  percentage: such a row is complete usage evidence where session_line
+  is "absent", and is not where it is "unread", null or missing. A row
+  with both percentages is complete whatever this key holds. A session
+  line worded so that it does not begin "Current session" cannot be told
+  from an absent one.
 
 - claude.pool_ranking (additive; emitted only when --usage ran) -- the
   TWO-DIMENSIONAL availability-first ranking (PR-MED-010) computed by
@@ -341,7 +378,9 @@ extensions (probe_schema stays 1; every Stage B field is additive-optional
   NEVER recommended regardless of evidence quality; allowed beats
   warning); dimension 2, within a band the existing idle-first /
   most-headroom tie rules apply (the recent-repos completeness rule
-  gates idle ranking), with evidence fidelity (exact > threshold) +
+  gates idle ranking, and so does the usage one: an exact row needs its
+  week percentage and either its session percentage or session_line
+  "absent"), with evidence fidelity (exact > threshold) +
   freshness only as the FINAL tie-breaker. Incomparable or degraded
   observations produce an explicit no-recommendation ("recommended":
   null + a reason), never a silent guess. The wizard's menu prose
@@ -564,7 +603,14 @@ extensions (probe_schema stays 1; every Stage B field is additive-optional
   when the source surface does not expose one -- the table renders "not
   exposed".
 
-- plans.q1_offer -- the wizard Q1 reuse rule applied mechanically:
+- plans.q1_offer -- the newest stored settings line, found mechanically.
+  The field keeps the name and the labels it had when the wizard's Q1
+  offered "same as last run" from it. From v51.0 no wizard question
+  offers from it and no start reuses the line whole: beside this
+  script's own report line, its one reader is the start script
+  (scripts/loop-start.py, `stored_answers`), which pre-fills the first
+  screen's models and efforts from the line this field names, and only
+  where the checkout has no stored last start. The rule is unchanged:
     offer "active":   exactly one Active plan in <plans-dir> has a parseable
                       'Loop config:' bullet in its Current State / Handoff
                       Note section -> offer "same as last run" naming it.
@@ -773,6 +819,9 @@ NEUTRAL_PROBE_CWD = _resolve_neutral_probe_cwd()
 IN_USE_THRESHOLD_MIN = 10.0  # projects-entry age below this reads "in use" (heuristic)
 QUARANTINE_MARKER = ".quarantined-"  # delete-path rename marker; predicate-excluded
 SESSION_LINE_PREFIX = "Current session:"
+# the session line's opening words with no colon: a line that begins with
+# them is a session line whether or not it parses (session_line "unread")
+SESSION_HEADING = "Current session"
 WEEK_ALL_LINE_PREFIX = "Current week (all models):"
 # v33.5 model-specific weekly line/heading (the FIRST one observed wins;
 # its values ride the additive week_model_* fields and are NEVER
@@ -1315,14 +1364,16 @@ def enumerate_projects(config_root: str, excluded_names: set,
 def usage_skipped() -> dict:
     """The claude usage placeholder (structured fields present, null; the
     v32 additive evidence fields present at their fail-closed values, plus
-    the v33.5 additive week_model_* fields)."""
+    the v33.5 additive week_model_* fields and, last, the additive
+    session_line -- null: not known)."""
     return {"status": "skipped", "headline": None, "session_pct": None,
             "session_resets": None, "week_pct": None, "week_resets": None,
             "usage_quality": "none", "usage_source": "none",
             "availability_band": "unknown", "limit_status": None,
             "limit_utilization": None, "limit_resets_at": None,
             "limit_resets": None, "week_model_pct": None,
-            "week_model_name": None, "week_model_resets": None}
+            "week_model_name": None, "week_model_resets": None,
+            "session_line": None}
 
 
 def codex_usage_skipped() -> dict:
@@ -1737,6 +1788,11 @@ def probe_usage_panel(pinned: str, is_wsl: bool, config_dir: str | None,
                         "week_model_resets"):
                 if parsed.get(key) is not None:
                     result[key] = parsed[key]
+            if result["session_pct"] is not None:
+                # a pane is a screen capture, not a finished answer: a
+                # parsed session is "read", and a missing one stays null
+                # (not known) -- never "absent"
+                result["session_line"] = "read"
             result["headline"] = anchored_headline(result)
             result["availability_band"] = usage_band(result)
             return result
@@ -1833,6 +1889,32 @@ def usage_from_report(limits) -> tuple:
     return anchored, model
 
 
+def session_line_state(anchored: dict, lines: list, limits) -> str:
+    """What became of the session reading in ONE FINISHED print answer ->
+    "read" | "unread" | "absent" (the usage entry's session_line; the
+    module docstring's claude-usage block says what each means).
+
+    anchored: the fields the parse took (the twin's usable session entry
+    among them where the text printed no session line -- the caller's
+    fill); lines: the result text's lines, stripped; limits: the
+    usage_report twin's limits list, or None. "read" when the parse holds
+    a session percentage. "unread" when it holds none and the answer
+    still carried a session reading -- a text line that begins
+    SESSION_HEADING, or a twin entry of kind "session", whatever its
+    percent. "absent" only when neither the text nor the twin has one.
+    Both are always looked at: a session reading in either that the parse
+    did not take is a half-read, never an absence."""
+    if isinstance(anchored.get("session_pct"), int):
+        return "read"
+    if any(isinstance(ln, str) and ln.startswith(SESSION_HEADING)
+           for ln in lines or []):
+        return "unread"
+    if any(isinstance(item, dict) and item.get("kind") == "session"
+           for item in limits or []):
+        return "unread"
+    return "absent"
+
+
 def parse_rate_limit_stream(out: str):
     """Scan a stream-json transcript for rate-limit + result evidence.
 
@@ -1905,10 +1987,18 @@ def rank_pool_candidates(rows: list) -> dict:
     Dimension 2 -- within a band, only RECOMMENDABLE rows are eligible
     (v32 PR-MED-024): a row is recommendable iff its recent-repos
     snapshot is complete (status == "ok" -- the canonical completeness
-    rule) AND its usage evidence is complete for its class (an exact row
-    needs BOTH session_pct and week_pct -- a PARTIAL exact snapshot is
-    never a pick, just as an incomplete recent-repos snapshot is not; a
-    threshold row is complete by construction). Among recommendable rows
+    rule) AND its usage evidence is complete for its class. An exact row
+    is complete when week_pct is an int AND EITHER session_pct is an int
+    OR its session_line is "absent" -- the finished print answer carried
+    no session reading at all, as a CLI that prints only its weekly lines
+    gives, so the week reading is the whole of what there was to read.
+    Every other exact row is a PARTIAL snapshot and never a pick, just as
+    an incomplete recent-repos snapshot is not: a missing week percentage;
+    a session reading that was in the answer and not taken (session_line
+    "unread"); and a missing session percentage whose absence is not
+    known (session_line null or missing -- the panel source, and any
+    document written before the field existed). A threshold row is
+    complete by construction. Among recommendable rows
     the tie rules apply in order: idle-first (no in-use foreign entry),
     then most-headroom (lower is better -- exact rows by their worst
     percentage, threshold rows by limit_utilization where present, on
@@ -1938,10 +2028,15 @@ def rank_pool_candidates(rows: list) -> dict:
             return False  # incomplete recent-repos snapshot
         quality = usage.get("usage_quality")
         if quality == "exact":
-            # a PARTIAL exact snapshot (either half missing) is incomplete
-            # usage evidence -- never a pick (PR-MED-024)
+            # a PARTIAL exact snapshot is incomplete usage evidence --
+            # never a pick (PR-MED-024). The week half is always needed;
+            # the session half may be missing ONLY where the finished
+            # answer is known to have carried none (session_line "absent")
+            # -- a half-read ("unread") and a not-known (null) stay partial
+            if not isinstance(usage.get("week_pct"), int):
+                return False
             return (isinstance(usage.get("session_pct"), int)
-                    and isinstance(usage.get("week_pct"), int))
+                    or usage.get("session_line") == "absent")
         if quality == "threshold":
             return usage.get("limit_status") in RATE_LIMIT_STATUSES
         return False  # unknown/degraded usage evidence is not recommendable
@@ -2331,7 +2426,10 @@ def probe_usage(pinned: str, is_wsl: bool, timeout: float,
 def _usage_from_stream(status: str, out: str, err: str) -> dict:
     """Classify ONE finished stream-json /usage call (after the retry-once
     rule) into a complete usage dict: exact print evidence, threshold
-    evidence, or the timeout / failed / degraded outcome."""
+    evidence, or the timeout / failed / degraded outcome. An exact result
+    also says what became of the session reading (session_line: read |
+    unread | absent -- session_line_state); every other outcome leaves it
+    null."""
     result = usage_skipped()
     if status == "timeout":
         result.update(status="timeout", headline=None)
@@ -2373,19 +2471,33 @@ def _usage_from_stream(status: str, out: str, err: str) -> dict:
                      and ln.startswith(("Current session", "Current week ("))]
         result.update(status="ok", headline=" | ".join(pct_lines[:4]),
                       usage_quality="exact", usage_source="print")
+        limits = parse_usage_report(out)
+        if ("session_pct" not in anchored
+                and not any(ln.startswith(SESSION_HEADING) for ln in lines)):
+            # the text printed NO session line. The twin is the same
+            # answer: a usable session entry in it IS the session reading
+            # (nothing the text printed is overridden -- a session line
+            # that is printed and does not parse is never filled this way)
+            twin, _twin_model = usage_from_report(limits)
+            if "session_pct" in twin:
+                anchored["session_pct"] = twin["session_pct"]
+                anchored["session_resets"] = twin["session_resets"]
         result.update(anchored)
         result.update(model)
+        result["session_line"] = session_line_state(anchored, lines, limits)
         result["availability_band"] = usage_band(result)
         return result
     # v33.7: no anchored text line -- the structured usage_report twin is
     # the same reading, so it is exact print evidence too (it shields the
     # parse from a reworded print line; on the failed-read shape it is
     # null as well and the chain continues unchanged)
-    anchored, model = usage_from_report(parse_usage_report(out))
+    limits = parse_usage_report(out)
+    anchored, model = usage_from_report(limits)
     if anchored:
         result.update(status="ok", usage_quality="exact", usage_source="print")
         result.update(anchored)
         result.update(model)
+        result["session_line"] = session_line_state(anchored, lines, limits)
         result["headline"] = anchored_headline(result)
         result["availability_band"] = usage_band(result)
         return result

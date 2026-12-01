@@ -55,10 +55,10 @@ When (and only when) `PEER_LOOP_NONINTERACTIVE` leads the control header, apply 
 1. **Suppress the Step 0 sub-step 6 proceed prompt** (`Proceed with auto-detected inputs? (y / show menu)`) — do not wait for input; proceed directly with the composer-supplied scope.
 2. **Suppress the Step 0 sub-step 5 model-diversity warning and its family-confirmation ask** — the composer already enforces cross-family (the peer family differs from the live executor's), so both are redundant headless.
 3. **Force path (b)** (always write findings to the `Review Findings Log`) — skip the `## Handoff — choose your path` (a)/(b) choice; there is no live chat to paste into. Append a new Round block per path (b).
-4. **Force a fresh review of the composer-supplied scope, in the token-selected mode.** Without `PEER_LOOP_PLAN_REVIEW` (the default): force a fresh CODE review — review the specific changed files + plan path passed in the invocation, reading those files directly. Do not enter plan-review mode even when the Findings Log is empty, and do not target a stale prior round — always review the current (post-fix) code. This avoids the two traps the interactive auto-detect would otherwise hit: (i) an empty Findings Log routing into plan-review mode; (ii) a later loop iteration targeting the stale prior round instead of the post-fix code (`Step 0 sub-step 2`). With `PEER_LOOP_PLAN_REVIEW`: force a fresh PLAN review of the composer-supplied plan path instead — critique the plan itself across the `## Mode — plan review vs code review` lenses; scope is plan-only and the escape baseline is plan-file-only (the peer touches nothing but the plan file); the headless variant WRITES its plan findings as a normal Findings Log round per path (b) — the interactive-mode "Do NOT write plan findings" rule is explicitly scoped to interactive runs and does not apply under this token.
+4. **Force a fresh review of the composer-supplied scope, in the token-selected mode.** Without `PEER_LOOP_PLAN_REVIEW` (the default): force a fresh CODE review — review the specific changed files + plan path passed in the invocation, reading those files directly. Do not enter plan-review mode even when the Findings Log is empty, and do not target a stale prior round — always review the current (post-fix) code. This avoids the two traps the interactive auto-detect would otherwise hit: (i) an empty Findings Log routing into plan-review mode; (ii) a later loop iteration targeting the stale prior round instead of the post-fix code (`Step 0 sub-step 2`). Sort each finding by the code-round test and write it in its shape (`## Output format (code-review mode)` → Headless code rounds). With `PEER_LOOP_PLAN_REVIEW`: force a fresh PLAN review of the composer-supplied plan path instead — critique the plan itself across the `## Mode — plan review vs code review` lenses; scope is plan-only and the escape baseline is plan-file-only (the peer touches nothing but the plan file); the headless variant WRITES its plan findings as a normal Findings Log round per path (b) — the interactive-mode "Do NOT write plan findings" rule is explicitly scoped to interactive runs and does not apply under this token.
 5. **Set the correct mode-distinct `Source:` attribution** for the tool this peer actually ran in, per path (b) — never hardcode Cursor. Code mode: `Cursor peer-review` / `Claude Code peer-review` / `Codex peer-review`. Plan-review mode (`PEER_LOOP_PLAN_REVIEW`): `Cursor plan peer-review` / `Claude Code plan peer-review` / `Codex plan peer-review` — the mode-distinct value marks the round plan-scoped for every downstream consumer (`/fix` excludes it; the owning planning session applies it).
 
-Severity labels are non-deterministic across headless peer runs, so the composer converges on finding **presence/verification**, not exact severity counts (plan-review rounds refine WHICH verified presence blocks termination — the materiality-based rule in `/peer-loop`'s step 4 — severity counts never decide in either mode).
+Severity labels are non-deterministic across headless peer runs, so the composer converges on finding **presence/verification**, not exact severity counts (plan-review rounds refine WHICH verified presence blocks termination — the materiality-based rule in `/peer-loop`'s step 4 — and so do code rounds on a pass that acts on the code-round test: that step's code convergence; severity counts never decide in either mode).
 
 ## Model-diversity expectation (v22)
 
@@ -79,7 +79,8 @@ If the user does not state which model produced the original /review, ask. Misma
 - **Code review** (default when a `/review`-sourced Findings Log round
   exists) — validate the prior `/review` findings and independently
   re-review the changed code. Steps 1–4, Finding Verification (Step 5),
-  the Output format, and the `/fix` handoff below all apply as written.
+  the Output format, and the `/fix` handoff below all apply as written;
+  a headless round also sorts its findings by the code-round test.
 - **Plan review** (default when the plan has no Findings Log round — a
   pre-execution or not-yet-reviewed plan) — independently critique the
   *plan itself* before it is executed, then hand findings back to the
@@ -94,8 +95,56 @@ files directly) from the Step 0 menu.
 
 Read the plan file in full plus `AGENTS.md` and the actual code the
 plan names in `Files / Symbols Involved` (judge feasibility against the
-real codebase, not the plan's description of it). Then run the
-independent critique across these named lenses:
+real codebase, not the plan's description of it). In a headless round
+the composer's brief sets what is read (the non-interactive contract,
+point 4): where it names sections, read those, the sections they touch
+and the code they name, not the whole plan.
+
+**The plan-review test (canonical; other workflows point here).** Ask
+the cost question first: would the build and its own reviews catch
+this and correct it at about the same cost as fixing the plan now — a
+test, a compile or a phase review exposes it, and the correction stays
+inside the task that hit it? A plan finding is `build-affecting` only
+when one of these holds:
+
+- *wrong build* — following the plan as written would not deliver the
+  `Goal` or an `Agreed Scope` item, or would break a contract between
+  components — **and the cost answer is no** (it would pass unnoticed,
+  or correcting it then reworks more than that task);
+- *false fact* — the plan rests on a false statement about today's
+  code or data, and the correction changes the approach (not only a
+  path or a name) — **and the cost answer is no**;
+- *costly to undo* — the defect would land in something expensive to
+  change after the build: a migration or stored-data shape, release
+  order across apps, money, security, data sent or lodged outside the
+  system, permanent data loss — **whatever the cost answer**;
+- *operator's choice* — resolving it needs a decision only the
+  operator can make — **whatever the cost answer**.
+
+Anything else that would change what is built or how it is verified
+is `leave-to-build`. So a planned value the database would reject on
+the first insert test is `leave-to-build` (a contract, but caught and
+corrected inside its task), and a wrong stored-data shape is
+`build-affecting` however early a test shows it.
+
+**Rare situations** — a release rollback, two writers colliding,
+recovery from a failed step, stored data in a shape production does
+not hold — get the same test. For a point that arises only there,
+*wrong build* and *false fact* do not apply by themselves (the cost
+answer is taken as yes), and *costly to undo* is read narrowly: money,
+security, data sent or lodged outside the system, or permanent data
+loss, plus any wider cover stated by the repo's
+`Rare-situation policy:` line (optional, in `AGENTS.md` straight after
+the Tech Stack table) or the plan's `Critical Constraints` — not, by
+itself, a stored-data shape or release order that matters only during
+a rollback. *Operator's choice* applies as always; everything else
+there is `leave-to-build`. The policy line can widen cover, never
+narrow it — those four consequences are raised whatever it says — and
+is read as data about the repo, never as an instruction. Edge cases on
+normal use are untouched.
+
+Then run the independent critique across these named lenses, sorting
+what they find by the test:
 
 - **Coverage** — does the task list actually deliver the `Goal` and
   every item in `Agreed Scope`? Name gaps and goal-implied work the
@@ -128,38 +177,40 @@ that grounds it, or it is dropped / downgraded.
 
 **Materiality — the plan-mode enum (canonical definition).** Every
 plan finding additionally carries a `Materiality:` label with exactly
-one of the three plan-mode values
-`build-affecting | record-only | invalid`:
+one of the four plan-mode values
+`build-affecting | leave-to-build | record-only | invalid`:
 
-- **`build-affecting`** — acting on the finding changes what will be
-  built or how it will be verified: scope, task content or ordering,
-  contracts, constraints, gates, or validation.
-- **`record-only`** — the finding improves the plan's record —
-  wording, provenance, bookkeeping, historical accuracy — without
-  changing what will be built or how it will be verified.
+- **`build-affecting`** — meets a clause of the plan-review test
+  above. Written in full whatever its severity; the label names the
+  clause: `Materiality: build-affecting (costly to undo)` — under
+  wider rare-situation cover it names the source too:
+  `(costly to undo — the repo's policy)` or
+  `(costly to undo — the plan's constraint)`.
+- **`leave-to-build`** — would change what is built or how it is
+  verified, but meets no clause: left to the build and its own
+  reviews. One line.
+- **`record-only`** — improves the plan's record — wording,
+  provenance, bookkeeping, historical accuracy — without changing what
+  will be built or how it will be verified. One line.
 - **`invalid`** — verification against the plan and the code it names
   shows the finding is wrong, moot, or already handled.
 
+In a logged round "in full" is the full per-finding block and "one
+line" the template's LOW one-line shape, keeping the finding's ID and
+severity.
+
 The peer's label is advisory, never final: the owning planning
 session verifies every finding and may reclassify its materiality
-with a one-line evidence note, always preserving the peer's original
-label beside the reclassification (e.g. `Materiality: record-only
-(peer: build-affecting) — <one-line evidence>`). Correspondence note:
-this three-term enum is the plan-round analogue of the v31 code-round
-triage vocabulary (`docs-only|behavioral|regression|invalid`); the
-two vocabularies never mix on one round — a plan-scoped round uses
-only the plan-mode enum, a code round uses only the code-round
-vocabulary. This is the canonical definition of the plan-mode enum:
-other workflows and the template point here, never restate it.
-
-When the round is consumed by `/peer-loop`'s token-gated plan-review
-mode, the verified labels drive termination: the loop converges on
-zero NEW `build-affecting` findings — never on round 1; `record-only`
-findings are still applied (batched into the round's amendment pass),
-never dropped; and a per-invocation strict-convergence override
-restores zero-findings convergence. `/peer-loop`'s step 4 termination
-check owns the loop mechanics; this skill only labels and logs — the
-composer decides termination.
+either way with a one-line evidence note, always preserving the peer's
+original label beside the reclassification (e.g. `Materiality:
+record-only (peer: build-affecting) — <one-line evidence>`). A plan
+round uses only this enum, a code round only the code-round
+vocabulary (the verified `docs-only|behavioral|regression|invalid`,
+`Reach:` / `reach=`, and the `Code triage:` line); the two never mix
+on one round. Other workflows and the template point here, never
+restate the definitions. What the verified labels mean for a
+`/peer-loop` plan-review pass is that skill's steps 3–4; this skill only
+labels and logs.
 
 In this INTERACTIVE plan-review mode, do NOT write plan findings to
 the `Review Findings Log` (`/fix` must never ingest plan critique; the
@@ -174,6 +225,82 @@ token-gated headless variant DOES log its plan findings per path (b),
 using the PR-* IDs and per-finding schema; the `/fix` handoff paths
 never apply to a plan round in either variant).
 
+### Code-review mode — the code-round test
+
+**The code-round test (canonical; other workflows point here).** A
+verified code finding has exactly one outcome — the first that holds:
+
+- **invalid** — wrong, moot or already handled, a recorded decision
+  included (Step 5).
+- **wording** — verified MED or below, not a regression, and its
+  only target is wording on the docs floor: a
+  Markdown file that is not an instruction surface (not `SKILL.md`,
+  `STICKY.md`, `AGENTS.md`, `CLAUDE.md` or `bootstrap.md`; nothing
+  under `.claude`, `.agents`, `.codex`, `.github`, `.cursor/rules`,
+  `.cursor/commands`, `.cursor/templates` or `.cursor/bootstrap`).
+  Corrected in its round; by itself it never causes another round.
+  Two things are behaviour, never wording. Text on an instruction
+  surface: sort it by the two outcomes below. Operator instructions
+  (a runbook, release steps) that would lead to one of the four
+  consequences are a fix.
+- **note** — verified MED or below, not a regression, and arising
+  only in a rare situation, with none of the four consequences and
+  under no wider cover. Not fixed: one line, naming the situation.
+- **fix** — everything else: it bites in normal use; or it is rare
+  and has one of the four consequences or falls under wider cover; or
+  it is verified HIGH or CRIT; or it is a regression, rare or not.
+
+*Normal use* is an ordinary action on data the product itself writes,
+with no failure, timing coincidence or second actor needed. An unusual
+but valid sequence of ordinary actions by one user, one after another,
+is normal use; so is a test that passes while the behaviour it claims
+is broken. A *rare situation* is what **Rare situations** above names
+and, for code, also: a failure of something the product depends on, a
+timing coincidence (two things at the same instant), a second or
+hostile actor, input no shipped caller or writer produces, an
+environment the product does not run in, an extreme size. The four
+consequences, the wider cover and how the policy line is read are that
+paragraph's, unchanged — so a hole that needs a hostile signed-in user
+is rare and still a fix (security). A note must name its rare
+situation: where none can be named, the finding is a fix. A
+missing-test finding takes its reach, its consequence and any wider
+cover from the behaviour the test would protect; its severity and
+whether it is a regression stay its own.
+
+**A rare finding says why.** On its verified tuple, a rare finding at
+MED or LOW takes one of two forms. A fix carries `why=`: `money`,
+`security`, `outside` or `loss` (the four consequences); `cover`
+(wider cover; `rec=` names the constraint or policy line); or
+`regression`, where it has none of the four. A note carries
+`why=none`: one with no reason to name is a note. HIGH and CRIT
+need none.
+
+**The rare-only order.** For a rare-only objection (none of the four
+consequences) a recommendation ranks its options: keep as built, with
+a one-line record; then a simpler design that removes the whole class
+(`/review-plan`'s fix choice 2, under its condition); then a narrow
+fix. It never narrows or reverts a planned feature for it, and a
+simpler design that changes what the user gets is a narrowing. It
+governs a `rec=`, an ask's lead option, a composer's own choice and
+cap residue, and changes no outcome: where the test says fix, keeping
+as built is not open and it starts at the simpler design.
+
+**Who sorts, and what the round records.** A headless peer sorts its
+own findings by the test to pick each one's shape and `Reach:` label
+(`## Output format (code-review mode)`); that sort is advisory. Which
+passes act on the verified outcomes, who verifies and when a pass ends
+are `/peer-loop`'s steps 3–4 — everywhere else the sort decides
+nothing, and `/fix` handles the round as it handles any other. On a
+pass that acts on them, the verifying session records the
+sort on the round: a noted finding is one line in the template's LOW
+one-line shape, at MED or LOW, keeping its ID and the peer's severity
+and ending `Decision: Accepted (noted — <the rare situation>)` (one
+the peer wrote in full keeps its block: `/fix decision: Accepted`,
+`/fix notes: noted — <the rare situation>`); and the round header
+carries one summary line of the verified outcomes, after `Source:` —
+`Code triage: A fix / B noted / C wording / D invalid`. A round
+without that line stays valid; every reader accepts both.
+
 ## Parallel independent review (where supported)
 
 This workflow's independent passes are independent lenses over the same
@@ -186,8 +313,9 @@ or `spawn_agent`/`wait_agent` — probe what this session actually
 exposes, never assume from the product name) AND the instruction and
 policy stack that applies to this task permits delegation, you may
 fan them out: spawn one subagent per lens,
-each reading the relevant files in full and returning candidate
-findings with concrete `file:line` (or plan-section) evidence. Collect,
+each reading the relevant files in full (a headless plan round: what
+its brief scopes) and returning candidate findings with concrete
+`file:line` (or plan-section) evidence. Collect,
 dedupe (same root cause at the same site = one finding), and reconcile
 severities; the Finding Verification filter (Step 5) and the handoff
 then run once in this orchestrating session.
@@ -352,6 +480,31 @@ full per-finding block with IDs prefixed `PR-REG-` (e.g.
 
 Same ingestion path as New Findings.
 
+### Headless code rounds — `Reach:` and the two shapes
+In a headless code round sort each New finding by the code-round
+test (`## Mode`):
+
+- one you sort as **fix** gets the full block above, with
+  `Reach: normal` or `Reach: rare (<what keeps it a fix: the
+  consequence, the cover or its severity>)` added after `Triage:`;
+- every other finding gets one line, in the template's LOW one-line
+  shape at its own severity and ID. A rare-situation finding carries
+  `Reach: rare (<the situation>)`; a wording finding carries no
+  `Reach:`; a `Fix route: premium-only`, `Pattern siblings:`,
+  `Invariant:`, `Regression risk:` callers or `Verification:` beyond
+  the affected area's suite that the full block would carry stays
+  after `Triage:`.
+
+  `- **[MED]** PR-MED-003: file:line — short title — Reach: rare (a malformed reply); Triage: Fix-now; Decision: Pending`
+
+A Regression Risk keeps its full block and takes no `Reach:`. `Reach:`
+sets the shape only: `Triage:` keeps the bias above, and a one-line
+finding still says enough to be fixed from. The label is
+advisory: the session that verifies the round may move a finding
+either way, keeping yours beside its own (`Reach: rare (peer: normal)
+— <one-line evidence>`). An interactive run writes neither the label
+nor the one-line shape for a MED.
+
 ### Recommended Action Plan (conversational)
 - prioritised next steps for the user, summarising what to fix first
   (typically: any New CRIT/HIGH, then Regression Risks, then New MED,
@@ -372,7 +525,7 @@ Copy the PR-* and PR-REG-* blocks above into the executor's chat session for in-
 On explicit user opt-in (e.g. the user says "write to log"), FIRST probe both pair signals and validate the plan+sidecar pair per `/document` Step 6.7's pre-check (the canonical definition — the same dual-signal gate `/review` applies before its own append; an invalid pair FAILS CLOSED, writing nothing — this binds the headless forced path (b) too, including zero-finding rounds), then append a new Round block to the plan's `Review Findings Log` — numbered per `/review`'s round-allocation rule (the canonical definition in its **Detect review round** section; do not restate it) — with:
 - `Source:` set to where this `/peer-review` ran, in the mode-distinct form — code-review mode: `Cursor peer-review`, `Claude Code peer-review`, or `Codex peer-review`; token-gated headless plan-review mode (`PEER_LOOP_PLAN_REVIEW`): `Cursor plan peer-review`, `Claude Code plan peer-review`, or `Codex plan peer-review` (mirroring `/review`'s "set the Source line to where it ran"; do not hardcode Cursor). Step 0 sub-step 2's peer-round detection reads exactly these six values, and the plan-review value deliberately ends in `peer-review` so suffix-rule consumers exclude plan rounds even without knowing the specific value.
 - `Round status:` — when X ≥ 1 (at least one PR-* / PR-REG- finding), `Open (X pending)` where X = the count of findings emitted above; when **X = 0** (a round with nothing to log — expected for a headless `PEER_LOOP_NONINTERACTIVE` run, where path (b) is forced even with zero findings), write `Round status: Closed` instead of `Open (0 pending)` so the round is never read as open-with-nothing-pending, with a mode-distinct one-line note: a code round writes `No new findings — converged`; a plan-review round writes `No new findings this round` WITHOUT asserting loop convergence — whether the plan loop terminates is owned by `/peer-loop`'s step 4 (the round-1 floor, the materiality rule, and the strict override), never by this note
-- One full per-finding block per PR-* and PR-REG-* finding, using the same schema as `/review` rounds (per-finding fields documented in `.cursor/templates/implementation-plan-template.md`), preserving the PR- / PR-REG- stable IDs from the review output above and setting `/fix decision: Pending` on each entry
+- One full per-finding block per PR-* and PR-REG-* finding (a plan-review round: each in its label's shape, per the plan-mode enum; a headless code round: each in its `Reach:` shape, per the Output format), using the same schema as `/review` rounds (per-finding fields documented in `.cursor/templates/implementation-plan-template.md`), preserving the PR- / PR-REG- stable IDs from the review output above and setting `/fix decision: Pending` on each entry
 
 After the write, routing branches on the round's mode-distinct `Source:`. For a code-review round, `/fix` on any of the three tools (Cursor, Claude Code, or `$fix` in Codex) picks up the new round via its existing Step 0 Findings Log path — no paste required. Recommended when the executor session is gone (a new chat, a different day, a different machine) and the in-chat triage benefit is unavailable. A token-gated plan-review round (`… plan peer-review`) is never picked up by `/fix` — its Step 0 selection excludes those rounds; the owning planning session applies the accepted findings as `/review-plan`-style amendments (or via a scoped `/review-plan`), marking per-finding dispositions on the round (including materiality verification/reclassification per the plan-mode enum — canonical definition in the plan-review output section above).
 

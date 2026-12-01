@@ -52,21 +52,32 @@ than the model that will execute it — for example the plan is written
 on an ultra-tier model while an Opus-class premium model executes. A
 premium executor is not the planning model: judgment the planner
 would apply at build time does not transfer on its own. When such a
-gap exists, do not skip the fast-executor list below wholesale —
-apply it selectively and at lighter dosing, prioritising locked
-design decisions, an edge-case inventory, API contracts,
-design-doc-anchored UI specification, and per-task acceptance
-criteria; add the heavier items (microcopy dictionary, permission
-matrix, files-touched manifest) only when the work itself demands
-them. Record the gap as free text appended to the existing
-`Executor tier:` line — no schema change, and the value MUST keep
-`entirely premium` leading (downstream commands substring-check this
-line; never include the literal phrase `fast/medium involved` in the
-enrichment text). Worked example:
+gap exists, lock what is built and why, and leave how to the builder:
+
+- **Lock:** each design decision with its reason, the contracts
+  between components, per-task acceptance criteria, a must-handle
+  edge-case list, and — where the work has UI — UI specification,
+  anchored to the design doc when one exists or, failing that, to
+  existing screens when there are any.
+- **Do not pin:** line numbers, internal data shapes (a shape that
+  is stored, or that crosses a component boundary, is a contract),
+  step-by-step mechanisms, or wording the operator did not choose —
+  the builder reads the real code, and its own reviews check what it
+  builds there. Each task keeps its file path and symbol (the Task
+  Specification Standard below). A mechanism is pinned only where it
+  is itself the decision, and the plan says so.
+
+Anything else on the fast-executor list below — a microcopy
+dictionary, a permission matrix, a files-touched manifest — is added
+only when the work itself demands it. Record the gap as free text
+appended to the existing `Executor tier:` line — no schema change,
+and the value MUST keep `entirely premium` leading (downstream
+commands substring-check this line; never include the literal phrase
+`fast/medium involved` in the enrichment text). Worked example:
 
 `**Executor tier:** entirely premium — planned on Fable 5; executor
-Opus-class; tier-gap dosing applied (design decisions, edge-case
-inventory, API contracts, acceptance criteria locked)`
+Opus-class; tier-gap dosing applied (decisions with reasons,
+contracts, acceptance criteria per task, a must-handle list)`
 
 Otherwise (fast/medium involved): the plan must give a fast executor
 enough specification to work without inventing design, copy, or
@@ -175,6 +186,21 @@ A prior `/explore` may have saved its findings to a committed `.cursor/plans/exp
 
 Only proceed once this extraction is complete and confirmed.
 
+## Step 0.2 — More than one plan
+Once the extraction is confirmed, check whether its Agreed Scope will be built through two or more plans. One plan shipped as several pull requests does not count, and neither does work deferred to a later plan. If the scope only becomes several plans later in this run (Steps 0.3–0.6 can reshape it), run this step then.
+
+No master is proposed, and nothing is asked, when:
+- the scope is one plan;
+- this run is writing a master plan, or a plan that names a master as its `Parent plan`;
+- the user already answered for this scope — in `/explore` (its summary holds the answer as a Key Design Decision or an Excluded item) or earlier in the conversation. Act on that answer, as under Accepted or Declined below; never ask twice.
+
+In every other case the scope is several plans and unanswered. Under a headless / loop invocation, do not ask: write the plan that was asked for, and say in its handoff note that the scope spans several plans. Otherwise propose a master plan before any plan is written. Name the plans. Say which can be written at the same time (none waits on another's decisions or results) and which must not be built at the same time (they change the same files), each with its reason. It is a proposal: the user may decline.
+
+- **Accepted:** this run writes the master first — coordination only: the order, the decisions that cross plans, and one stage line per plan in the shape the plan template's `## Tasks` section gives. A master is never built, so it carries no build-end Hardening stage; it is still checked as a plan, before any stage plan is written (Step 4), and Step 0's gate is still answered for it. Step 4's reminder for it names the stage plans to write next in place of `/execute`; its commit line stands.
+- **Declined:** record the master under Excluded Items with the user's reason, and write the plan that was asked for. Each plan names its siblings as free text on an existing `Plan Lineage` line — no new line or field.
+
+A run that writes a master, or a plan whose `Parent plan` is a master, reads `references/master-plans.md` (beside this file) first. It holds the master check, the offer of stage-plan sessions, who keeps the master, and how long the exploration scratch is kept; Step 4 follows it.
+
 ## Step 0.3 — Verify exploration completeness
 Before writing the formal plan, re-read the relevant parts of the codebase and review our conversation so far.
 Check whether we have adequately covered:
@@ -184,6 +210,7 @@ Check whether we have adequately covered:
 - Any open architectural or design decisions
 - Recurring project gotchas recorded in `docs/lessons.md`, if it exists, that are relevant to the work being planned
 - The project's UI design cues recorded in `docs/design-system.md`, or the design doc named in `AGENTS.md`'s Subsystem Documentation, if one exists, when the planned work touches UI
+- The repo's `Rare-situation policy:` line in `AGENTS.md`, whenever it has one, weighed against the planned work whether or not the plan yet promises cover for a rare situation such as a rollback or a race — what counts as one, how the line is read, and what a plan review holds the plan to there with or without it are in `/peer-review` → "Plan-review mode — what to critique" (the canonical definition; do not restate it here)
 
 If anything significant is missing, unclear, or under-explored (or if /explore was not run), list the gaps now and ask me clarifying questions.
 
@@ -429,6 +456,8 @@ This keeps the template structure complete and correct from the first write and 
    against the real code and runs the full critique and deferral
    gates; a `/peer-loop` plan review then has a different model family
    critique it to convergence.
+
+   For a master plan, the master check and the session offer of `references/master-plans.md` stand here, in place of the menu and of the headless line.
 
    Under a headless / loop invocation (for example when driven by `/execute-loop`), print one line recommending `/review-plan` then a `/peer-loop plan review`, and no menu.
 

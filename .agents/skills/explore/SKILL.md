@@ -49,6 +49,8 @@ This step is interactive-only — `/explore` is never a loop step. Before produc
 
 Batch independent questions, each with a recommended answer; sequence only the questions that depend on an earlier answer. Skip anything the user already resolved — including during `/explore`.
 
+Where the work needs two or more plans, also propose a master plan, naming the plans and which can be written at the same time (`/create-plan` Step 0.2 has the rule); the answer goes in the summary — a Key Design Decision if accepted, an Excluded item if declined.
+
 Wait for the answers. An answered question becomes a decision or an assumption in the summary below; an unanswered proposal never becomes a decision.
 
 Before finishing exploration, produce a compact **Exploration Summary** structured to match the `Planning Extraction Summary` section names, field order, and category meanings used by `/create-plan` and the plan template at `.cursor/templates/implementation-plan-template.md`. This lets `/create-plan` absorb the summary verbatim into the plan file without restructuring.
@@ -82,12 +84,12 @@ Rules:
 - do NOT include `Workflow Schema:` or `Executor tier:` lines here — those are written by `/create-plan`'s Step 0 Executor Capability Gate, not during exploration
 - if the exploration conversation touches on executor-tier concerns (e.g. work that fast models would reliably miss), a confirmed or code-forced executor-tier decision goes inside `Key Design Decisions`; an unconfirmed concern stays an Accepted Assumption or an open question — either way `/create-plan` Step 0 has it as context when recording the `Executor tier:` answer
 
-For UI-bearing work, after the summary and the questions above, offer to produce 3–4 wildly different mockups before planning; if accepted, record the chosen direction and where the artefact lives as a Key Design Decision.
+For UI-bearing work, after the summary and the questions above, offer to produce wildly different mockups before planning; if accepted, read `references/mockup-brief.md` (beside this file) before making any, and record the chosen direction and where the artefact lives as a Key Design Decision.
 
 ## Step 3 — Persist the exploration to a scratch file
 After producing the Exploration Summary, also save it to a committed scratch file so the exploration survives context resets, session switches, or moving to another machine — and so `/create-plan` or `/review-plan` can consume it later without re-deriving it.
 
-This scratch write and the fail-soft `git fetch` of remote-tracking refs (Step 2) are `/explore`'s only side effects; `/explore` stays read-mostly — it persists exploration NOTES, not code, and "do not implement anything yet" still holds.
+This scratch write, the fail-soft `git fetch` of remote-tracking refs (Step 2) and accepted mockups with their README are `/explore`'s only side effects; `/explore` stays read-mostly — it persists exploration NOTES and mockups, not code, and "do not implement anything yet" still holds.
 
 Write the scratch as follows:
 - derive a short kebab-case slug from the explored area (e.g. `stripe-webhook-handler`)
