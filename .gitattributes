@@ -21,3 +21,8 @@ packaging/models-manifest.json text eol=lf
 # The validation rule files are pinned byte for byte by their tests (LF, a
 # final newline): without this a Windows CI checkout rewrites them to CRLF.
 validation/rules/*.json text eol=lf
+
+# Complaint-and-plan plan Tasks 0.5 and 0.7: the talk sets' recorded SHA-256
+# hashes (and the measurement tool's --expect) read these files' exact bytes.
+validation/talk/** text eol=lf
+validation/talk-check/** text eol=lf

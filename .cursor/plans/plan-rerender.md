@@ -44,6 +44,8 @@ Planning sources: the native plan approved 2026-11-29 and its planning conversat
   - Risk if deferred: ux-degradation: misplaced lines stay until the clinician moves them on review.
   - Revisit by: P.4 complete.
   - [2026-12-02 reconciliation] Still valid, and its trigger has fired: P.4's two verdicts name "small talk kept" and "advice in wrong section" on both consultations, with very few lines reaching the note. It is the next plan.
+  - [2026-12-02 decision] Taken up by `plan-complaint-and-plan.md` (the local model picks, by line number, the lines that belong in Presenting complaint and Management plan; measured first, built only on that plan's "build" exit).
+  - [2026-12-02 result] That plan closed with "stop with no change": its frozen candidate failed bar C (small talk added) on the blind check set, so nothing was built and this item stays deferred. The record: `docs/testing/validation-harness.md` "Targeted-pick measurement (complaint-and-plan plan, 2026-12)".
 - **Two styles side by side.**
   - Why deferred: one result panel answers "what would this style give"; a comparison layout is a layout decision best made after the practitioner has used the single panel.
   - Intended future outcome: two result panels, or the saved note beside the result.
