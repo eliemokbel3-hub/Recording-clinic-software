@@ -277,7 +277,7 @@ See the Planning Extraction Summary's Deferred and Excluded lists (state-once).
 ## Current State / Handoff Note
 - Last completed step: Planning complete (native plan approved 2026-12-02; hardened by `/review-plan` the same day). Codex plan peer-review round 1 (gpt-6.2-astra high) applied 2026-12-02: 24 findings, 13 amended into the plan, 9 left to the build as build notes, 2 record-only. Round 2 the same day: 13 findings, the stop rule fired, and the practitioner chose "Simplify (Recommended)" (decision 0.G: the pick only adds; measured as the app runs; the preview shows Today against With the pick); all 13 applied. Rounds 3, 4 and 5 the same day: 9, 3 and 1 findings, all applied; the review converged at round 5 of 5 (no new build-affecting finding).
 - Current in-progress step: None
-- Immediate next action: the re-render run's close (Constraint 11: `/retro` and its run-close record), then Task 0.1 via `/execute-loop`. The plan peer check is done (rounds 1–5, converged).
+- Immediate next action: Task 0.1 via `/execute-loop`. Constraint 11 is met: the re-render run `rerender-20261130-044142-0752` was closed on 2026-12-02 (`/retro` and its run-close record, verdict complete). The plan peer check is done (rounds 1–5, converged).
 - Open blockers / open questions: None.
 - Last plan sync: 2026-12-02
 
