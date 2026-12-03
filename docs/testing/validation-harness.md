@@ -822,6 +822,118 @@ The complaint-and-plan plan (`.cursor/plans/plan-complaint-and-plan.md`) asked w
   - The scoring is at text level, one script line to one line. A real transcript's segments split and merge lines differently.
   - Whether taking small talk out (the plan's Deferred item; on the tuning set P4 answered `none` for 14 of the router's 16 placements in Presenting complaint, and on the check set for 1 of its 3) would help is not measured here.
 
+## Pick-model measurement (pick-model plan, 2026-12)
+
+The pick-model plan (`.cursor/plans/plan-pick-model.md`) asked whether a stronger model does the targeted pick (above) cleanly. The frozen instruction P4, the frozen engine, the tuning set, and the bars and their thresholds were held fixed. The time cap was not: the local model's P4 row ran with the 240 s cap on (never reached), and the ceiling with the cap off. First, a ceiling test: a strong cloud model on the invented tuning set only (the practitioner's decision 0.A, "Yes, synthetic only (Recommended)"). Then, by the frozen rule, two larger local models: if the ceiling was reached, or, if the deciding run could not be read, as one of the practitioner's three choices (a repeat, the local models without a ceiling, or stop). This ceiling was read and not reached.
+
+The rules were frozen on the plan's Task 0.1 before any model ran, by the practitioner's "Confirm all as written (Recommended)": D5's run table, ceiling rule and candidate order; D6's carried bars; D7's shipping rule; D8's blind-read rules; Task 0.11's exits. They were amended twice ("Amend and fix (Recommended)", after codex rounds 8 and 9). That was before the cloud model or any candidate ran; the shipped model had already run, but only for the parity proof below. Neither amendment changed a bar, threshold or model instruction. These are measurements on a synthetic set, never a run of record: no rule file changes, nothing in the app changed, no model was downloaded, and shadow mode stays on.
+
+- **The tooling** (Task 0.2): git-ignored scratch in `.cursor/loops/`.
+  - `pm_lib.py`, `pm_ceiling.py` (the cloud adapter) and `pm-measure.py` (the driver). The driver loads the frozen engine by path, each file refused unless its SHA-256 is the recorded one: `cp_lib.py` `10f1d1f0…a888`, `cp_candidates.py` `d66d32d0…4dc7` (holding P4, `de2ee0b0…614b`) and `cp-measure.py` `79c04bab…6d54`.
+  - It reads `validation/config` and refuses a digest other than `3becce473bcef2f7910c1d660070bf3726bfc2a826eee96d1a261541b5645708`.
+  - Hardened by a `/review-loop` (plan rounds 6–7) and a codex pass (rounds 8–9, closed at its cap), then frozen by SHA-256 on 2026-12-03:
+    - `pm_lib.py` `edea8ec3b9517639e21b0ad3a80cdc2c45de28a905aa9aeaa350b1d19b981a32`;
+    - `pm_ceiling.py` `3aaad771920d5e0627301d34fdfdd2bf65c0a7ce833d4317b06d7af28d8521a2`;
+    - `pm-measure.py` `9ad47986d022f19840450c3daff8df8bf7a01d13cea0fba21ebff49f15e76f54`.
+  - Its `--self-check` (mocks, a fake launcher, no model, no network, no set read) passed all 11 groups at those bytes.
+  - The pick-then-filter instruction F1 (`3f5d3dd9…6397`) was written and frozen but never sent to a model: nothing reached a two-step run.
+- **Parity** (the plan's D1, before any new model was trusted): at the frozen bytes, the frozen command line and the new driver were each run over the tuning set, both with the shipped model, P4, the pick alone and the 240 s cap on.
+  - Their clock-free fields were equal: 50 and 50 lines, 0 differing.
+  - Both matched the P4 tuning row above: A 12, B 12, C 7 / 1, D PASS, G PASS, credited 73 / 65, chat added 27, 48 calls, none failed, cap never reached.
+- **The cloud call** (D3): one entry point.
+  - The tuning set is opened once, from `validation/talk` only, under its combined SHA-256 `1d5c7dfd…999f`, and its kind is checked before the adapter loads. A changed file, another folder or a check set is refused before any process starts.
+  - Each call is one Claude CLI print-mode call, run from an empty temporary folder, with no tools, MCP servers, settings sources, slash commands or saved session. On a scored call:
+    - the system prompt is replaced by the instruction;
+    - the user text on standard input holds call-local line numbers, the speaker label and the line's words only.
+  - A call has 300 s and one retry; a second failure is a transport failure.
+  - The report holds numbers, ids and section keys only.
+- **The smoke** (Task 0.3): `ceiling smoke: OK` on `claude-fable-5-2`, Claude CLI 2.1.333.
+  - Its one call sent D3's fixed harmless prompt, not tuning text.
+  - One turn; zero tools, MCP servers and slash commands; no tool use; not an error.
+  - The argument list equal, flag for flag, to the one recorded at Task 0.2.
+  - The CLI offered Fable, so the Opus fallback was not used.
+- **The ceiling run** (Task 0.3): the one scored run, on 2026-12-03 from 12:48:37 to 12:54:06 (+11:00), with no standby or sleep event in the System log.
+  - Its settings: model `claude-cli:claude-fable-5-2`; S1 (the pick alone); P4; the cap off; the tuning set `1d5c7dfd…999f`.
+  - Its report's SHA-256 is `64610f246138d3ae458868a7774c7fb18c468eded65010fb9ee537ef8704d328`.
+  - Driver counts:
+    - 1,462 lines asked, 1,462 answered;
+    - 48 calls, none failed, the cap not in force;
+    - the adapter's 48 attempts, 0 retries, 0 transport failures, 0 replies cut.
+
+    So it can be interpreted (D5), and the format fix was not triggered.
+
+  | Encounter | Added PC | Added MP | Credited PC | Credited MP | Chat added PC | Chat added MP | Stay-out added | Stay-out not answered | Refused | Already held | Answered | Not answered | Calls | Calls failed | Chunks split | Lines skipped | Lines withheld | Cap reached | Seconds |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | tk-01 | 13 | 4 | 7 | 4 | 0 | 0 | 0 | 0 | 0 | 1 | 124 | 0 | 4 | 0 | 0 | 0 | 0 | no | 30.3 |
+  | tk-02 | 17 | 7 | 8 | 6 | 0 | 0 | 0 | 0 | 1 | 4 | 122 | 0 | 4 | 0 | 0 | 0 | 0 | no | 26.7 |
+  | tk-03 | 13 | 5 | 5 | 5 | 0 | 0 | 0 | 0 | 1 | 0 | 122 | 0 | 4 | 0 | 0 | 0 | 0 | no | 27.9 |
+  | tk-04 | 10 | 6 | 6 | 6 | 0 | 0 | 0 | 0 | 0 | 1 | 121 | 0 | 4 | 0 | 0 | 0 | 0 | no | 25.1 |
+  | tk-05 | 11 | 7 | 10 | 7 | 0 | 0 | 0 | 0 | 0 | 2 | 123 | 0 | 4 | 0 | 0 | 0 | 0 | no | 26.1 |
+  | tk-06 | 10 | 5 | 8 | 3 | 0 | 0 | 0 | 0 | 0 | 3 | 122 | 0 | 4 | 0 | 0 | 0 | 0 | no | 28.3 |
+  | tk-07 | 15 | 7 | 6 | 6 | 0 | 0 | 0 | 0 | 1 | 2 | 122 | 0 | 4 | 0 | 0 | 0 | 0 | no | 28.8 |
+  | tk-08 | 14 | 5 | 7 | 5 | 0 | 0 | 1 | 0 | 1 | 1 | 121 | 0 | 4 | 0 | 0 | 0 | 0 | no | 30.2 |
+  | tk-09 | 11 | 9 | 7 | 7 | 0 | 0 | 0 | 0 | 1 | 2 | 121 | 0 | 4 | 0 | 0 | 0 | 0 | no | 24.8 |
+  | tk-10 | 16 | 6 | 10 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 122 | 0 | 4 | 0 | 0 | 0 | 0 | no | 26.2 |
+  | tk-11 | 8 | 8 | 5 | 6 | 0 | 1 | 0 | 0 | 0 | 1 | 121 | 0 | 4 | 0 | 0 | 0 | 0 | no | 20.4 |
+  | tk-12 | 17 | 7 | 7 | 4 | 0 | 0 | 0 | 0 | 0 | 4 | 121 | 0 | 4 | 0 | 0 | 0 | 0 | no | 30.5 |
+
+  - PC is Presenting complaint and MP is Management plan. "Seconds" is each consultation's time on the job's clock, a cloud reading with no bearing on bar E.
+  - The bars, at the tuning thresholds (a candidate needs A, B, C and D together), beside the local model's P4 row above (Qwen3-4B-Instruct-2507, the same instruction and set):
+
+  | Bar | The cloud model (this run) | The local model (P4, above) |
+  |---|---|---|
+  | A complaint found | PASS, 12 of 12 | PASS, 12 of 12 |
+  | B plan found | PASS, 12 of 12 | PASS, 12 of 12 |
+  | C small talk not added | PASS: over one in a section 0; none added 11 | FAIL: over one in a section 7; none added 1 |
+  | D keep-out | **FAIL**: added 1 (`tk-08`); not answered 0 | PASS |
+  | G better than today | PASS: complaint 12 (router 0); plan 12 (router 0) | PASS |
+
+  - Selection counts:
+    - credited additions: 86 in 12 consultations in Presenting complaint (the local model 73) and 65 in 12 in Management plan (local 65);
+    - chat lines added: 1 (local 27);
+    - "Can advance: yes. Thresholds A-D met: no."
+  - Reported, not bars:
+    - reference lines in their sections: 151 of 171 (local 138);
+    - reference lines added to the other of the two: 0;
+    - other clinical lines added: 78 (local 165);
+    - picks already held 21; picks refused by ownership 5;
+    - lines not answered 0.
+  - Wrong-role lines:
+
+  | Outcome | Section | Direction | Lines |
+  |---|---|---|---|
+  | added | presenting_complaint | patient_as_clinician | 1 |
+  | refused | management_plan | clinician_as_patient | 5 |
+
+  - What the model answered for the lines the router placed in the two sections (the evidence for the Deferred item on taking small talk out; the local model answered `none` for 14 of the router's 16 Presenting-complaint lines):
+
+  | Router section | presenting_complaint | management_plan | none | not_answered |
+  |---|---|---|---|---|
+  | presenting_complaint | 1 | 0 | 15 | 0 |
+  | management_plan | 0 | 0 | 1 | 0 |
+
+- **The outcome, by D5 as frozen:**
+  - **Row 1:** no format fix, as there was no transport failure and every line was answered. This run is the standing S1.
+  - **Row 2:** does not apply; the run can be interpreted.
+  - **Row 3:** not met, because D failed and the thresholds need A, B, C and D.
+  - **Row 4:** not met; it needs A, B and D met with C missed, the reverse of this run. So the two-step run was not made.
+  - **Row 5:** "anything else", so no candidate.
+
+  The deciding run can be interpreted and there is no candidate, so **the ceiling is not reached**. D5's "not reached": no download, and Task 0.11 offers "rethink". The one repeat D5 allows exists only after "not read". The smoke's one call and this run's 48 scored calls (no retry) were the only cloud calls, and the two larger local models were never downloaded or run.
+- **The exit** (Task 0.11, 2026-12-03): the practitioner's **"Rethink: what the pick is asked to do (Recommended)"**. The option's description, as they read it: "Close this plan with nothing downloaded and nothing changed. The record says a stronger model fixes the small talk, and the open question is how keep-out lines are handled, for example by a fixed rule before any model sees them."
+  - That description is the composer's summary of one run. In it the cloud model met bar C with P4; the instruction's own share was not varied.
+  - Phase 1 (version 0.6.0) was not built.
+  - The bars, thresholds and rules were never adjusted after this number (the plan's Critical Constraint 4).
+- **What it means** (the executor's reading, not measured). With the instruction unchanged, the stronger model found the complaint and the plan as the local model did. It also all but stopped adding small talk (1 chat line against 27), the bar the local model missed with this instruction, on the tuning set and on the check set. So the small talk looks like a limit of the local model rather than of the instruction. What stopped the ceiling is a different kind of failure: one line the script marks as never to be written down reached Presenting complaint or Management plan. The report does not say which, and the local model kept it out on the same set. That leaves the practitioner's question of what the pick is asked to do; the option they chose names how keep-out lines are handled, with a fixed rule before any model as one unmeasured example.
+- **What it cannot show.**
+  - One run. The cloud model's answers can vary from run to run; a repeat could add the keep-out line again or not, and could move C either way.
+  - Twelve invented consultations, two of them holding a keep-out line. One added line decides bar D, which allows none.
+  - The set and its labels were written by a Claude session, and the ceiling model is Claude (the plan's Accepted Assumption 1). That could flatter a pass; it does not soften this fail.
+  - The cloud model's token count and answer allowance are approximations (D3). Time (bar E) was not measured, and the cloud model is not something the app would ship.
+  - Neither larger local model was measured (the shipped model ran only for the parity proof). Whether a larger model that runs on this laptop behaves like the ceiling is unknown.
+  - No check set was read, and real speech, the recogniser's errors and real speaker labels are unmeasured (bar F). The scoring is at text level.
+  - Whether a fixed rule before the model would catch the line added here is not measured.
+
 ## Custody and privacy
 
 Each encounter is transcribed in a temporary encrypted session store under a fresh DPAPI-wrapped key — the same helpers `measure-speakers.py` uses (`speaker_eval.transcribe_in_temporary_store` and `destroy_temporary_store`). The store is torn down key-first and probed; one that cannot be shown gone stops the whole run and names its path. The harness writes no audit row and no Past-sessions entry and reads none. The offline environment is applied and asserted before any model loads. The report holds ids, numbers, flags and closed vocabularies only — never a transcript, note or script line; an unexpected failure is reported by its exception type name.

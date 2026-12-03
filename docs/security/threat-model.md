@@ -226,7 +226,9 @@ remains an accepted residual.
    source checkout — `scripts/setup-models.py` (SHA-pinned downloads) and the
    pinned prose-runtime wheel install (surface 17 of the note-learning
    section) — and, since the installation plan, the BUILD-time steps that make
-   a release (data-flow-map flow 9). The installer and the installed app
+   a release (data-flow-map flow 9), and one developer measurement's
+   calls to a cloud model on invented text only (2026-12-03; data-flow-map
+   "Explicit non-flows"). The installer and the installed app
    download nothing: the models arrive in a separately copied, hash-checked
    model pack.
 4. **Clipboard / same-user UI surface.** The transcript-inspection view is

@@ -45,7 +45,9 @@ practitioner action or a Chrome report,
 never on startup or a timer. The other network users are TWO explicit SETUP-TIME steps outside the
 running app, the model-setup script and the one-off pinned prose-runtime
 wheel install, both in flow 9, and — since the installation plan (PLAN.md
-Phase 7) — the BUILD-time steps that make a release (flow 9 (c)); the
+Phase 7) — the BUILD-time steps that make a release (flow 9 (c)), and one
+developer measurement's calls to a cloud model on invented text only
+(2026-12-03; "Explicit non-flows", below); the
 installer and the installed app download nothing (flow 23). Since that plan a
 source checkout is the developer build, a separate channel with its own data
 and models folder `%LOCALAPPDATA%\ClinikoScribe-dev` (flow 24): every
@@ -2036,7 +2038,12 @@ practitioner-run measurement tool over synthetic audio only (flow 28).
   separate setup-time processes (flow 9), the release build's network use
   only at build time (flow 9 (c)), and the installer makes no connection
   (flow 23).
-- No cloud AI services; no telemetry (HF telemetry disabled; onnxruntime
+- No cloud AI services in the app, and none ever given clinical data. One
+  developer measurement (the pick-model plan's ceiling, 2026-12-03) sent
+  invented text only (the tuning set, and one fixed smoke prompt), from
+  git-ignored scratch outside the package, to a cloud model through the
+  Claude CLI (`docs/testing/validation-harness.md`
+  "Pick-model measurement"). No telemetry (HF telemetry disabled; onnxruntime
   telemetry off).
 - No clinical content in logs — the whitelist + tripwire now also drops
   transcript-model markers (`transcript_segments`/`transcript_words`/
